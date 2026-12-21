@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -254,11 +255,15 @@ export default function Navigation({
           }
         >
           <Link href="/" className={`flex items-center flex-shrink-0 justify-self-start ${onHome ? "" : "mr-12"}`}>
-            <span
-              className={`font-bold whitespace-nowrap ${onHome ? "text-2xl lg:text-[28px] leading-10" : "text-xl text-black"}`}
-            >
-              {STORE_NAME}
-            </span>
+            {/* Logo aslinya putih; brightness-0 menjadikannya hitam di atas header putih. */}
+            <Image
+              src="/logo/logo aerun.svg"
+              alt={STORE_NAME}
+              width={690}
+              height={192}
+              priority
+              className={`w-auto transition-[filter] duration-[250ms] motion-reduce:transition-none ${onHome ? "h-7 lg:h-8" : "h-6"} ${light ? "" : "brightness-0"}`}
+            />
           </Link>
 
           <nav aria-label="Menu utama" className={onHome ? "hidden lg:block" : "hidden md:block"}>

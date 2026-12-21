@@ -29,7 +29,10 @@ const COMPACT_PATHS = ["/cart", "/checkout", "/order"];
 const linkClass =
   "inline-flex items-center min-h-11 lg:min-h-7 uppercase underline decoration-1 decoration-transparent underline-offset-4 hover:text-white hover:decoration-white transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
-/** Nama toko selebar layar. textLength mengunci lebar teks ke viewBox, jadi selalu muat satu baris. */
+/**
+ * Wordmark AERUN selebar layar dengan huruf Pavelt dan TM kecil di kanan atas.
+ * Ukuran diambil dari metrik Pavelt; textLength mengunci lebar supaya tetap satu baris walau font cadangan yang tampil.
+ */
 function Wordmark() {
   const ref = useRef<SVGSVGElement>(null);
   const [shown, setShown] = useState(false);
@@ -49,14 +52,19 @@ function Wordmark() {
     <svg
       ref={ref}
       aria-hidden="true"
-      viewBox="0 0 1296 100"
+      viewBox="0 0 1336 213"
       className={`block w-[90%] mx-auto my-16 lg:my-24 overflow-visible transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:opacity-100 motion-reduce:translate-y-0 ${
         shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
       }`}
     >
-      <text y="100" fontSize="143" fontWeight="500" textLength="1296" fill="currentColor">
-        {STORE_NAME.toUpperCase()}
-      </text>
+      <g className="font-pavelt" fill="currentColor">
+        <text y="212" fontSize="280" textLength="1242">
+          AERUN
+        </text>
+        <text x="1240" y="36" fontSize="48" textLength="98">
+          TM
+        </text>
+      </g>
     </svg>
   );
 }
