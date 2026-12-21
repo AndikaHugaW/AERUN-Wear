@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, ilike, notInArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, like, ne, notInArray, sql } from "drizzle-orm";
 import { getDb, runTransaction, type Tx } from "@/lib/db";
 import { correlated } from "@/lib/db/correlated";
 import { isUniqueViolation } from "@/lib/db/errors";
@@ -75,10 +75,23 @@ export async function getAdminProduct(id: string): Promise<AdminProduct | null> 
 const autoSku = (slug: string, size: string, color: string) =>
   `AER-${slugify(`${slug}-${size}-${color}`)}`.toUpperCase().slice(0, 80);
 
+/** Slug dari nama produk; kalau sudah dipakai produk lain diberi akhiran -2, -3, dan seterusnya. */
+async function freeSlug(tx: Tx, name: string, id: string | null): Promise<string> {
+  const base = slugify(name);
+  if (!base) throw new AdminError("Enter a slug: it cannot be generated from this name.");
+  const rows = await tx
+    .select({ slug: products.slug })
+    .from(products)
+    .where(and(like(products.slug, `${base}%`), id ? ne(products.id, id) : undefined));
+  const taken = new Set(rows.map((row) => row.slug));
+  let slug = base;
+  for (let n = 2; taken.has(slug); n++) slug = `${base}-${n}`;
+  return slug;
+}
+
 /** Membuat (id null) atau memperbarui produk beserta varian dan gambarnya. */
 export async function saveProductTx(tx: Tx, id: string | null, data: ProductData): Promise<string> {
-  const slug = data.slug || slugify(data.name);
-  if (!slug) throw new AdminError("Enter a slug: it cannot be generated from this name.");
+  const slug = data.slug || (await freeSlug(tx, data.name, id));
 
   if (data.images.some((url) => url.startsWith("https://") && !storageKeyFromUrl(url))) {
     throw new AdminError("Images from other websites are not supported. Upload the file instead.");

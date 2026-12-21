@@ -17,7 +17,7 @@ export function slugify(text: string): string {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .slice(0, 100)
+    .slice(0, 90) // sisakan tempat untuk akhiran "-2" di bawah batas 100 slugField
     .replace(/^-+|-+$/g, "");
 }
 
