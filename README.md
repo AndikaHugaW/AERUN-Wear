@@ -24,12 +24,14 @@ AERUN Wear adalah website e-commerce untuk pakaian lari. Website ini dibangun de
 |---|---|
 | **Overview** | Penjualan, produk aktif, pesanan selesai dan dibatalkan, produk terlaris, dan pesanan terbaru. |
 | **Order** | Cari dan saring pesanan, lalu ubah statusnya. Pembatalan mengembalikan stok dan kuota voucher. |
-| **Product** | Tambah dan ubah produk, varian, stok, dan gambar (unggah file atau path di `public/`). Produk disembunyikan, bukan dihapus. |
+| **Product** | Cari, saring, tambah, dan ubah produk, varian, stok, dan gambar (unggah file atau path di `public/`). Status produk: aktif, draft, atau arsip; hanya yang aktif tampil di toko. |
 | **Blog** | Tulis, jadwalkan, terbitkan, dan hapus artikel. |
 | **Analytics** | Tren penjualan dan pesanan, serta penjualan per kategori. |
 | **Discount** | Buat, ubah, dan hapus voucher. |
 | **Settings** | Pengaturan yang sedang dipakai (hanya baca). |
 | **Admin Accounts** | Daftar akun admin (hanya baca). |
+
+Perubahan di admin langsung tampil di toko tanpa deploy ulang. Daftar produk dan pesanan di admin diperbarui otomatis setiap 60 detik selama tab terlihat.
 
 Alur status pesanan: `awaiting_payment` → `processing` → `shipped` → `completed`, atau `cancelled`.
 
@@ -59,7 +61,7 @@ Alur status pesanan: `awaiting_payment` → `processing` → `shipped` → `comp
 ```
 ├── app/
 │   ├── page.tsx, products/, cart/, checkout/, order/, track/   # Toko
-│   ├── aboutus/, blog/, service/                               # Konten
+│   ├── blog/, service/                                         # Blog dan bantuan
 │   └── admin/                                                  # Dashboard admin
 ├── components/       # Komponen UI (admin/ dan store/)
 ├── drizzle/          # Migrasi SQL
@@ -132,6 +134,7 @@ npm run db:studio     # Lihat isi database
 
 ## 🗺️ Rencana Pengembangan
 
+- Pembatalan otomatis pesanan yang tidak dibayar. Wajib ada sebelum toko dibuka: saat ini stok pesanan yang belum dibayar baru kembali setelah admin membatalkannya.
 - Integrasi payment gateway (mis. Midtrans / Xendit)
 - Cek ongkir otomatis dari kurir
 - Ulasan dan rating produk

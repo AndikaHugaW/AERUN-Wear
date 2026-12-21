@@ -14,7 +14,7 @@ const CATEGORIES = Object.entries(CATEGORY_LABELS) as [keyof typeof CATEGORY_LAB
 const NAV_ITEMS = [
   { href: "/", label: "Home" },
   { href: "/products", label: "Produk", hasDropdown: true },
-  { href: "/service", label: "Service" },
+  { href: "/service", label: "Bantuan" },
   { href: "/blog", label: "Blog" },
   { href: "/track", label: "Lacak Pesanan" },
 ];
