@@ -6,6 +6,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -17,6 +18,7 @@ import {
 export const PRODUCT_CATEGORIES = ["jersey", "jacket", "pants", "socks"] as const;
 export const PRODUCT_GENDERS = ["men", "women", "unisex"] as const;
 export const PRODUCT_AVAILABILITY = ["ready", "pre_order"] as const;
+export const PRODUCT_STATUSES = ["active", "draft", "archived"] as const;
 export const DISCOUNT_TYPES = ["percentage", "fixed"] as const;
 export const PAYMENT_TYPES = ["full", "dp"] as const;
 export const PAYMENT_STATUSES = ["unpaid", "pending", "paid", "expired", "refunded"] as const;
@@ -56,6 +58,8 @@ export const products = pgTable(
     preOrderEstimate: text("pre_order_estimate"),
     /** Kosong = pakai teks default dari lib/config.ts. */
     preOrderTerms: text("pre_order_terms"),
+    status: text("status", { enum: PRODUCT_STATUSES }).notNull().default("active"),
+    /** Selalu mengikuti status (true hanya untuk "active"); dibaca oleh query toko. */
     isActive: boolean("is_active").notNull().default(true),
     isFeatured: boolean("is_featured").notNull().default(false),
     createdAt: createdAt(),
@@ -70,6 +74,7 @@ export const products = pgTable(
       "products_availability_check",
       sql`${t.availability} in (${sqlList(PRODUCT_AVAILABILITY)})`,
     ),
+    check("products_status_check", sql`${t.status} in (${sqlList(PRODUCT_STATUSES)})`),
     check("products_price_check", sql`${t.price} >= 0`),
     check(
       "products_compare_at_price_check",
@@ -112,7 +117,7 @@ export const productImages = pgTable(
       .notNull()
       .references(() => products.id, { onDelete: "cascade" }),
     url: text("url").notNull(),
-    /** Key objek di R2; null untuk gambar lokal/placeholder. */
+    /** Key objek di bucket product-images; null untuk gambar lokal/placeholder. */
     storageKey: text("storage_key"),
     alt: text("alt").notNull().default(""),
     sortOrder: integer("sort_order").notNull().default(0),
@@ -154,6 +159,46 @@ export const discounts = pgTable(
   ],
 );
 
+// ─── Pelanggan ─────────────────────────────────────────────────────────────
+
+export const customers = pgTable("customers", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  /** Disimpan dalam huruf kecil. */
+  email: text("email").notNull().unique(),
+  name: text("name").notNull(),
+  passwordHash: text("password_hash").notNull(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const customerSessions = pgTable(
+  "customer_sessions",
+  {
+    /** SHA-256 (hex) dari token sesi; token aslinya hanya ada di cookie. */
+    id: text("id").primaryKey(),
+    customerId: uuid("customer_id")
+      .notNull()
+      .references(() => customers.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("customer_sessions_customer_idx").on(t.customerId)],
+);
+
+export const wishlistItems = pgTable(
+  "wishlist_items",
+  {
+    customerId: uuid("customer_id")
+      .notNull()
+      .references(() => customers.id, { onDelete: "cascade" }),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.customerId, t.productId] })],
+);
+
 // ─── Pesanan ───────────────────────────────────────────────────────────────
 
 export const orders = pgTable(
@@ -162,6 +207,8 @@ export const orders = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     /** Format AER-YYMMDD-XXXX. */
     code: text("code").notNull().unique(),
+    /** Null untuk pesanan tamu yang dibuat sebelum checkout wajib login. */
+    customerId: uuid("customer_id").references(() => customers.id, { onDelete: "set null" }),
     customerName: text("customer_name").notNull(),
     customerEmail: text("customer_email").notNull(),
     customerWhatsapp: text("customer_whatsapp").notNull(),
@@ -194,6 +241,7 @@ export const orders = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [
+    index("orders_customer_idx").on(t.customerId),
     index("orders_customer_email_idx").on(t.customerEmail),
     index("orders_status_idx").on(t.orderStatus, t.paymentStatus),
     index("orders_created_at_idx").on(t.createdAt),
@@ -310,7 +358,7 @@ export const adminSessions = pgTable(
   (t) => [index("admin_sessions_admin_idx").on(t.adminId)],
 );
 
-/** Rate limit login admin, per kombinasi IP + email. */
+/** Rate limit login, pendaftaran, dan lacak pesanan. */
 export const loginAttempts = pgTable("login_attempts", {
   key: text("key").primaryKey(),
   count: integer("count").notNull().default(0),

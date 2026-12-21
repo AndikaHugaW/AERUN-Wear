@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, notInArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, like, ne, notInArray, sql } from "drizzle-orm";
 import { getDb, runTransaction, type Tx } from "@/lib/db";
 import { correlated } from "@/lib/db/correlated";
 import { isUniqueViolation } from "@/lib/db/errors";
@@ -12,10 +12,17 @@ import {
   type ProductVariant,
 } from "@/lib/db/schema";
 import { compareVariants } from "@/lib/store/catalog";
+import { storageKeyFromUrl } from "./images";
 import { AdminError } from "./result";
 import { slugify, type ProductData } from "./validation";
 
-export async function listAdminProducts() {
+export interface AdminProductFilters {
+  q?: string;
+  category?: Product["category"];
+  status?: Product["status"];
+}
+
+export async function listAdminProducts({ q, category, status }: AdminProductFilters) {
   return getDb()
     .select({
       id: products.id,
@@ -23,7 +30,7 @@ export async function listAdminProducts() {
       category: products.category,
       price: products.price,
       availability: products.availability,
-      isActive: products.isActive,
+      status: products.status,
       imageUrl: correlated(sql<string | null>`(
         select ${productImages.url} from ${productImages}
         where ${productImages.productId} = ${products.id}
@@ -35,6 +42,13 @@ export async function listAdminProducts() {
       )`),
     })
     .from(products)
+    .where(
+      and(
+        q ? ilike(products.name, `%${q.replace(/[%_\\]/g, "\\$&")}%`) : undefined,
+        category ? eq(products.category, category) : undefined,
+        status ? eq(products.status, status) : undefined,
+      ),
+    )
     .orderBy(desc(products.createdAt), asc(products.name));
 }
 
@@ -58,13 +72,31 @@ export async function getAdminProduct(id: string): Promise<AdminProduct | null> 
   return product ? { product, variants: variants.sort(compareVariants), images } : null;
 }
 
+/** Slug dipotong dari depan supaya ukuran, warna, dan akhiran slug tidak ikut terpotong. */
 const autoSku = (slug: string, size: string, color: string) =>
-  `AER-${slugify(`${slug}-${size}-${color}`)}`.toUpperCase().slice(0, 80);
+  `AER-${slugify(`${slug.slice(-40)}-${size}-${color}`)}`.toUpperCase().slice(0, 80);
+
+/** Slug dari nama produk; kalau sudah dipakai produk lain diberi akhiran -2, -3, dan seterusnya. */
+async function freeSlug(tx: Tx, name: string, id: string | null): Promise<string> {
+  const base = slugify(name);
+  if (!base) throw new AdminError("Enter a slug: it cannot be generated from this name.");
+  const rows = await tx
+    .select({ slug: products.slug })
+    .from(products)
+    .where(and(like(products.slug, `${base}%`), id ? ne(products.id, id) : undefined));
+  const taken = new Set(rows.map((row) => row.slug));
+  let slug = base;
+  for (let n = 2; taken.has(slug); n++) slug = `${base}-${n}`;
+  return slug;
+}
 
 /** Membuat (id null) atau memperbarui produk beserta varian dan gambarnya. */
 export async function saveProductTx(tx: Tx, id: string | null, data: ProductData): Promise<string> {
-  const slug = data.slug || slugify(data.name);
-  if (!slug) throw new AdminError("Enter a slug: it cannot be generated from this name.");
+  const slug = data.slug || (await freeSlug(tx, data.name, id));
+
+  if (data.images.some((url) => url.startsWith("https://") && !storageKeyFromUrl(url))) {
+    throw new AdminError("Images from other websites are not supported. Upload the file instead.");
+  }
 
   const isPreOrder = data.availability === "pre_order";
   const values = {
@@ -78,7 +110,8 @@ export async function saveProductTx(tx: Tx, id: string | null, data: ProductData
     availability: data.availability,
     preOrderEstimate: isPreOrder ? data.preOrderEstimate : null,
     preOrderTerms: isPreOrder ? data.preOrderTerms : null,
-    isActive: data.isActive,
+    status: data.status,
+    isActive: data.status === "active",
     isFeatured: data.isFeatured,
   };
 
@@ -121,18 +154,14 @@ export async function saveProductTx(tx: Tx, id: string | null, data: ProductData
     }
   }
 
-  // Gambar disimpan ulang sesuai urutan di form; storage key gambar lama dipertahankan.
-  const previous = await tx
-    .delete(productImages)
-    .where(eq(productImages.productId, productId))
-    .returning({ url: productImages.url, storageKey: productImages.storageKey });
-  const storageKeys = new Map(previous.map((p) => [p.url, p.storageKey]));
+  // Gambar disimpan ulang sesuai urutan di form.
+  await tx.delete(productImages).where(eq(productImages.productId, productId));
   if (data.images.length) {
     await tx.insert(productImages).values(
       data.images.map((url, sortOrder) => ({
         productId,
         url,
-        storageKey: storageKeys.get(url) ?? null,
+        storageKey: storageKeyFromUrl(url),
         alt: data.name,
         sortOrder,
       })),

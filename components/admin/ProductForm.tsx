@@ -4,8 +4,16 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { saveProductAction } from "@/app/admin/(panel)/actions";
-import { AVAILABILITY_LABELS, CATEGORY_LABELS, DEFAULT_PRE_ORDER_TERMS, GENDER_LABELS } from "@/lib/config";
+import { createImageUploadAction, saveProductAction } from "@/app/admin/(panel)/actions";
+import {
+  AVAILABILITY_LABELS,
+  CATEGORY_LABELS,
+  DEFAULT_PRE_ORDER_TERMS,
+  GENDER_LABELS,
+  IMAGE_TYPES,
+  MAX_IMAGE_MB,
+  PRODUCT_STATUS_LABELS,
+} from "@/lib/config";
 import { Field, FormError, inputClass, toNumber, toNumberOrNull } from "./fields";
 
 type VariantRow = {
@@ -29,7 +37,7 @@ export type ProductFormValues = {
   availability: string;
   preOrderEstimate: string;
   preOrderTerms: string;
-  isActive: boolean;
+  status: string;
   isFeatured: boolean;
   images: string[];
   variants: VariantRow[];
@@ -46,7 +54,7 @@ const EMPTY: ProductFormValues = {
   availability: "ready",
   preOrderEstimate: "",
   preOrderTerms: "",
-  isActive: true,
+  status: "active",
   isFeatured: false,
   images: [""],
   variants: [{ key: "new-0", size: "", color: "", sku: "", stock: "0", initialStock: 0 }],
@@ -54,6 +62,18 @@ const EMPTY: ProductFormValues = {
 
 const MAX_IMAGES = 8;
 const isPreviewable = (url: string) => /^(https:\/\/\S+|\/(?!\/)\S+)$/.test(url.trim());
+
+async function uploadImage(file: File): Promise<string> {
+  const target = await createImageUploadAction({ type: file.type, size: file.size });
+  if (!target.ok) throw new Error(target.error);
+  const response = await fetch(target.uploadUrl, {
+    method: "PUT",
+    headers: { "Content-Type": file.type },
+    body: file,
+  }).catch(() => null);
+  if (!response?.ok) throw new Error("The upload to image storage failed. Please try again.");
+  return target.url;
+}
 
 const options = (labels: Record<string, string>) =>
   Object.entries(labels).map(([value, label]) => (
@@ -74,6 +94,8 @@ export default function ProductForm({
   const [nextKey, setNextKey] = useState(1);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const isPreOrder = form.availability === "pre_order";
   const set = <K extends keyof ProductFormValues>(key: K, value: ProductFormValues[K]) =>
@@ -88,6 +110,25 @@ export default function ProductForm({
       { key: `new-${nextKey}`, size: "", color: last?.color ?? "", sku: "", stock: "0", initialStock: 0 },
     ]);
     setNextKey(nextKey + 1);
+  };
+
+  const uploadImages = async (files: File[]) => {
+    if (form.images.filter((url) => url.trim()).length + files.length > MAX_IMAGES) {
+      setUploadError(`Use at most ${MAX_IMAGES} images.`);
+      return;
+    }
+    setUploading(true);
+    setUploadError(null);
+    for (const file of files) {
+      try {
+        const url = await uploadImage(file);
+        setForm((f) => ({ ...f, images: [...f.images.filter((x) => x.trim()), url] }));
+      } catch (e) {
+        setUploadError(`${file.name}: ${e instanceof Error ? e.message : "The upload failed."}`);
+        break;
+      }
+    }
+    setUploading(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -348,8 +389,8 @@ export default function ProductForm({
         <legend className="sr-only">Images</legend>
         <p className="text-sm font-normal text-gray-900 mb-1">Product Images</p>
         <p className="text-xs text-gray-600 mb-4">
-          Enter an https:// URL or a path in the public folder, such as /images/fashion/apparel.png. The first image is
-          the main one.
+          Upload JPG, PNG, or WebP files up to {MAX_IMAGE_MB} MB each, or enter a path in the public folder, such as
+          /images/fashion/apparel.png. The first image is the main one.
         </p>
         <div className="space-y-3">
           {form.images.map((url, i) => (
@@ -365,8 +406,20 @@ export default function ProductForm({
                 value={url}
                 onChange={(e) => set("images", form.images.map((x, j) => (j === i ? e.target.value : x)))}
                 className={inputClass}
-                placeholder="https://..."
+                placeholder="/images/..."
               />
+              {i === 0 ? (
+                <span className="px-3 py-2 text-sm text-gray-600 whitespace-nowrap">Main image</span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => set("images", [url, ...form.images.filter((_, j) => j !== i)])}
+                  disabled={!url.trim()}
+                  className="px-3 py-2 text-sm text-gray-900 whitespace-nowrap rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Set as main
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => set("images", form.images.filter((_, j) => j !== i))}
@@ -377,23 +430,44 @@ export default function ProductForm({
             </div>
           ))}
         </div>
-        {form.images.length < MAX_IMAGES && (
-          <button
-            type="button"
-            onClick={() => set("images", [...form.images, ""])}
-            className="mt-3 px-4 py-2 border border-gray-300 text-gray-900 rounded-lg hover:bg-gray-50 transition-colors font-normal"
-          >
-            + Add Image
-          </button>
-        )}
+        <div className="mt-3 mb-3 flex flex-wrap gap-3">
+          <label className="px-4 py-2 border border-gray-300 text-gray-900 rounded-lg hover:bg-gray-50 transition-colors font-normal cursor-pointer focus-within:ring-2 focus-within:ring-black">
+            {uploading ? "Uploading..." : "Upload Images"}
+            <input
+              type="file"
+              multiple
+              accept={IMAGE_TYPES.join(",")}
+              disabled={uploading}
+              onChange={(e) => {
+                const files = Array.from(e.target.files ?? []);
+                e.target.value = "";
+                uploadImages(files);
+              }}
+              className="sr-only"
+            />
+          </label>
+          {form.images.length < MAX_IMAGES && (
+            <button
+              type="button"
+              onClick={() => set("images", [...form.images, ""])}
+              className="px-4 py-2 border border-gray-300 text-gray-900 rounded-lg hover:bg-gray-50 transition-colors font-normal"
+            >
+              + Add Image Path
+            </button>
+          )}
+        </div>
+        <FormError message={uploadError} />
       </fieldset>
 
-      <div className="border-t border-gray-200 pt-6 space-y-3 text-sm text-gray-900">
-        <label className="flex items-center gap-2">
-          <input type="checkbox" checked={form.isActive} onChange={(e) => set("isActive", e.target.checked)} />
-          Active (visible in the store)
-        </label>
-        <label className="flex items-center gap-2">
+      <div className="border-t border-gray-200 pt-6 space-y-6">
+        <Field label="Status *" hint="Only active products are visible in the store.">
+          {(id) => (
+            <select id={id} value={form.status} onChange={(e) => set("status", e.target.value)} className={inputClass}>
+              {options(PRODUCT_STATUS_LABELS)}
+            </select>
+          )}
+        </Field>
+        <label className="flex items-center gap-2 text-sm text-gray-900">
           <input type="checkbox" checked={form.isFeatured} onChange={(e) => set("isFeatured", e.target.checked)} />
           Featured on the home page
         </label>
@@ -404,7 +478,7 @@ export default function ProductForm({
       <div className="flex gap-4">
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || uploading}
           className="flex-1 px-6 py-3 bg-black text-white rounded-lg font-medium hover:bg-gray-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {saving ? "Saving..." : productId ? "Save Changes" : "Create Product"}

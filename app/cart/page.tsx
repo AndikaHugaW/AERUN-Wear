@@ -68,7 +68,7 @@ export default function CartPage() {
                       href={`/products/${line.productSlug}`}
                       className="relative w-24 h-24 flex-shrink-0 bg-gray-100 rounded overflow-hidden"
                     >
-                      <Image src={line.imageUrl} alt={line.productName} fill sizes="96px" className="object-cover" unoptimized />
+                      <Image src={line.imageUrl} alt={line.productName} fill sizes="96px" className="object-cover" />
                     </Link>
                     <div className="flex-1 min-w-0">
                       <div className="flex justify-between items-start gap-4">

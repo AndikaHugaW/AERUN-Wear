@@ -1,6 +1,6 @@
 # AERUN Wear — Website E-Commerce Running Apparel
 
-AERUN Wear adalah website e-commerce untuk pakaian lari. Website ini dibangun dengan **Next.js 14 (App Router)**, **TypeScript**, **Tailwind CSS**, dan **Neon Postgres** lewat **Drizzle ORM**. Pembeli bisa belanja tanpa membuat akun. Admin mengelola produk, pesanan, voucher, dan artikel dari satu dashboard.
+AERUN Wear adalah website e-commerce untuk pakaian lari. Website ini dibangun dengan **Next.js 14 (App Router)**, **TypeScript**, **Tailwind CSS**, dan **Neon Postgres** lewat **Drizzle ORM**. Katalog bisa dilihat tanpa akun; keranjang, wishlist, dan checkout wajib login. Admin mengelola produk, pesanan, voucher, dan artikel dari satu dashboard.
 
 ---
 
@@ -8,9 +8,11 @@ AERUN Wear adalah website e-commerce untuk pakaian lari. Website ini dibangun de
 
 - **Katalog** dengan filter kategori, gender, ketersediaan (ready stock / pre-order), ukuran, warna, dan rentang harga, serta pencarian produk.
 - **Detail produk** dengan galeri gambar dan pilihan warna dan ukuran sesuai stok.
-- **Keranjang tamu** yang tersimpan di browser. Harga, stok, dan diskon selalu dihitung ulang di server.
+- **Akun pelanggan**: daftar dan masuk dengan email dan password.
+- **Wishlist** yang tersimpan di akun.
+- **Keranjang** yang tersimpan di browser dan dikosongkan saat keluar. Harga, stok, dan diskon selalu dihitung ulang di server.
 - **Voucher**: potongan persentase atau nominal tetap, dengan minimal belanja, batas potongan, dan kuota.
-- **Checkout tanpa akun**, termasuk persetujuan syarat untuk produk pre-order.
+- **Checkout** untuk pelanggan yang sudah login, termasuk persetujuan syarat untuk produk pre-order.
 - **Lacak pesanan** dengan kode order dan email.
 - **Blog** untuk berita dan cerita brand.
 
@@ -24,12 +26,14 @@ AERUN Wear adalah website e-commerce untuk pakaian lari. Website ini dibangun de
 |---|---|
 | **Overview** | Penjualan, produk aktif, pesanan selesai dan dibatalkan, produk terlaris, dan pesanan terbaru. |
 | **Order** | Cari dan saring pesanan, lalu ubah statusnya. Pembatalan mengembalikan stok dan kuota voucher. |
-| **Product** | Tambah dan ubah produk, varian, stok, dan gambar (lewat URL atau path di `public/`). Produk disembunyikan, bukan dihapus. |
+| **Product** | Cari, saring, tambah, dan ubah produk, varian, stok, dan gambar (unggah file atau path di `public/`). Status produk: aktif, draft, atau arsip; hanya yang aktif tampil di toko. |
 | **Blog** | Tulis, jadwalkan, terbitkan, dan hapus artikel. |
 | **Analytics** | Tren penjualan dan pesanan, serta penjualan per kategori. |
 | **Discount** | Buat, ubah, dan hapus voucher. |
 | **Settings** | Pengaturan yang sedang dipakai (hanya baca). |
 | **Admin Accounts** | Daftar akun admin (hanya baca). |
+
+Perubahan di admin langsung tampil di toko tanpa deploy ulang. Daftar produk dan pesanan di admin diperbarui otomatis setiap 60 detik selama tab terlihat.
 
 Alur status pesanan: `awaiting_payment` → `processing` → `shipped` → `completed`, atau `cancelled`.
 
@@ -48,6 +52,7 @@ Alur status pesanan: `awaiting_payment` → `processing` → `shipped` → `comp
 | Bahasa | TypeScript |
 | Styling | Tailwind CSS |
 | Database | Neon Postgres + Drizzle ORM |
+| Gambar produk | Neon Object Storage |
 | Validasi | Zod |
 | Grafik | Recharts |
 
@@ -58,13 +63,13 @@ Alur status pesanan: `awaiting_payment` → `processing` → `shipped` → `comp
 ```
 ├── app/
 │   ├── page.tsx, products/, cart/, checkout/, order/, track/   # Toko
-│   ├── aboutus/, blog/, service/                               # Konten
+│   ├── blog/, service/                                         # Blog dan bantuan
 │   └── admin/                                                  # Dashboard admin
 ├── components/       # Komponen UI (admin/ dan store/)
 ├── drizzle/          # Migrasi SQL
 ├── lib/
 │   ├── admin/        # Logika admin (produk, pesanan, voucher, blog, statistik)
-│   ├── auth/         # Password dan sesi admin
+│   ├── auth/         # Password, sesi admin dan pelanggan
 │   ├── db/           # Schema dan koneksi database
 │   └── store/        # Logika toko (katalog, keranjang, checkout)
 ├── scripts/          # Seed, pembuatan admin, pemeriksaan database
@@ -92,6 +97,10 @@ Salin `.env.example` ke `.env.local`, lalu isi:
 | `DATABASE_URL` | Connection string Neon yang pooled, dipakai aplikasi. |
 | `DATABASE_URL_UNPOOLED` | Connection string tanpa `-pooler`, dipakai migrasi. |
 | `SHIPPING_FLAT_RATE` | Ongkir flat dalam rupiah, misalnya `20000`. Kosong berarti gratis ongkir. |
+| `AWS_ENDPOINT_URL_S3`, `AWS_REGION` | Alamat dan region Neon Object Storage. Dibaca saat build, jadi deploy ulang setelah mengubahnya. |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Kunci Neon Object Storage. |
+
+Variabel `AWS_*` berasal dari Neon, bukan akun AWS. Bucket didefinisikan di `neon.ts`: jalankan `neon link`, lalu `neon deploy` untuk membuat bucket dan mengisi variabel ini di `.env.local`. Tanpa variabel ini toko tetap berjalan, tetapi unggah gambar di admin tidak bisa dipakai.
 
 > Jangan commit `.env.local`. File ini sudah masuk `.gitignore`.
 
@@ -121,13 +130,11 @@ npm run db:generate   # Buat migrasi dari perubahan schema
 npm run db:studio     # Lihat isi database
 ```
 
-> Folder `supabase/`, `MIGRATION_INSTRUCTIONS.md`, dan `scripts/upload-images.md` adalah sisa versi lama yang memakai Supabase dan tidak dipakai lagi.
-
 ---
 
 ## 🗺️ Rencana Pengembangan
 
-- Unggah gambar produk ke Cloudflare R2
+- Pembatalan otomatis pesanan yang tidak dibayar. Wajib ada sebelum toko dibuka: saat ini stok pesanan yang belum dibayar baru kembali setelah admin membatalkannya.
 - Integrasi payment gateway (mis. Midtrans / Xendit)
 - Cek ongkir otomatis dari kurir
 - Ulasan dan rating produk

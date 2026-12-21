@@ -15,11 +15,22 @@ export const DEFAULT_PRE_ORDER_TERMS = [
   "Pesanan pre-order tidak dapat dibatalkan setelah pembayaran, kecuali produksi gagal; dalam hal itu dana dikembalikan penuh.",
 ].join("\n");
 
+export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+export const MAX_IMAGE_MB = 5;
+
 export const CATEGORY_LABELS = {
   jersey: "Jersey",
   jacket: "Jaket",
   pants: "Celana",
   socks: "Kaos Kaki",
+} as const;
+
+// Masih gambar dari tema lama; ganti dengan foto AERUN sebelum toko dibuka.
+export const CATEGORY_IMAGES = {
+  jersey: "/images/fashion/apparel.png",
+  jacket: "/images/fashion/lifestyle.png",
+  pants: "/images/fashion/footwear.png",
+  socks: "/images/fashion/accessories.png",
 } as const;
 
 export const GENDER_LABELS = {
@@ -31,6 +42,12 @@ export const GENDER_LABELS = {
 export const AVAILABILITY_LABELS = {
   ready: "Ready Stock",
   pre_order: "Pre-Order",
+} as const;
+
+export const PRODUCT_STATUS_LABELS = {
+  active: "Active",
+  draft: "Draft",
+  archived: "Archived",
 } as const;
 
 /**

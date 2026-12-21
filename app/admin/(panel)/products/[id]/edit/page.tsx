@@ -36,7 +36,7 @@ export default async function EditProduct({ params }: { params: { id: string } }
             availability: product.availability,
             preOrderEstimate: product.preOrderEstimate ?? "",
             preOrderTerms: product.preOrderTerms ?? "",
-            isActive: product.isActive,
+            status: product.status,
             isFeatured: product.isFeatured,
             images: images.length ? images.map((i) => i.url) : [""],
             variants: variants.map((v) => ({

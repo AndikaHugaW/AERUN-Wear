@@ -1,16 +1,28 @@
 import Image from "next/image";
 import Link from "next/link";
+import AutoRefresh from "@/components/admin/AutoRefresh";
 import { listAdminProducts } from "@/lib/admin/products";
 import { requireAdmin } from "@/lib/auth/session";
-import { AVAILABILITY_LABELS, CATEGORY_LABELS, formatRupiah } from "@/lib/config";
+import { AVAILABILITY_LABELS, CATEGORY_LABELS, formatRupiah, PRODUCT_STATUS_LABELS } from "@/lib/config";
+import { PRODUCT_CATEGORIES, PRODUCT_STATUSES } from "@/lib/db/schema";
 import { PLACEHOLDER_IMAGE } from "@/lib/store/catalog";
 
-export default async function AdminProducts() {
+type SearchParams = Record<string, string | string[] | undefined>;
+
+const controlClass =
+  "px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-900 bg-white focus:ring-2 focus:ring-black focus:border-transparent";
+
+export default async function AdminProducts({ searchParams }: { searchParams: SearchParams }) {
   await requireAdmin();
-  const products = await listAdminProducts();
+  const q = typeof searchParams.q === "string" ? searchParams.q.trim().slice(0, 100) || undefined : undefined;
+  const category = PRODUCT_CATEGORIES.find((c) => c === searchParams.category);
+  const status = PRODUCT_STATUSES.find((s) => s === searchParams.status);
+  const products = await listAdminProducts({ q, category, status });
+  const isFiltered = Boolean(q || category || status);
 
   return (
     <div className="p-8">
+      <AutoRefresh />
       <div className="max-w-7xl mx-auto">
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Manage Products</h1>
@@ -18,6 +30,45 @@ export default async function AdminProducts() {
             Add New Product
           </Link>
         </div>
+
+        <form action="/admin/products" className="mb-6 flex flex-wrap items-center gap-2">
+          <input
+            type="search"
+            name="q"
+            aria-label="Search products"
+            defaultValue={q}
+            placeholder="Product name"
+            className={`w-72 ${controlClass}`}
+          />
+          <select name="category" aria-label="Category" defaultValue={category ?? ""} className={controlClass}>
+            <option value="">All categories</option>
+            {PRODUCT_CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {CATEGORY_LABELS[c]}
+              </option>
+            ))}
+          </select>
+          <select name="status" aria-label="Status" defaultValue={status ?? ""} className={controlClass}>
+            <option value="">All statuses</option>
+            {PRODUCT_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {PRODUCT_STATUS_LABELS[s]}
+              </option>
+            ))}
+          </select>
+          <button type="submit" className="px-4 py-2 bg-black text-white rounded-lg text-sm hover:bg-gray-800">
+            Search
+          </button>
+          {/* <a>, bukan <Link>: halaman dimuat ulang supaya isian filter ikut kosong. */}
+          {isFiltered && (
+            <a href="/admin/products" className="px-2 py-2 text-sm text-gray-600 hover:text-black">
+              Clear
+            </a>
+          )}
+          <span className="ml-auto text-sm text-gray-600">
+            {products.length} {products.length === 1 ? "product" : "products"}
+          </span>
+        </form>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {products.map((product) => (
@@ -32,11 +83,10 @@ export default async function AdminProducts() {
                   fill
                   sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
                   className="object-cover"
-                  unoptimized
                 />
-                {!product.isActive && (
+                {product.status !== "active" && (
                   <span className="absolute top-3 left-3 px-2 py-1 rounded bg-gray-900 text-white text-xs font-medium">
-                    Hidden
+                    {PRODUCT_STATUS_LABELS[product.status]}
                   </span>
                 )}
               </div>
@@ -62,13 +112,15 @@ export default async function AdminProducts() {
 
         {products.length === 0 && (
           <div className="text-center py-12">
-            <p className="text-gray-900">No products found.</p>
-            <Link
-              href="/admin/products/new"
-              className="mt-4 inline-block px-6 py-2 bg-black text-white rounded hover:bg-gray-800"
-            >
-              Add Your First Product
-            </Link>
+            <p className="text-gray-900">{isFiltered ? "No products match this search." : "No products found."}</p>
+            {!isFiltered && (
+              <Link
+                href="/admin/products/new"
+                className="mt-4 inline-block px-6 py-2 bg-black text-white rounded hover:bg-gray-800"
+              >
+                Add Your First Product
+              </Link>
+            )}
           </div>
         )}
       </div>

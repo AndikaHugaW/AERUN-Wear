@@ -4,7 +4,9 @@ import {
   PRODUCT_AVAILABILITY,
   PRODUCT_CATEGORIES,
   PRODUCT_GENDERS,
+  PRODUCT_STATUSES,
 } from "@/lib/db/schema";
+import { IMAGE_TYPES, MAX_IMAGE_MB } from "@/lib/config";
 import { toWibDate, wibDayStart } from "./dates";
 
 const MAX_AMOUNT = 1_000_000_000;
@@ -15,7 +17,7 @@ export function slugify(text: string): string {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .slice(0, 100)
+    .slice(0, 90) // sisakan tempat untuk akhiran "-2" di bawah batas 100 slugField
     .replace(/^-+|-+$/g, "");
 }
 
@@ -50,6 +52,17 @@ const imageUrl = z
   .max(1000, "Image URL is too long.")
   .regex(/^(https:\/\/\S+|\/(?!\/)\S*)$/, "Image must be an https:// URL or a path starting with /.");
 
+export const imageUploadSchema = z.object({
+  type: z.enum(IMAGE_TYPES, "Use a JPG, PNG, or WebP image."),
+  size: z
+    .number()
+    .int()
+    .min(1, "The file is empty.")
+    .max(MAX_IMAGE_MB * 1024 * 1024, `Images can be at most ${MAX_IMAGE_MB} MB.`),
+});
+
+export type ImageUpload = z.output<typeof imageUploadSchema>;
+
 const dateField = (label: string) =>
   z
     .string()
@@ -71,7 +84,7 @@ export const productSchema = z
     availability: z.enum(PRODUCT_AVAILABILITY, "Availability is required."),
     preOrderEstimate: optionalText("Pre-order estimate", 200),
     preOrderTerms: optionalText("Pre-order terms", 2000),
-    isActive: z.boolean(),
+    status: z.enum(PRODUCT_STATUSES, "Status is required."),
     isFeatured: z.boolean(),
     images: z.array(imageUrl).max(8, "Use at most 8 images."),
     variants: z

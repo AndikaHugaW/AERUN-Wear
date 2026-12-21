@@ -95,7 +95,6 @@ export default async function AdminOrderDetail({ params }: { params: { id: strin
                     fill
                     sizes="80px"
                     className="object-cover"
-                    unoptimized
                   />
                 </div>
                 <div className="flex-1 min-w-0">

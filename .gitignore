@@ -41,3 +41,9 @@ env.local
 
 # Enola: hasil analisis kode lokal
 .enola/
+
+# file sementara
+*.log
+/tmp/
+/.tmp/
+.neon

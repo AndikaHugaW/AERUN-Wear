@@ -259,7 +259,7 @@ export default function CheckoutPage() {
                     {summary.lines.map((line) => (
                       <li key={line.variantId} className="flex gap-3">
                         <div className="relative w-16 h-16 flex-shrink-0 bg-gray-100 rounded overflow-hidden">
-                          <Image src={line.imageUrl} alt="" fill sizes="64px" className="object-cover" unoptimized />
+                          <Image src={line.imageUrl} alt="" fill sizes="64px" className="object-cover" />
                         </div>
                         <div className="flex-1 min-w-0 text-sm">
                           <p className="font-medium text-gray-900 truncate">{line.productName}</p>

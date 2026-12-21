@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import AutoRefresh from "@/components/admin/AutoRefresh";
 import StatusBadge from "@/components/admin/StatusBadge";
 import { formatDateTime } from "@/lib/admin/dates";
 import { ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS } from "@/lib/admin/order-rules";
@@ -35,6 +36,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Sear
 
   return (
     <div className="p-6">
+      <AutoRefresh />
       <div className="max-w-7xl mx-auto">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -103,7 +105,6 @@ export default async function AdminOrders({ searchParams }: { searchParams: Sear
                         fill
                         sizes="64px"
                         className="object-cover"
-                        unoptimized
                       />
                     </div>
                     <div className="min-w-0">

@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { ADMIN_SESSION_COOKIE, ADMIN_SIGN_IN_PATH } from "@/lib/auth/constants";
 
 // Lapisan pertama saja: arahkan ke halaman login jika cookie sesi tidak ada.
-// Validasi sesi yang sebenarnya dilakukan di server oleh requireAdmin() / denyUnlessAdmin().
+// Validasi sesi yang sebenarnya dilakukan di server oleh requireAdmin().
 export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 

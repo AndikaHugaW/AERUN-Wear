@@ -2,7 +2,7 @@ import "server-only";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 
-// Akses halaman order untuk pembeli tamu.
+// Akses halaman order lewat kode order + email (Lacak Pesanan), tanpa login.
 // Token = SHA-256(id order + email). ID order (UUID acak) tidak pernah ditampilkan ke publik,
 // jadi token tidak bisa dibuat hanya dari kode order + tebakan email.
 

@@ -4,8 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { useCartCount } from "@/lib/cart/store";
-import { CATEGORY_LABELS } from "@/lib/config";
+import { SIGN_IN_PATH, SIGN_UP_PATH } from "@/lib/auth/constants";
+import { clearCart, setVoucherCode, useCartCount } from "@/lib/cart/store";
+import { CATEGORY_LABELS, STORE_NAME } from "@/lib/config";
+import { signOut } from "@/lib/store/account";
 
 type GenderTab = "men" | "women";
 
@@ -14,8 +16,8 @@ const CATEGORIES = Object.entries(CATEGORY_LABELS) as [keyof typeof CATEGORY_LAB
 const NAV_ITEMS = [
   { href: "/", label: "Home" },
   { href: "/products", label: "Produk", hasDropdown: true },
-  { href: "/service", label: "Service" },
-  { href: "/aboutus", label: "Blog" },
+  { href: "/service", label: "Bantuan" },
+  { href: "/blog", label: "Blog" },
   { href: "/track", label: "Lacak Pesanan" },
 ];
 
@@ -36,6 +38,65 @@ function CartLink() {
         </span>
       )}
     </Link>
+  );
+}
+
+function WishlistLink() {
+  return (
+    <Link href="/wishlist" className="p-2 hover:bg-gray-100 rounded-lg transition-colors" aria-label="Wishlist">
+      <svg className="w-5 h-5 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+      </svg>
+    </Link>
+  );
+}
+
+function AccountButtons({ customerName }: { customerName: string | null }) {
+  const pathname = usePathname() ?? "/";
+
+  if (customerName) {
+    // Keranjang ada di browser ini; dikosongkan supaya tidak terlihat oleh pengguna berikutnya.
+    const emptyCart = () => {
+      clearCart();
+      setVoucherCode("");
+    };
+    return (
+      <div className="flex items-center gap-3 text-sm text-gray-900">
+        <span className="max-w-[7rem] truncate font-medium" title={customerName}>
+          {customerName}
+        </span>
+        <form action={signOut} onSubmit={emptyCart}>
+          <button type="submit" className="font-light underline hover:text-gray-600 transition-colors">
+            Keluar
+          </button>
+        </form>
+      </div>
+    );
+  }
+
+  const onAuthPage = pathname === SIGN_IN_PATH || pathname === SIGN_UP_PATH;
+  const query = onAuthPage ? "" : `?next=${encodeURIComponent(pathname)}`;
+  return (
+    <div className="flex items-center gap-3">
+      <Link
+        href={`${SIGN_IN_PATH}${query}`}
+        className="group relative inline-block text-sm font-medium text-black"
+      >
+        <span className="absolute inset-0 border border-black"></span>
+        <span className="block border border-black bg-white px-4 py-2 transition-transform group-hover:-translate-x-1 group-hover:-translate-y-1">
+          Masuk
+        </span>
+      </Link>
+      <Link
+        href={`${SIGN_UP_PATH}${query}`}
+        className="group relative inline-block text-sm font-medium text-white"
+      >
+        <span className="absolute inset-0 border border-black"></span>
+        <span className="block border border-black bg-black px-4 py-2 transition-transform group-hover:-translate-x-1 group-hover:-translate-y-1">
+          Daftar
+        </span>
+      </Link>
+    </div>
   );
 }
 
@@ -70,7 +131,7 @@ function SearchForm({ onDone }: { onDone?: () => void }) {
   );
 }
 
-export default function Navigation() {
+export default function Navigation({ customerName }: { customerName: string | null }) {
   const pathname = usePathname() ?? "/";
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -104,7 +165,7 @@ export default function Navigation() {
           <div className="flex items-center gap-12">
             <div className="flex-shrink-0">
               <Link href="/" className="flex items-center">
-                <Image src="/logo/logo.svg" alt="AERUN Wear" width={200} height={48} className="h-10 w-auto" priority />
+                <span className="text-xl font-bold text-black whitespace-nowrap">{STORE_NAME}</span>
               </Link>
             </div>
             <div className="hidden md:block">
@@ -229,14 +290,18 @@ export default function Navigation() {
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden lg:block w-64">
+            <div className="hidden xl:block w-64">
               <SearchForm />
             </div>
+            <WishlistLink />
             <CartLink />
+            <div className="hidden lg:block">
+              <AccountButtons customerName={customerName} />
+            </div>
             <button
               type="button"
               onClick={() => setMobileOpen((open) => !open)}
-              className="md:hidden p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="xl:hidden p-2 hover:bg-gray-100 rounded-lg transition-colors"
               aria-expanded={mobileOpen}
               aria-controls="mobile-menu"
               aria-label="Menu"
@@ -255,10 +320,13 @@ export default function Navigation() {
       </div>
 
       {mobileOpen && (
-        <div id="mobile-menu" className="md:hidden border-t border-gray-200 bg-white">
+        <div id="mobile-menu" className="xl:hidden border-t border-gray-200 bg-white">
           <div className="px-6 py-4 space-y-4">
             <SearchForm onDone={() => setMobileOpen(false)} />
-            <ul className="space-y-1">
+            <div className="lg:hidden">
+              <AccountButtons customerName={customerName} />
+            </div>
+            <ul className="space-y-1 md:hidden">
               {NAV_ITEMS.map((item) => (
                 <li key={item.href}>
                   <Link
