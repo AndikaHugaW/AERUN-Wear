@@ -46,7 +46,6 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2">
               <li><Link href="/products" className="text-sm text-gray-600 hover:text-black transition-colors">All Products</Link></li>
-              <li><a href="#" className="text-sm text-gray-600 hover:text-black transition-colors">New Arrivals</a></li>
               <li><a href="#" className="text-sm text-gray-600 hover:text-black transition-colors">Best Sellers</a></li>
               <li><a href="#" className="text-sm text-gray-600 hover:text-black transition-colors">Sale</a></li>
               <li><a href="#" className="text-sm text-gray-600 hover:text-black transition-colors">Collections</a></li>
@@ -59,9 +58,7 @@ export default function Footer() {
               Customer
             </h3>
             <ul className="space-y-2">
-              <li><a href="#" className="text-sm text-gray-600 hover:text-black transition-colors">My Account</a></li>
-              <li><a href="#" className="text-sm text-gray-600 hover:text-black transition-colors">Order Tracking</a></li>
-              <li><a href="#" className="text-sm text-gray-600 hover:text-black transition-colors">Wishlist</a></li>
+              <li><Link href="/track" className="text-sm text-gray-600 hover:text-black transition-colors">Lacak Pesanan</Link></li>
               <li><a href="#" className="text-sm text-gray-600 hover:text-black transition-colors">Gift Cards</a></li>
             </ul>
           </div>

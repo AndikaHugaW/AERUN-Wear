@@ -1,0 +1,54 @@
+// Konfigurasi toko AERUN Wear. Aman diimpor dari server maupun browser
+// (tidak ada secret di sini).
+
+export const STORE_NAME = "AERUN Wear";
+export const ORDER_CODE_PREFIX = "AER";
+
+/** Batas waktu bayar sebelum order dianggap kedaluwarsa. */
+export const PAYMENT_WINDOW_HOURS = 24;
+
+/** Dipakai jika produk pre-order tidak punya teks syarat sendiri. */
+export const DEFAULT_PRE_ORDER_TERMS = [
+  "Produk pre-order dibayar penuh di muka.",
+  "Barang mulai dikirim sesuai estimasi yang tertera di halaman produk; estimasi bisa bergeser dan akan kami kabarkan lewat WhatsApp.",
+  "Jika pesanan berisi produk ready dan pre-order, seluruh pesanan dikirim bersamaan saat produk pre-order siap.",
+  "Pesanan pre-order tidak dapat dibatalkan setelah pembayaran, kecuali produksi gagal; dalam hal itu dana dikembalikan penuh.",
+].join("\n");
+
+export const CATEGORY_LABELS = {
+  jersey: "Jersey",
+  jacket: "Jaket",
+  pants: "Celana",
+  socks: "Kaos Kaki",
+} as const;
+
+export const GENDER_LABELS = {
+  men: "Pria",
+  women: "Wanita",
+  unisex: "Unisex",
+} as const;
+
+export const AVAILABILITY_LABELS = {
+  ready: "Ready Stock",
+  pre_order: "Pre-Order",
+} as const;
+
+/**
+ * Ongkir flat sementara (rupiah), dari env SHIPPING_FLAT_RATE.
+ * Hanya dibaca di server; nilai default 0 jika env tidak diisi.
+ */
+export function getShippingFlatRate(): number {
+  const raw = process.env.SHIPPING_FLAT_RATE;
+  const value = raw ? Number.parseInt(raw, 10) : 0;
+  return Number.isFinite(value) && value >= 0 ? value : 0;
+}
+
+const rupiahFormatter = new Intl.NumberFormat("id-ID", {
+  style: "currency",
+  currency: "IDR",
+  maximumFractionDigits: 0,
+});
+
+export function formatRupiah(amount: number): string {
+  return rupiahFormatter.format(amount);
+}

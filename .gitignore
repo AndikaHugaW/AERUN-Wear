@@ -25,7 +25,8 @@ yarn-debug.log*
 yarn-error.log*
 
 # local env files
-.env*.local
+.env*
+!.env.example
 
 # vercel
 .vercel
@@ -34,3 +35,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+
+# file env tanpa titik (salah nama) — jangan pernah di-commit
+env.local
+
+# Enola: hasil analisis kode lokal
+.enola/

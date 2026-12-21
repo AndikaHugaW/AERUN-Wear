@@ -7,7 +7,7 @@ import Footer from "@/components/Footer";
 
 export default function Service() {
   const [scrollY, setScrollY] = useState(0);
-  const sectionsRef = useRef<(HTMLDivElement | null)[]>([]);
+  const sectionsRef = useRef<(HTMLElement | null)[]>([]);
   const imagesRef = useRef<(HTMLDivElement | null)[]>([]);
   const contentRef = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -79,7 +79,7 @@ export default function Service() {
     <main className="bg-white">
       {/* Main Hero Section - Two Column Layout */}
       <section 
-        ref={(el) => (sectionsRef.current[0] = el)}
+        ref={(el) => { sectionsRef.current[0] = el; }}
         className="flex items-center pt-12 pb-20 md:pt-16 md:pb-32 opacity-0 transition-opacity duration-1000"
       >
         <div className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
@@ -165,7 +165,7 @@ export default function Service() {
                 
                 {/* Product Image */}
                 <div 
-                  ref={(el) => (imagesRef.current[0] = el)}
+                  ref={(el) => { imagesRef.current[0] = el; }}
                   className="absolute top-[18px] left-[18px] w-[calc(100%_-_36px)] h-[814px] overflow-hidden"
                 >
                   <Image
@@ -198,7 +198,7 @@ export default function Service() {
 
       {/* Authentication Lab Section - Two Column Layout */}
       <section 
-        ref={(el) => (sectionsRef.current[1] = el)}
+        ref={(el) => { sectionsRef.current[1] = el; }}
         className="py-20 md:py-32 bg-white opacity-0 transition-opacity duration-1000"
       >
         <div className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
@@ -211,7 +211,7 @@ export default function Service() {
                 
                 {/* Product Image */}
                 <div 
-                  ref={(el) => (imagesRef.current[1] = el)}
+                  ref={(el) => { imagesRef.current[1] = el; }}
                   className="absolute top-[18px] left-[18px] w-[calc(100%_-_36px)] h-[814px] overflow-hidden"
                 >
                   <Image
@@ -292,7 +292,7 @@ export default function Service() {
 
       {/* Real-Time Tracking Section - Two Column Layout */}
       <section 
-        ref={(el) => (sectionsRef.current[2] = el)}
+        ref={(el) => { sectionsRef.current[2] = el; }}
         className="py-20 md:py-32 bg-white opacity-0 transition-opacity duration-1000"
       >
         <div className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
@@ -362,7 +362,7 @@ export default function Service() {
                 
                 {/* Product Image */}
                 <div 
-                  ref={(el) => (imagesRef.current[2] = el)}
+                  ref={(el) => { imagesRef.current[2] = el; }}
                   className="absolute top-[18px] left-[18px] w-[calc(100%_-_36px)] h-[814px] overflow-hidden"
                 >
                   <Image
@@ -382,7 +382,7 @@ export default function Service() {
 
       {/* 24/7 Concierge Section - Two Column Layout */}
       <section 
-        ref={(el) => (sectionsRef.current[3] = el)}
+        ref={(el) => { sectionsRef.current[3] = el; }}
         className="py-20 md:py-32 bg-white opacity-0 transition-opacity duration-1000"
       >
         <div className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
@@ -395,7 +395,7 @@ export default function Service() {
                 
                 {/* Product Image */}
                 <div 
-                  ref={(el) => (imagesRef.current[3] = el)}
+                  ref={(el) => { imagesRef.current[3] = el; }}
                   className="absolute top-[18px] left-[18px] w-[calc(100%_-_36px)] h-[814px] overflow-hidden"
                 >
                   <Image
@@ -472,7 +472,7 @@ export default function Service() {
 
       {/* Global Sourcing Section - Two Column Layout */}
       <section 
-        ref={(el) => (sectionsRef.current[4] = el)}
+        ref={(el) => { sectionsRef.current[4] = el; }}
         className="py-20 md:py-32 bg-white opacity-0 transition-opacity duration-1000"
       >
         <div className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
@@ -544,7 +544,7 @@ export default function Service() {
                 
                 {/* Product Image */}
                 <div 
-                  ref={(el) => (imagesRef.current[4] = el)}
+                  ref={(el) => { imagesRef.current[4] = el; }}
                   className="absolute top-[18px] left-[18px] w-[calc(100%_-_36px)] h-[814px] overflow-hidden"
                 >
                   <Image
@@ -564,7 +564,7 @@ export default function Service() {
 
       {/* Secure Vault Section - Two Column Layout */}
       <section 
-        ref={(el) => (sectionsRef.current[5] = el)}
+        ref={(el) => { sectionsRef.current[5] = el; }}
         className="py-20 md:py-32 bg-white opacity-0 transition-opacity duration-1000"
       >
         <div className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
@@ -577,7 +577,7 @@ export default function Service() {
                 
                 {/* Product Image */}
                 <div 
-                  ref={(el) => (imagesRef.current[5] = el)}
+                  ref={(el) => { imagesRef.current[5] = el; }}
                   className="absolute top-[18px] left-[18px] w-[calc(100%_-_36px)] h-[814px] overflow-hidden"
                 >
                   <Image
