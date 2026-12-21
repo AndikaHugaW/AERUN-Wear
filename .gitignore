@@ -38,3 +38,6 @@ next-env.d.ts
 
 # file env tanpa titik (salah nama) — jangan pernah di-commit
 env.local
+
+# Enola: hasil analisis kode lokal
+.enola/
