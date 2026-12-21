@@ -10,7 +10,7 @@ export default async function NewBlogPost() {
         <Link href="/admin/blog" className="inline-block text-gray-600 hover:text-gray-900 mb-4">
           ← Back to Blog Posts
         </Link>
-        <h1 className="text-3xl font-bold text-gray-900">Add New Blog Post</h1>
+        <h1 className="text-3xl font-medium text-gray-900">Add New Blog Post</h1>
       </div>
       <BlogForm />
     </div>

@@ -49,7 +49,7 @@ export default async function OrderPage({ params }: { params: { code: string } }
       <main className="min-h-screen bg-white">
         <div className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24 py-12">
           <div className="max-w-md mx-auto">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Lihat Pesanan</h1>
+            <h1 className="text-3xl font-medium text-gray-900 mb-2">Lihat Pesanan</h1>
             <p className="text-sm text-gray-600 mb-8">
               Untuk melihat pesanan, masukkan email yang kamu pakai saat checkout.
             </p>
@@ -71,7 +71,7 @@ export default async function OrderPage({ params }: { params: { code: string } }
         <div className="max-w-4xl mx-auto space-y-6">
           <div>
             <p className="text-sm text-gray-600 mb-1">Kode order</p>
-            <h1 className="text-3xl font-bold text-gray-900 tracking-wide">{order.code}</h1>
+            <h1 className="text-3xl font-medium text-gray-900 tracking-wide">{order.code}</h1>
             <p className="mt-1 text-sm text-gray-600">Dibuat {dateFormatter.format(order.createdAt)} WIB</p>
           </div>
 
@@ -90,7 +90,7 @@ export default async function OrderPage({ params }: { params: { code: string } }
 
           {awaitingPayment && (
             <section className="border border-gray-900 rounded-lg p-6">
-              <h2 className="text-lg font-bold text-gray-900 mb-2">Pembayaran</h2>
+              <h2 className="text-lg font-medium text-gray-900 mb-2">Pembayaran</h2>
               <p className="text-sm text-gray-600">
                 Total yang harus dibayar: <strong className="text-gray-900">{formatRupiah(order.total)}</strong>.
                 {order.paymentExpiresAt && (
@@ -114,7 +114,7 @@ export default async function OrderPage({ params }: { params: { code: string } }
           )}
 
           <section className="border border-gray-200 rounded-lg p-6">
-            <h2 className="text-lg font-bold text-gray-900 mb-4">Item</h2>
+            <h2 className="text-lg font-medium text-gray-900 mb-4">Item</h2>
             <ul className="divide-y divide-gray-200">
               {items.map((item) => (
                 <li key={item.id} className="flex gap-4 py-4 first:pt-0 last:pb-0">
@@ -156,7 +156,7 @@ export default async function OrderPage({ params }: { params: { code: string } }
           </section>
 
           <section className="border border-gray-200 rounded-lg p-6 text-sm">
-            <h2 className="text-lg font-bold text-gray-900 mb-4">Pengiriman</h2>
+            <h2 className="text-lg font-medium text-gray-900 mb-4">Pengiriman</h2>
             <p className="font-medium text-gray-900">{order.customerName}</p>
             <p className="text-gray-600">{order.customerWhatsapp}</p>
             <p className="mt-2 text-gray-600 whitespace-pre-line">{order.shippingAddress}</p>

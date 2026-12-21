@@ -38,7 +38,7 @@ function FeaturedCard({ product }: { product: HeroProduct }) {
         <p className="text-[10px] font-bold uppercase tracking-[0.06em]">
           {product.preOrder ? "Pre-Order" : "Tersedia Sekarang"}
         </p>
-        <p className="mt-0.5 truncate text-[15px] font-bold leading-snug lg:line-clamp-2 lg:whitespace-normal">
+        <p className="mt-0.5 truncate text-[15px] font-medium leading-snug lg:line-clamp-2 lg:whitespace-normal">
           {product.name}
         </p>
       </div>
@@ -97,7 +97,7 @@ export default function HeroSection({ product }: { product: HeroProduct | null }
           </p>
           <h1
             aria-label={HERO.title}
-            className="mt-2 text-[clamp(1.75rem,1rem+2vw,2.75rem)] font-bold leading-tight"
+            className="mt-2 text-[clamp(1.75rem,1rem+2vw,2.75rem)] font-medium leading-tight"
           >
             {words.map((word, index) => (
               <span key={index} aria-hidden="true">

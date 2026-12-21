@@ -91,7 +91,7 @@ export default function EditorialFeature({ title, description, href, image, prod
 
         <div className="lg:grid lg:grid-cols-2 lg:gap-[26px]">
           <div className={`max-w-[44ch] lg:max-w-none lg:col-start-2 lg:pl-[13px] ${rise}`} style={delay(3)}>
-            <h2 className="text-base uppercase tracking-[0.2em]">{title}</h2>
+            <h2 className="font-medium text-base uppercase tracking-[0.2em]">{title}</h2>
             <p className="mt-4 lg:mt-8 text-sm leading-relaxed">{description}</p>
             <Link
               href={href}

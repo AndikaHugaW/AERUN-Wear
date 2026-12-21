@@ -41,7 +41,7 @@ export default function CartPage() {
       {/* Header */}
       <div className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24 py-8 border-b border-gray-200">
         <div className="max-w-7xl mx-auto">
-          <h1 className="text-3xl font-normal text-gray-900 mb-2">Keranjang</h1>
+          <h1 className="text-3xl font-medium text-gray-900 mb-2">Keranjang</h1>
           <p className="text-sm text-gray-600 font-normal">{itemCount} item di keranjang</p>
         </div>
       </div>
@@ -170,7 +170,7 @@ export default function CartPage() {
               {/* Summary */}
               <div className="lg:col-span-1">
                 <div className="border border-gray-200 rounded-lg p-6 sticky top-4">
-                  <h2 className="text-lg font-bold text-gray-900 mb-4">Ringkasan Pesanan</h2>
+                  <h2 className="text-lg font-medium text-gray-900 mb-4">Ringkasan Pesanan</h2>
 
                   <form
                     className="mb-4"

@@ -26,7 +26,7 @@ export default async function AdminAnalytics({ searchParams }: { searchParams: {
     <div className="p-6">
       <div className="max-w-7xl mx-auto">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Analytics Dashboard</h1>
+          <h1 className="text-2xl font-medium text-gray-900 mb-2">Analytics Dashboard</h1>
           <p className="text-gray-900">Sales count paid orders only, by payment date (WIB).</p>
         </div>
 

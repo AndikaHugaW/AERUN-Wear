@@ -113,7 +113,7 @@ export default function CheckoutForm({ name, email }: { name: string; email: str
           <Link href="/cart" className="inline-block text-sm text-gray-600 hover:text-gray-900 mb-4">
             ← Kembali ke Keranjang
           </Link>
-          <h1 className="text-3xl font-bold text-gray-900 mb-8">Checkout</h1>
+          <h1 className="text-3xl font-medium text-gray-900 mb-8">Checkout</h1>
 
           {(error || errors.form || errors.items) && (
             <p role="alert" className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
@@ -139,7 +139,7 @@ export default function CheckoutForm({ name, email }: { name: string; email: str
             <form onSubmit={submit} noValidate className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               <div className="lg:col-span-2 space-y-6">
                 <section className="border border-gray-200 rounded-lg p-6">
-                  <h2 className="text-lg font-bold text-gray-900 mb-4">Data Pembeli</h2>
+                  <h2 className="text-lg font-medium text-gray-900 mb-4">Data Pembeli</h2>
                   <div className="space-y-4">
                     {field("customerName", "Nama lengkap", { autoComplete: "name", required: true })}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -159,7 +159,7 @@ export default function CheckoutForm({ name, email }: { name: string; email: str
                 </section>
 
                 <section className="border border-gray-200 rounded-lg p-6">
-                  <h2 className="text-lg font-bold text-gray-900 mb-4">Alamat Pengiriman</h2>
+                  <h2 className="text-lg font-medium text-gray-900 mb-4">Alamat Pengiriman</h2>
                   <div className="space-y-4">
                     <div>
                       <label htmlFor="shippingAddress" className={labelClass}>
@@ -211,7 +211,7 @@ export default function CheckoutForm({ name, email }: { name: string; email: str
 
                 {summary.hasPreOrder && (
                   <section className="border border-gray-900 rounded-lg p-6">
-                    <h2 className="text-lg font-bold text-gray-900 mb-4">Syarat Pre-Order</h2>
+                    <h2 className="text-lg font-medium text-gray-900 mb-4">Syarat Pre-Order</h2>
                     <div className="space-y-3 text-sm text-gray-600 mb-4">
                       {summary.preOrderTerms.map((terms) => (
                         <ul key={terms} className="list-disc pl-5 space-y-1">
@@ -243,7 +243,7 @@ export default function CheckoutForm({ name, email }: { name: string; email: str
                 )}
 
                 <section className="border border-gray-200 rounded-lg p-6">
-                  <h2 className="text-lg font-bold text-gray-900 mb-2">Pembayaran</h2>
+                  <h2 className="text-lg font-medium text-gray-900 mb-2">Pembayaran</h2>
                   <p className="text-sm text-gray-600">
                     Setelah pesanan dibuat, kamu akan mendapat kode order dan instruksi pembayaran. Pembayaran
                     dibayar penuh, termasuk untuk produk pre-order. Bayar dalam 24 jam agar pesanan tidak dibatalkan.
@@ -254,7 +254,7 @@ export default function CheckoutForm({ name, email }: { name: string; email: str
               {/* Summary */}
               <div className="lg:col-span-1">
                 <div className="border border-gray-200 rounded-lg p-6 sticky top-4">
-                  <h2 className="text-lg font-bold text-gray-900 mb-4">Ringkasan Pesanan</h2>
+                  <h2 className="text-lg font-medium text-gray-900 mb-4">Ringkasan Pesanan</h2>
                   <ul className="space-y-4 mb-6">
                     {summary.lines.map((line) => (
                       <li key={line.variantId} className="flex gap-3">

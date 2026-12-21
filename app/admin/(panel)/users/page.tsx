@@ -23,7 +23,7 @@ export default async function AdminUsers() {
     <div className="p-6">
       <div className="max-w-7xl mx-auto">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Admin Accounts</h1>
+          <h1 className="text-2xl font-medium text-gray-900 mb-2">Admin Accounts</h1>
           <p className="text-gray-900">
             This list shows admins only; customer accounts are separate. To add an admin or reset a password, run{" "}
             <code className="px-1.5 py-0.5 bg-gray-200 rounded text-sm">npm run admin:create</code> in the project

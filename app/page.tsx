@@ -56,7 +56,7 @@ export default async function Home() {
       <section className="pt-16 md:pt-24 bg-white">
         <div className="w-full lg:px-12 xl:px-16 2xl:px-24">
           <div className="flex items-center justify-between px-6 sm:px-8 lg:px-0 mb-8 md:mb-12">
-            <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-black uppercase tracking-tight">Product</h2>
+            <h2 className="text-2xl md:text-3xl lg:text-4xl font-medium text-black uppercase tracking-tight">Product</h2>
             <Link href="/products" className="text-sm md:text-base text-gray-600 hover:text-black transition-colors">
               Semua produk
             </Link>
@@ -76,7 +76,7 @@ export default async function Home() {
           <section className="py-16 md:py-24 bg-white">
             <div className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
               <div className="flex items-center justify-between mb-8 md:mb-12">
-                <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-black uppercase tracking-tight">
+                <h2 className="text-2xl md:text-3xl lg:text-4xl font-medium text-black uppercase tracking-tight">
                   Produk Terbaru
                 </h2>
                 <Link href="/products" className="text-sm md:text-base text-gray-600 hover:text-black transition-colors">
@@ -101,7 +101,7 @@ export default async function Home() {
           <div className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
             <ScrollReveal direction="down" delay={0.05}>
               <div className="flex items-center justify-between mb-8 md:mb-12">
-                <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-black uppercase tracking-tight">
+                <h2 className="text-2xl md:text-3xl lg:text-4xl font-medium text-black uppercase tracking-tight">
                   Kategori
                 </h2>
                 <Link href="/products" className="text-sm md:text-base text-gray-600 hover:text-black transition-colors">
@@ -125,7 +125,7 @@ export default async function Home() {
                       <p className="text-xs text-gray-400 mb-2">{String(index + 1).padStart(2, "0")}</p>
                       <div className="w-full h-px bg-gray-200 mb-3"></div>
                       <div className="flex items-center justify-between">
-                        <h3 className="text-base md:text-lg font-normal text-black">{category.label}</h3>
+                        <h3 className="text-base md:text-lg font-medium text-black">{category.label}</h3>
                         <span className="flex items-center gap-1 text-sm text-gray-500 group-hover:text-black transition-colors">
                           Lihat
                           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -148,7 +148,7 @@ export default async function Home() {
           <section className="py-16 bg-white">
             <div className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
               <div className="flex items-center justify-between mb-12">
-                <h2 className="text-3xl md:text-4xl font-bold text-black">Artikel</h2>
+                <h2 className="text-3xl md:text-4xl font-medium text-black">Artikel</h2>
                 <Link href="/blog" className="text-black hover:text-gray-600 transition-colors font-medium">
                   Semua artikel
                 </Link>
@@ -173,7 +173,7 @@ export default async function Home() {
                         {article.publishedAt && (
                           <p className="text-sm text-gray-500">{dateFormatter.format(article.publishedAt)}</p>
                         )}
-                        <h3 className="text-xl font-normal text-black group-hover:text-gray-600 transition-colors">
+                        <h3 className="text-xl font-medium text-black group-hover:text-gray-600 transition-colors">
                           {article.title}
                         </h3>
                         {article.excerpt && <p className="text-gray-600 text-sm leading-relaxed">{article.excerpt}</p>}

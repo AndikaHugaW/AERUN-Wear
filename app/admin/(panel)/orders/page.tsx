@@ -40,7 +40,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Sear
       <div className="max-w-7xl mx-auto">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-normal text-gray-900 mb-1">Orders Management</h1>
+            <h1 className="text-2xl font-medium text-gray-900 mb-1">Orders Management</h1>
             <p className="text-sm text-gray-600 font-normal">Manage and track all customer orders</p>
           </div>
           <form action="/admin/orders" className="flex gap-2">

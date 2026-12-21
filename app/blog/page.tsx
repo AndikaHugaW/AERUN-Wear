@@ -22,7 +22,7 @@ export default async function Blog() {
       {/* Hero Section */}
       {!mainArticle ? (
       <section className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24 py-24 text-center">
-        <h1 className="text-3xl md:text-4xl font-normal text-black mb-4">Blog AERUN</h1>
+        <h1 className="text-3xl md:text-4xl font-medium text-black mb-4">Blog AERUN</h1>
         <p className="text-gray-600">Belum ada artikel. Nantikan cerita pertama kami.</p>
       </section>
       ) : (
@@ -53,12 +53,12 @@ export default async function Blog() {
                   </div>
 
                   {/* Headline - White text */}
-                  <h1 className="text-3xl md:text-4xl lg:text-5xl font-normal text-white mb-4 leading-tight">
+                  <h1 className="text-3xl md:text-4xl lg:text-5xl font-medium text-white mb-4 leading-tight">
                     {mainArticle.title}
                   </h1>
 
                   {/* Description - White text */}
-                  <p className="text-lg md:text-xl font-light text-white mb-4 leading-relaxed">
+                  <p className="text-lg md:text-xl font-normal text-white mb-4 leading-relaxed">
                     {mainArticle.excerpt}
                   </p>
                 </div>
@@ -68,7 +68,7 @@ export default async function Blog() {
 
           {/* Sidebar - Right Side (1/3 width) */}
           <div className="lg:col-span-1">
-            <h2 className="text-2xl md:text-3xl font-bold text-black mb-6">Artikel lainnya</h2>
+            <h2 className="text-2xl md:text-3xl font-medium text-black mb-6">Artikel lainnya</h2>
             <div className="space-y-6">
               {featuredPosts.map((post) => (
                 <Link
@@ -113,7 +113,7 @@ export default async function Blog() {
 
       {/* Kategori produk */}
       <section className="w-full lg:px-12 xl:px-16 2xl:px-24 py-12">
-        <h2 className="px-6 sm:px-8 lg:px-0 text-2xl md:text-3xl font-bold text-black mb-6">Belanja per kategori</h2>
+        <h2 className="px-6 sm:px-8 lg:px-0 text-2xl md:text-3xl font-medium text-black mb-6">Belanja per kategori</h2>
         <CategoryStrip categories={CATEGORIES} />
       </section>
 
@@ -133,7 +133,7 @@ export default async function Blog() {
                   </div>
 
                   {/* Headline */}
-                  <h2 className="text-lg md:text-xl lg:text-2xl font-normal text-black leading-tight">
+                  <h2 className="text-lg md:text-xl lg:text-2xl font-medium text-black leading-tight">
                     {article.title}
                   </h2>
 

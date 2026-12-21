@@ -104,7 +104,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
           ></div>
         </div>
         <div className="relative z-10 w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24 py-16 md:py-24 text-center">
-          <h1 className="text-5xl md:text-6xl lg:text-7xl font-normal">
+          <h1 className="text-5xl md:text-6xl lg:text-7xl font-medium">
             {genderLabel ? `${genderLabel} - ${categoryLabel}` : categoryLabel}
           </h1>
         </div>
@@ -121,7 +121,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                   <p className="text-sm text-gray-600 mb-2">
                     {genderLabel ?? "Semua"} / {categoryLabel}
                   </p>
-                  <h2 className="text-3xl font-normal text-gray-900">{categoryLabel}</h2>
+                  <h2 className="text-3xl font-medium text-gray-900">{categoryLabel}</h2>
                   <p className="mt-1 text-sm text-gray-500">{items.length} produk</p>
                 </div>
                 <ProductFilters

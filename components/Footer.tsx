@@ -85,7 +85,7 @@ export default function Footer() {
           >
             {COLUMNS.map((column) => (
               <div key={column.title} className="first:row-span-2 lg:first:row-span-1">
-                <h2 className="mb-2 lg:mb-4 text-xs uppercase tracking-[0.25em] text-gray-400">{column.title}</h2>
+                <h2 className="font-medium mb-2 lg:mb-4 text-xs uppercase tracking-[0.25em] text-gray-400">{column.title}</h2>
                 <ul>
                   {column.links.map((link) => (
                     <li key={link.href}>

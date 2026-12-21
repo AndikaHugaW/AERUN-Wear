@@ -38,11 +38,11 @@ export default async function BlogDetail({ params }: { params: { slug: string } 
                 <span className="text-sm text-gray-600">{dateFormatter.format(post.publishedAt)}</span>
               )}
             </div>
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-normal text-black leading-tight text-center">
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-medium text-black leading-tight text-center">
               {post.title}
             </h1>
             {post.excerpt && (
-              <p className="text-lg font-light text-gray-600 leading-relaxed max-w-3xl text-center">{post.excerpt}</p>
+              <p className="text-lg font-normal text-gray-600 leading-relaxed max-w-3xl text-center">{post.excerpt}</p>
             )}
             <p className="text-sm text-gray-600">Oleh {post.author}</p>
           </div>
@@ -66,7 +66,7 @@ export default async function BlogDetail({ params }: { params: { slug: string } 
       {related.length > 0 && (
         <section className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24 py-8 md:py-12">
           <div className="w-full max-w-4xl 2xl:max-w-screen-2xl mx-auto">
-            <h2 className="text-2xl md:text-3xl font-bold text-black mb-8">Artikel Lainnya</h2>
+            <h2 className="text-2xl md:text-3xl font-medium text-black mb-8">Artikel Lainnya</h2>
             <div className="grid md:grid-cols-3 gap-8">
               {related.map((article) => (
                 <Link key={article.id} href={`/blog/${article.slug}`} className="group block space-y-4">
@@ -79,7 +79,7 @@ export default async function BlogDetail({ params }: { params: { slug: string } 
                       unoptimized
                     />
                   </div>
-                  <h3 className="text-lg font-bold text-black group-hover:text-gray-600 transition-colors line-clamp-2">
+                  <h3 className="text-lg font-medium text-black group-hover:text-gray-600 transition-colors line-clamp-2">
                     {article.title}
                   </h3>
                   {article.publishedAt && (

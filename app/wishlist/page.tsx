@@ -14,7 +14,7 @@ export default async function WishlistPage() {
     <main className="min-h-screen bg-white">
       <div className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24 py-8 border-b border-gray-200">
         <div className="max-w-7xl mx-auto">
-          <h1 className="text-3xl font-normal text-gray-900 mb-2">Wishlist</h1>
+          <h1 className="text-3xl font-medium text-gray-900 mb-2">Wishlist</h1>
           <p className="text-sm text-gray-600 font-normal">{products.length} produk tersimpan</p>
         </div>
       </div>

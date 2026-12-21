@@ -13,9 +13,8 @@ const config: Config = {
         foreground: "var(--foreground)",
       },
       fontFamily: {
-        nippo: ["var(--font-nippo)", "Arial", "Helvetica", "sans-serif"],
         pavelt: ["var(--font-pavelt)", "Arial", "Helvetica", "sans-serif"],
-        sans: ["var(--font-nippo)", "Arial", "Helvetica", "sans-serif"], // Set sebagai default sans
+        sans: ["var(--font-satoshi)", "Arial", "Helvetica", "sans-serif"],
       },
     },
   },

@@ -86,7 +86,7 @@ function DiscountModal({ discount, onClose }: { discount?: DiscountRow; onClose:
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between flex-shrink-0">
-          <h2 id="discount-modal-title" className="text-xl font-normal text-gray-900">
+          <h2 id="discount-modal-title" className="text-xl font-medium text-gray-900">
             {discount ? "Edit Discount" : "Create Discount"}
           </h2>
           <button
@@ -265,7 +265,7 @@ export default function DiscountManager({ discounts }: { discounts: DiscountRow[
     <>
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-normal text-gray-900 mb-2">Discount Management</h1>
+          <h1 className="text-2xl font-medium text-gray-900 mb-2">Discount Management</h1>
           <p className="text-gray-900 font-normal">Create and manage discount codes</p>
         </div>
         <button
@@ -287,7 +287,7 @@ export default function DiscountManager({ discounts }: { discounts: DiscountRow[
         {discounts.map((d) => (
           <div key={d.id} className="bg-white border border-gray-200 rounded-xl shadow-sm p-6 flex flex-col">
             <div className="flex items-start justify-between gap-3 mb-4">
-              <h2 className="text-lg font-normal text-gray-900 break-words min-w-0">{d.name}</h2>
+              <h2 className="text-lg font-medium text-gray-900 break-words min-w-0">{d.name}</h2>
               <StatusBadge status={d.status} label={STATUS_LABELS[d.status]} />
             </div>
             <div className="bg-black text-white p-4 rounded-lg mb-4">

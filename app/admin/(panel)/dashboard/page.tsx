@@ -51,12 +51,12 @@ export default async function AdminDashboard({ searchParams }: { searchParams: {
       <AdminHeader range={range} />
       <main className="p-6">
         <div className="max-w-7xl mx-auto">
-          <h1 className="text-2xl font-normal text-gray-900 mb-6">Dashboard Overview</h1>
+          <h1 className="text-2xl font-medium text-gray-900 mb-6">Dashboard Overview</h1>
 
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 mb-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-gray-200">
             {metrics.map((m) => (
               <div key={m.label} className="p-6">
-                <h2 className="text-sm font-normal text-gray-600 mb-3">{m.label}</h2>
+                <h2 className="text-sm font-medium text-gray-600 mb-3">{m.label}</h2>
                 <div className="text-3xl font-normal text-gray-900 mb-2">{m.value}</div>
                 <div className="text-sm">{m.note}</div>
               </div>
@@ -66,7 +66,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
             <section className={cardClass}>
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-normal text-gray-900">Sales, {period}</h2>
+                <h2 className="text-lg font-medium text-gray-900">Sales, {period}</h2>
                 <Link href="/admin/analytics" className="text-sm text-gray-600 hover:text-gray-900 font-medium">
                   View More
                 </Link>
@@ -86,7 +86,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: {
 
             <section className={cardClass}>
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-lg font-normal text-gray-900">Best-Selling Products</h2>
+                <h2 className="text-lg font-medium text-gray-900">Best-Selling Products</h2>
                 <Link href="/admin/products" className="text-sm text-gray-600 hover:text-gray-900 font-medium">
                   View More
                 </Link>
@@ -116,7 +116,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <section className={cardClass}>
-              <h2 className="text-lg font-normal text-gray-900 mb-4">Last Payments</h2>
+              <h2 className="text-lg font-medium text-gray-900 mb-4">Last Payments</h2>
               {data.transactions.length === 0 ? (
                 <p className="text-center py-8 text-gray-600">No payments yet</p>
               ) : (
@@ -155,7 +155,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: {
 
             <section className={cardClass}>
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-normal text-gray-900">Recent Orders</h2>
+                <h2 className="text-lg font-medium text-gray-900">Recent Orders</h2>
                 <Link href="/admin/orders" className="text-sm text-blue-600 hover:text-blue-700 font-medium">
                   See All
                 </Link>

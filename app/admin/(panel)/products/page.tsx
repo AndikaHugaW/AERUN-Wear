@@ -25,7 +25,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: Se
       <AutoRefresh />
       <div className="max-w-7xl mx-auto">
         <div className="flex justify-between items-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Manage Products</h1>
+          <h1 className="text-3xl font-medium text-gray-900">Manage Products</h1>
           <Link href="/admin/products/new" className="px-6 py-2 bg-black text-white rounded hover:bg-gray-800">
             Add New Product
           </Link>
@@ -92,7 +92,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: Se
               </div>
               <div className="p-4">
                 <p className="text-xs text-gray-900 uppercase mb-1 font-medium">{CATEGORY_LABELS[product.category]}</p>
-                <h2 className="font-semibold mb-2 line-clamp-2 text-gray-900">{product.name}</h2>
+                <h2 className="font-medium mb-2 line-clamp-2 text-gray-900">{product.name}</h2>
                 <p className="text-sm text-gray-900 font-medium">{formatRupiah(product.price)}</p>
                 <p className="text-sm text-gray-600 mb-4">
                   {product.availability === "ready"

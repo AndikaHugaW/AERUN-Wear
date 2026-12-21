@@ -130,7 +130,7 @@ export default function CategoryStrip({ categories }: { categories: StripCategor
                 </div>
                 {/* Ukuran label memakai scale, bukan font-size, supaya tinggi baris tidak ikut berubah. */}
                 <h3
-                  className={`mt-3 w-max origin-top-left text-xl leading-tight uppercase tracking-wider transition-[transform,color] ${MOTION} ${
+                  className={`font-medium mt-3 w-max origin-top-left text-xl leading-tight uppercase tracking-wider transition-[transform,color] ${MOTION} ${
                     isActive ? "scale-100 text-black" : "scale-[0.55] text-gray-600"
                   }`}
                 >

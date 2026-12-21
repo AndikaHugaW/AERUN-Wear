@@ -5,39 +5,16 @@ import Footer from "@/components/Footer";
 import { getCurrentCustomer } from "@/lib/auth/customer-session";
 import { STORE_NAME } from "@/lib/config";
 import { countWishlist } from "@/lib/store/catalog";
-// Import font Nippo dari Figma
 import localFont from "next/font/local";
 
-// Konfigurasi Font Nippo dari Figma
-const nippo = localFont({
+const satoshi = localFont({
   src: [
-    {
-      path: "../public/fonts/Nippo-Regular.otf",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "../public/fonts/Nippo-Bold.otf",
-      weight: "700",
-      style: "normal",
-    },
-    {
-      path: "../public/fonts/Nippo-Light.otf",
-      weight: "300",
-      style: "normal",
-    },
-    {
-      path: "../public/fonts/Nippo-Medium.otf",
-      weight: "500",
-      style: "normal",
-    },
-    {
-      path: "../public/fonts/Nippo-Extralight.otf",
-      weight: "200",
-      style: "normal",
-    },
+    { path: "../public/fonts/Satoshi-Light.otf", weight: "300", style: "normal" },
+    { path: "../public/fonts/Satoshi-Regular.otf", weight: "400", style: "normal" },
+    { path: "../public/fonts/Satoshi-Medium.otf", weight: "500", style: "normal" },
+    { path: "../public/fonts/Satoshi-Bold.otf", weight: "700", style: "normal" },
   ],
-  variable: "--font-nippo",
+  variable: "--font-satoshi",
   display: "swap",
 });
 
@@ -61,7 +38,7 @@ export default async function RootLayout({
   const wishlistCount = customer ? await countWishlist(customer.id) : 0;
   return (
     <html lang="id">
-      <body className={`${nippo.variable} ${pavelt.variable}`}>
+      <body className={`${satoshi.variable} ${pavelt.variable}`}>
         {/* ConditionalNavigation will handle its own logic to hide on admin pages */}
         <ConditionalNavigation customerName={customer?.name ?? null} wishlistCount={wishlistCount} />
         <div id="konten">{children}</div>

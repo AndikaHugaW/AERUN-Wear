@@ -33,7 +33,7 @@ export default function SignInForm({ next }: { next: string }) {
           <Link href="/" className="inline-block">
             <span className="text-3xl font-bold text-white">{STORE_NAME}</span>
           </Link>
-          <h2 className="mt-6 text-3xl font-normal text-white">Admin Sign In</h2>
+          <h2 className="mt-6 text-3xl font-medium text-white">Admin Sign In</h2>
           <p className="mt-2 text-sm text-gray-400">
             Access restricted to administrators only
           </p>

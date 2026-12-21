@@ -77,7 +77,7 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
                   {CATEGORY_LABELS[product.category]} · {GENDER_LABELS[product.gender]}
                 </span>
               </div>
-              <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">{product.name}</h1>
+              <h1 className="text-3xl md:text-4xl font-medium text-gray-900 mb-4">{product.name}</h1>
               <div className="flex items-center gap-3">
                 <span className="text-3xl font-bold text-gray-900">{formatRupiah(product.price)}</span>
                 {discount > 0 && product.compareAtPrice && (
@@ -95,7 +95,7 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
 
             {isPreOrder && (
               <section aria-labelledby="pre-order-heading" className="border border-gray-900 rounded-lg p-4">
-                <h2 id="pre-order-heading" className="text-sm font-bold text-gray-900 mb-1">
+                <h2 id="pre-order-heading" className="text-sm font-medium text-gray-900 mb-1">
                   Produk Pre-Order
                 </h2>
                 {product.preOrderEstimate && (
@@ -125,7 +125,7 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
 
             {description && (
               <section className="border-t border-gray-200 pt-6">
-                <h2 className="text-lg font-bold text-gray-900 mb-3">Deskripsi</h2>
+                <h2 className="text-lg font-medium text-gray-900 mb-3">Deskripsi</h2>
                 <p className="text-gray-600 leading-relaxed whitespace-pre-line">{description}</p>
               </section>
             )}

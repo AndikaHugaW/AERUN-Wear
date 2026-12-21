@@ -37,7 +37,7 @@ export default async function AdminOrderDetail({ params }: { params: { id: strin
 
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-normal text-gray-900 mb-1">{order.code}</h1>
+            <h1 className="text-2xl font-medium text-gray-900 mb-1">{order.code}</h1>
             <p className="text-sm text-gray-600">{formatDateTime(order.createdAt)}</p>
           </div>
           <div className="flex gap-2">
