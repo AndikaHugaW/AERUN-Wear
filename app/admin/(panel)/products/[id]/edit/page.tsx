@@ -4,12 +4,16 @@ import { z } from "zod";
 import ProductForm from "@/components/admin/ProductForm";
 import { getAdminProduct } from "@/lib/admin/products";
 import { requireAdmin } from "@/lib/auth/session";
+import { SEED_DESCRIPTION } from "@/lib/config";
+import { PLACEHOLDER_IMAGE } from "@/lib/store/catalog";
 
 export default async function EditProduct({ params }: { params: { id: string } }) {
   await requireAdmin();
   const found = z.uuid().safeParse(params.id).success ? await getAdminProduct(params.id) : null;
   if (!found) notFound();
-  const { product, variants, images } = found;
+  const { product, variants } = found;
+  // Placeholder dari seed tidak ikut ke form; kalau ikut, ia tetap jadi gambar utama setelah foto diunggah.
+  const images = found.images.map((i) => i.url).filter((url) => url !== PLACEHOLDER_IMAGE);
 
   return (
     <div className="p-8">
@@ -28,7 +32,7 @@ export default async function EditProduct({ params }: { params: { id: string } }
           initial={{
             name: product.name,
             slug: product.slug,
-            description: product.description,
+            description: product.description === SEED_DESCRIPTION ? "" : product.description,
             category: product.category,
             gender: product.gender,
             price: String(product.price),
@@ -38,7 +42,7 @@ export default async function EditProduct({ params }: { params: { id: string } }
             preOrderTerms: product.preOrderTerms ?? "",
             status: product.status,
             isFeatured: product.isFeatured,
-            images: images.length ? images.map((i) => i.url) : [""],
+            images: images.length ? images : [""],
             variants: variants.map((v) => ({
               key: v.id,
               id: v.id,

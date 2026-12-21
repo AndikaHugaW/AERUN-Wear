@@ -1,5 +1,5 @@
 /**
- * Seed 20 produk awal AERUN (nama, harga, dan gambar masih placeholder).
+ * Seed 20 produk awal AERUN (nama dan harga masih contoh; deskripsi dan foto diisi lewat admin).
  * Jalankan: npm run db:seed
  *
  * Idempoten: produk yang slug-nya sudah ada dilewati, jadi aman dijalankan ulang.
@@ -7,7 +7,7 @@
  */
 import { count, eq } from "drizzle-orm";
 import { createHttpDb } from "../lib/db/create";
-import { productImages, products, productVariants } from "../lib/db/schema";
+import { products, productVariants } from "../lib/db/schema";
 import { loadLocalEnv } from "./load-env";
 
 loadLocalEnv();
@@ -25,7 +25,6 @@ interface SeedProduct {
   isFeatured?: boolean;
 }
 
-const PLACEHOLDER_IMAGE = "/images/placeholder-product.svg";
 const PRE_ORDER_ESTIMATE = "Estimasi kirim 4–6 minggu setelah pembayaran";
 const APPAREL_SIZES = ["S", "M", "L", "XL"];
 const SOCK_SIZES = ["S (35–38)", "M (39–42)", "L (43–46)"];
@@ -87,7 +86,6 @@ async function main() {
       .values({
         name: item.name,
         slug: item.slug,
-        description: "Deskripsi produk belum diisi. Ubah lewat halaman admin.",
         category: item.category,
         gender: item.gender,
         price: item.price,
@@ -121,13 +119,6 @@ async function main() {
         ),
       )
       .onConflictDoNothing({ target: productVariants.sku });
-
-    await db.insert(productImages).values({
-      productId,
-      url: PLACEHOLDER_IMAGE,
-      alt: item.name,
-      sortOrder: 0,
-    });
 
     created++;
   }
