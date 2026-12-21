@@ -1,0 +1,252 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { AVAILABILITY_LABELS, formatRupiah } from "@/lib/config";
+
+type Props = {
+  sizes: string[];
+  colors: string[];
+  maxPrice: number;
+  sortOptions: Record<string, string>;
+};
+
+type Section = "search" | "availability" | "size" | "color" | "price" | "sort";
+
+const SECTIONS: { id: Section; label: string }[] = [
+  { id: "search", label: "Cari" },
+  { id: "availability", label: "Ketersediaan" },
+  { id: "size", label: "Ukuran" },
+  { id: "color", label: "Warna" },
+  { id: "price", label: "Harga" },
+  { id: "sort", label: "Urutkan" },
+];
+
+export default function ProductFilters({ sizes, colors, maxPrice, sortOptions }: Props) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const [isPending, startTransition] = useTransition();
+  const [open, setOpen] = useState<Section | null>("availability");
+
+  const selected = (key: string) => (params.get(key) ?? "").split(",").filter(Boolean);
+
+  const update = (mutate: (next: URLSearchParams) => void) => {
+    const next = new URLSearchParams(params.toString());
+    mutate(next);
+    const qs = next.toString();
+    startTransition(() => router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
+  };
+
+  const setParam = (key: string, value: string | null) =>
+    update((next) => (value ? next.set(key, value) : next.delete(key)));
+
+  const toggleInList = (key: string, value: string) =>
+    update((next) => {
+      const current = new Set(selected(key));
+      if (current.has(value)) current.delete(value);
+      else current.add(value);
+      if (current.size) next.set(key, [...current].join(","));
+      else next.delete(key);
+    });
+
+  const hasFilters = ["q", "availability", "size", "color", "min", "max", "sort"].some((k) => params.has(k));
+
+  return (
+    <div className={`space-y-1 ${isPending ? "opacity-60" : ""}`} aria-busy={isPending}>
+      {SECTIONS.map((section) => (
+        <div key={section.id} className="border-b border-gray-200">
+          <button
+            type="button"
+            onClick={() => setOpen(open === section.id ? null : section.id)}
+            aria-expanded={open === section.id}
+            className="w-full flex items-center justify-between py-3 text-left group"
+          >
+            <span className="text-sm font-normal text-gray-900 uppercase tracking-wide">{section.label}</span>
+            <svg
+              className={`w-4 h-4 text-gray-600 transition-transform duration-200 ${open === section.id ? "rotate-90" : ""}`}
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+          <div
+            className={`overflow-hidden transition-all duration-300 ease-in-out ${
+              open === section.id ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
+            }`}
+          >
+            <div className="py-2 space-y-2">
+              <div className="text-sm text-gray-600 px-2">
+                {section.id === "search" && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const q = new FormData(e.currentTarget).get("q")?.toString().trim();
+                      setParam("q", q || null);
+                    }}
+                  >
+                    <input
+                      type="search"
+                      name="q"
+                      defaultValue={params.get("q") ?? ""}
+                      placeholder="Cari produk..."
+                      aria-label="Cari produk"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black"
+                    />
+                  </form>
+                )}
+
+                {section.id === "availability" && (
+                  <div className="space-y-2">
+                    {(Object.keys(AVAILABILITY_LABELS) as (keyof typeof AVAILABILITY_LABELS)[]).map((value) => (
+                      <label key={value} className="flex items-center cursor-pointer hover:bg-gray-50 p-1 rounded">
+                        <input
+                          type="radio"
+                          name="availability"
+                          checked={params.get("availability") === value}
+                          onChange={() => setParam("availability", value)}
+                          className="mr-2"
+                        />
+                        <span>{AVAILABILITY_LABELS[value]}</span>
+                      </label>
+                    ))}
+                    {params.has("availability") && (
+                      <button
+                        type="button"
+                        onClick={() => setParam("availability", null)}
+                        className="text-xs text-gray-500 underline hover:text-gray-900"
+                      >
+                        Semua
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {section.id === "size" && (
+                  <div className="flex flex-wrap gap-2">
+                    {sizes.length > 0 ? (
+                      sizes.map((size) => (
+                        <button
+                          key={size}
+                          type="button"
+                          aria-pressed={selected("size").includes(size)}
+                          onClick={() => toggleInList("size", size)}
+                          className={`px-3 py-1 border rounded text-xs transition-colors ${
+                            selected("size").includes(size)
+                              ? "bg-black text-white border-black"
+                              : "border-gray-300 hover:bg-gray-100"
+                          }`}
+                        >
+                          {size}
+                        </button>
+                      ))
+                    ) : (
+                      <p className="text-xs text-gray-400">Belum ada ukuran</p>
+                    )}
+                  </div>
+                )}
+
+                {section.id === "color" && (
+                  <div className="flex flex-wrap gap-2">
+                    {colors.length > 0 ? (
+                      colors.map((color) => (
+                        <button
+                          key={color}
+                          type="button"
+                          aria-pressed={selected("color").includes(color)}
+                          onClick={() => toggleInList("color", color)}
+                          className={`px-3 py-1 border rounded text-xs transition-colors ${
+                            selected("color").includes(color)
+                              ? "bg-black text-white border-black"
+                              : "border-gray-300 hover:bg-gray-100"
+                          }`}
+                        >
+                          {color}
+                        </button>
+                      ))
+                    ) : (
+                      <p className="text-xs text-gray-400">Belum ada warna</p>
+                    )}
+                  </div>
+                )}
+
+                {section.id === "price" && (
+                  <form
+                    className="space-y-2"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const form = new FormData(e.currentTarget);
+                      update((next) => {
+                        for (const key of ["min", "max"]) {
+                          const v = form.get(key)?.toString().replace(/\D/g, "");
+                          if (v) next.set(key, v);
+                          else next.delete(key);
+                        }
+                      });
+                    }}
+                  >
+                    <div className="flex items-center gap-2">
+                      <input
+                        name="min"
+                        inputMode="numeric"
+                        defaultValue={params.get("min") ?? ""}
+                        placeholder="Min"
+                        aria-label="Harga minimum"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black"
+                      />
+                      <span>–</span>
+                      <input
+                        name="max"
+                        inputMode="numeric"
+                        defaultValue={params.get("max") ?? ""}
+                        placeholder="Maks"
+                        aria-label="Harga maksimum"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black"
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-xs text-gray-500">
+                      <span>Hingga {formatRupiah(maxPrice)}</span>
+                      <button type="submit" className="underline hover:text-gray-900">
+                        Terapkan
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {section.id === "sort" && (
+                  <select
+                    value={params.get("sort") ?? "newest"}
+                    onChange={(e) => setParam("sort", e.target.value === "newest" ? null : e.target.value)}
+                    aria-label="Urutkan produk"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black"
+                  >
+                    {Object.entries(sortOptions).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      ))}
+
+      {hasFilters && (
+        <button
+          type="button"
+          onClick={() =>
+            update((next) => ["q", "availability", "size", "color", "min", "max", "sort"].forEach((k) => next.delete(k)))
+          }
+          className="pt-3 text-sm text-gray-600 hover:text-gray-900 underline"
+        >
+          Hapus semua filter
+        </button>
+      )}
+    </div>
+  );
+}
