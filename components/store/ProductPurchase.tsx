@@ -54,16 +54,16 @@ export default function ProductPurchase({
   };
 
   const submit = (goToCheckout: boolean) => {
-    if (!signedIn) {
-      router.push(signInHref(`/products/${slug}`));
-      return;
-    }
     if (!selected) {
       setMessage("Pilih ukuran terlebih dahulu.");
       return;
     }
     if (!isAvailable(selected)) {
       setMessage("Ukuran ini sedang habis.");
+      return;
+    }
+    if (!signedIn) {
+      router.push(`${signInHref(`/products/${slug}`)}&reason=cart`);
       return;
     }
     addToCart(selected.id, Math.min(quantity, maxQty));
