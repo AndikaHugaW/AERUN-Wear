@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import AutoRefresh from "@/components/admin/AutoRefresh";
 import { listAdminProducts } from "@/lib/admin/products";
 import { requireAdmin } from "@/lib/auth/session";
 import { AVAILABILITY_LABELS, CATEGORY_LABELS, formatRupiah, PRODUCT_STATUS_LABELS } from "@/lib/config";
@@ -21,6 +22,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: Se
 
   return (
     <div className="p-8">
+      <AutoRefresh />
       <div className="max-w-7xl mx-auto">
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Manage Products</h1>
