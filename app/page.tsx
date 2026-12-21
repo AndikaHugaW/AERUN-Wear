@@ -45,7 +45,7 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Category Section */}
+      {/* Category Strip Section */}
       <section className="pt-16 md:pt-24 bg-white">
         <div className="w-full lg:px-12 xl:px-16 2xl:px-24">
           <div className="flex items-center justify-between px-6 sm:px-8 lg:px-0 mb-8 md:mb-12">
@@ -118,6 +118,53 @@ export default async function Home() {
           </section>
         </ScrollReveal>
       )}
+
+      {/* Category Grid Section */}
+      <ScrollReveal direction="up" delay={0.1}>
+        <section className="py-16 md:py-24 bg-white">
+          <div className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
+            <ScrollReveal direction="down" delay={0.05}>
+              <div className="flex items-center justify-between mb-8 md:mb-12">
+                <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-black uppercase tracking-tight">
+                  Kategori
+                </h2>
+                <Link href="/products" className="text-sm md:text-base text-gray-600 hover:text-black transition-colors">
+                  Semua produk
+                </Link>
+              </div>
+            </ScrollReveal>
+
+            <ScrollReveal direction="left" delay={0.1} duration={0.8}>
+              <div className="w-full h-px bg-gray-300 mb-8 md:mb-12"></div>
+            </ScrollReveal>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 md:gap-8">
+              {CATEGORIES.map((category, index) => (
+                <ScrollReveal key={category.slug} direction="up" delay={0.1 * (index + 1)} duration={0.5}>
+                  <Link href={`/products?category=${category.slug}`} className="group block">
+                    <div className="aspect-[4/3] rounded-lg overflow-hidden">
+                      <div className="h-full bg-gradient-to-br from-gray-100 to-gray-200 group-hover:scale-105 transition-transform duration-300" />
+                    </div>
+                    <div className="mt-4">
+                      <p className="text-xs text-gray-400 mb-2">{String(index + 1).padStart(2, "0")}</p>
+                      <div className="w-full h-px bg-gray-200 mb-3"></div>
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-base md:text-lg font-normal text-black">{category.label}</h3>
+                        <span className="flex items-center gap-1 text-sm text-gray-500 group-hover:text-black transition-colors">
+                          Lihat
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 17L17 7M17 7H7M17 7V17" />
+                          </svg>
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+                </ScrollReveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      </ScrollReveal>
 
       {/* Articles Section */}
       {articles.length > 0 && (
