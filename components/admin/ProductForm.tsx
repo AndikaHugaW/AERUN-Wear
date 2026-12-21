@@ -390,7 +390,7 @@ export default function ProductForm({
         <p className="text-sm font-normal text-gray-900 mb-1">Product Images</p>
         <p className="text-xs text-gray-600 mb-4">
           Upload JPG, PNG, or WebP files up to {MAX_IMAGE_MB} MB each, or enter a path in the public folder, such as
-          /images/fashion/apparel.png. The first image is the main one.
+          /images/products/jersey.jpg. The first image is the main one.
         </p>
         <div className="space-y-3">
           {form.images.map((url, i) => (

@@ -53,28 +53,6 @@ body {
   }
 }
 
-@keyframes scroll {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(calc(-50% - 0.5rem));
-  }
-}
-
-.animate-scroll {
-  animation: scroll var(--animation-duration, 40s) linear infinite;
-  animation-direction: var(--animation-direction, forwards);
-  display: flex;
-  width: max-content;
-  will-change: transform;
-}
-
-.scroller {
-  --animation-duration: 40s;
-  --animation-direction: forwards;
-}
-
 /* Text Flip Effect - Aceternity UI Style */
 .text-flip-word {
   display: inline-block;

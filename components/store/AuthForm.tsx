@@ -22,7 +22,15 @@ function SubmitButton({ label }: { label: string }) {
   );
 }
 
-export default function AuthForm({ mode, next }: { mode: "sign-in" | "sign-up"; next: string }) {
+export default function AuthForm({
+  mode,
+  next,
+  notice,
+}: {
+  mode: "sign-in" | "sign-up";
+  next: string;
+  notice?: string;
+}) {
   const isSignUp = mode === "sign-up";
   const [state, action] = useFormState<AuthState, FormData>(isSignUp ? signUp : signIn, {});
   const otherPath = isSignUp ? SIGN_IN_PATH : SIGN_UP_PATH;
@@ -35,6 +43,11 @@ export default function AuthForm({ mode, next }: { mode: "sign-in" | "sign-up"; 
           <p className="text-sm text-gray-600 mb-8">
             {isSignUp ? "Buat akun" : "Masuk"} untuk memakai keranjang, wishlist, dan checkout.
           </p>
+          {notice && (
+            <p role="status" className="mb-6 rounded-lg border border-gray-900 p-4 text-sm text-gray-900">
+              {notice}
+            </p>
+          )}
           <div className="border border-gray-200 rounded-lg p-6">
             <form action={action} className="space-y-4">
               {isSignUp && (

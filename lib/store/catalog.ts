@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, exists, gte, ilike, inArray, lte, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, exists, gte, ilike, inArray, lte, sql, type SQL } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { correlated } from "@/lib/db/correlated";
 import {
@@ -191,6 +191,16 @@ export async function getWishlistProducts(customerId: string): Promise<ProductCa
     .where(and(eq(wishlistItems.customerId, customerId), eq(products.isActive, true)))
     .orderBy(desc(wishlistItems.createdAt));
   return rows.map(toCard);
+}
+
+/** Jumlah produk di halaman wishlist (hanya yang masih aktif). */
+export async function countWishlist(customerId: string): Promise<number> {
+  const [row] = await getDb()
+    .select({ total: count() })
+    .from(wishlistItems)
+    .innerJoin(products, eq(products.id, wishlistItems.productId))
+    .where(and(eq(wishlistItems.customerId, customerId), eq(products.isActive, true)));
+  return row.total;
 }
 
 export async function isInWishlist(customerId: string, productId: string): Promise<boolean> {

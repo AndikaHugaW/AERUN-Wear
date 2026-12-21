@@ -1,78 +1,12 @@
-"use client";
-
-import { useState, useEffect } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import TextFlip from "@/components/TextFlip";
 import { STORE_NAME } from "@/lib/config";
 
 export default function HeroSection() {
-  const [heroImages, setHeroImages] = useState<string[]>([]);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [isTransitioning, setIsTransitioning] = useState(false);
-
-  // Fetch hero images from API
-  useEffect(() => {
-    const fetchHeroImages = async () => {
-      try {
-        const response = await fetch("/api/hero-images");
-        const data = await response.json();
-        if (data.images && data.images.length > 0) {
-          setHeroImages(data.images);
-        }
-      } catch (error) {
-        console.error("Error fetching hero images:", error);
-      }
-    };
-
-    fetchHeroImages();
-  }, []);
-
-  // Auto-rotate images
-  useEffect(() => {
-    if (heroImages.length === 0) return;
-
-    const interval = setInterval(() => {
-      setIsTransitioning(true);
-      setTimeout(() => {
-        setCurrentImageIndex((prevIndex) => (prevIndex + 1) % heroImages.length);
-        setIsTransitioning(false);
-      }, 500); // Half of transition duration
-    }, 3000); // Change every 3 seconds
-
-    return () => clearInterval(interval);
-  }, [heroImages.length]);
-
   return (
     <section className="relative text-white min-h-screen flex items-center overflow-hidden">
-      {/* Background Images with Fade Transition */}
-      <div className="absolute inset-0 z-0">
-        {heroImages.length > 0 ? (
-          heroImages.map((src, index) => (
-            <div
-              key={index}
-              className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-                index === currentImageIndex ? "opacity-100" : "opacity-0"
-              }`}
-            >
-              <Image
-                src={src}
-                alt=""
-                fill
-                className="object-cover object-top"
-                style={{ objectPosition: 'center top' }}
-                priority={index === 0}
-                unoptimized
-              />
-            </div>
-          ))
-        ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-gray-900 to-black"></div>
-        )}
-      </div>
-
-      {/* Overlay untuk readability */}
-      <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/40 to-transparent z-0"></div>
+      {/* Latar netral sampai foto AERUN tersedia */}
+      <div className="absolute inset-0 bg-gradient-to-br from-gray-900 to-black z-0"></div>
 
       {/* Cloud Background Effect */}
       <div className="absolute inset-0 opacity-10 z-0">

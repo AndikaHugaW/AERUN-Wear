@@ -54,12 +54,12 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
         <p className="text-xs font-bold text-gray-600 uppercase tracking-wider">
           {CATEGORY_LABELS[product.category]}
         </p>
-        <h3 className="text-base font-medium text-gray-900 line-clamp-2">{product.name}</h3>
+        <h3 className="text-base font-medium text-gray-900 line-clamp-2 min-h-12">{product.name}</h3>
         <div className="flex items-center gap-2">
+          <span className="text-base font-bold text-gray-900">{formatRupiah(product.price)}</span>
           {discount > 0 && product.compareAtPrice && (
             <span className="text-sm text-gray-400 line-through">{formatRupiah(product.compareAtPrice)}</span>
           )}
-          <span className="text-base font-bold text-gray-900 ml-auto">{formatRupiah(product.price)}</span>
         </div>
 
         {/* Hover CTA (variant must be chosen on the product page) */}

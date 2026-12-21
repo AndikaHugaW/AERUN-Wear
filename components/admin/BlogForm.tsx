@@ -146,7 +146,7 @@ export default function BlogForm({
 
       <Field
         label="Image"
-        hint="Enter an https:// URL or a path in the public folder, such as /images/hero/hero-3.png."
+        hint="Enter an https:// URL or a path in the public folder, such as /images/blog/cover.jpg."
       >
         {(id) => (
           <input

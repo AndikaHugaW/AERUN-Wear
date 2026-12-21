@@ -11,6 +11,7 @@ import {
   DEFAULT_PRE_ORDER_TERMS,
   formatRupiah,
   GENDER_LABELS,
+  SEED_DESCRIPTION,
 } from "@/lib/config";
 import { getProductBySlug, isInWishlist, PLACEHOLDER_IMAGE } from "@/lib/store/catalog";
 
@@ -37,6 +38,7 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
     images.length > 0
       ? images.map((image) => ({ url: image.url, alt: image.alt ?? product.name }))
       : [{ url: PLACEHOLDER_IMAGE, alt: product.name }];
+  const description = product.description === SEED_DESCRIPTION ? "" : product.description;
   const terms = (product.preOrderTerms ?? DEFAULT_PRE_ORDER_TERMS).split("\n").filter(Boolean);
 
   return (
@@ -122,10 +124,10 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
 
             <WishlistButton productId={product.id} slug={product.slug} saved={saved} signedIn={customer !== null} />
 
-            {product.description && (
+            {description && (
               <section className="border-t border-gray-200 pt-6">
                 <h2 className="text-lg font-bold text-gray-900 mb-3">Deskripsi</h2>
-                <p className="text-gray-600 leading-relaxed whitespace-pre-line">{product.description}</p>
+                <p className="text-gray-600 leading-relaxed whitespace-pre-line">{description}</p>
               </section>
             )}
           </div>

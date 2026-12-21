@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -21,6 +20,15 @@ const NAV_ITEMS = [
   { href: "/track", label: "Lacak Pesanan" },
 ];
 
+function CountBadge({ count }: { count: number }) {
+  if (count === 0) return null;
+  return (
+    <span className="absolute -top-1 -right-1 min-w-[1rem] h-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-medium px-1">
+      {count > 99 ? "99+" : count}
+    </span>
+  );
+}
+
 function CartLink() {
   const count = useCartCount();
   return (
@@ -32,21 +40,22 @@ function CartLink() {
       <svg className="w-5 h-5 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
       </svg>
-      {count > 0 && (
-        <span className="absolute -top-1 -right-1 min-w-[1rem] h-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-medium px-1">
-          {count > 99 ? "99+" : count}
-        </span>
-      )}
+      <CountBadge count={count} />
     </Link>
   );
 }
 
-function WishlistLink() {
+function WishlistLink({ count }: { count: number }) {
   return (
-    <Link href="/wishlist" className="p-2 hover:bg-gray-100 rounded-lg transition-colors" aria-label="Wishlist">
+    <Link
+      href="/wishlist"
+      className="relative p-2 hover:bg-gray-100 rounded-lg transition-colors"
+      aria-label={count > 0 ? `Wishlist, ${count} produk` : "Wishlist"}
+    >
       <svg className="w-5 h-5 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
       </svg>
+      <CountBadge count={count} />
     </Link>
   );
 }
@@ -131,7 +140,13 @@ function SearchForm({ onDone }: { onDone?: () => void }) {
   );
 }
 
-export default function Navigation({ customerName }: { customerName: string | null }) {
+export default function Navigation({
+  customerName,
+  wishlistCount,
+}: {
+  customerName: string | null;
+  wishlistCount: number;
+}) {
   const pathname = usePathname() ?? "/";
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -249,31 +264,15 @@ export default function Navigation({ customerName }: { customerName: string | nu
                               <div className="flex-1 py-10 px-12">
                                 <div className="grid grid-cols-2 gap-8">
                                   {[
-                                    {
-                                      href: `/products?gender=${gender}`,
-                                      label: "Koleksi Terbaru",
-                                      src: gender === "men" ? "/images/fashion/man1.jpeg" : "/images/fashion/woman1.jpeg",
-                                    },
-                                    {
-                                      href: `/products?gender=${gender}&category=jacket`,
-                                      label: "Jaket Pre-Order",
-                                      src: gender === "men" ? "/images/fashion/man2.webp" : "/images/fashion/woman2.jpeg",
-                                    },
+                                    { href: `/products?gender=${gender}`, label: "Koleksi Terbaru" },
+                                    { href: `/products?gender=${gender}&category=jacket`, label: "Jaket Pre-Order" },
                                   ].map((tile) => (
-                                    <Link key={tile.label} href={tile.href} className="group">
-                                      <div className="relative aspect-[4/5] overflow-hidden bg-gray-100 mb-4">
-                                        <Image
-                                          src={tile.src}
-                                          alt=""
-                                          fill
-                                          sizes="25vw"
-                                          className="object-cover group-hover:scale-105 transition-transform duration-500"
-                                          unoptimized
-                                        />
-                                      </div>
-                                      <p className="text-sm font-light tracking-wide uppercase text-black group-hover:text-gray-600 transition-colors">
-                                        {tile.label}
-                                      </p>
+                                    <Link
+                                      key={tile.label}
+                                      href={tile.href}
+                                      className="flex items-end aspect-[4/3] p-6 bg-gradient-to-br from-gray-900 to-black text-2xl lg:text-3xl uppercase text-white hover:text-gray-300 transition-colors"
+                                    >
+                                      {tile.label}
                                     </Link>
                                   ))}
                                 </div>
@@ -293,7 +292,7 @@ export default function Navigation({ customerName }: { customerName: string | nu
             <div className="hidden xl:block w-64">
               <SearchForm />
             </div>
-            <WishlistLink />
+            <WishlistLink count={wishlistCount} />
             <CartLink />
             <div className="hidden lg:block">
               <AccountButtons customerName={customerName} />
