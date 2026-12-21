@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { createUserClient } from "@/lib/supabase";
 
-export default function ResetPassword() {
+function ResetPassword() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const supabase = createUserClient();
@@ -209,3 +209,11 @@ export default function ResetPassword() {
   );
 }
 
+// useSearchParams() requires a Suspense boundary for static rendering.
+export default function ResetPasswordPage() {
+  return (
+    <Suspense fallback={null}>
+      <ResetPassword />
+    </Suspense>
+  );
+}

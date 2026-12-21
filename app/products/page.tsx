@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -29,7 +29,7 @@ const categories = [
   { id: "lifestyle", label: "Lifestyle", value: "lifestyle", isNewArrival: false },
 ];
 
-export default function Products() {
+function Products() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user } = useAuth();
@@ -340,7 +340,7 @@ export default function Products() {
         );
         
         const newProductsStr = JSON.stringify(
-          transformedProducts.map(normalizeProduct).sort((a, b) => a.id.localeCompare(b.id))
+          transformedProducts.map(normalizeProduct).sort((a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id))
         );
         
         // Only update if there are actual changes
@@ -882,5 +882,14 @@ export default function Products() {
       {/* Footer Section */}
       <Footer />
     </main>
+  );
+}
+
+// useSearchParams() requires a Suspense boundary for static rendering.
+export default function ProductsPage() {
+  return (
+    <Suspense fallback={null}>
+      <Products />
+    </Suspense>
   );
 }

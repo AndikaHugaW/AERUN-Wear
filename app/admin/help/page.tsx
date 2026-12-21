@@ -137,7 +137,7 @@ export default function AdminHelp() {
             </CardHeader>
             <CardContent>
               <p className="text-gray-600 mb-4">
-                If you can't find the answer you're looking for, please contact our support team.
+                If you can&apos;t find the answer you&apos;re looking for, please contact our support team.
               </p>
               <div className="space-y-2">
                 <div className="flex items-center gap-2">

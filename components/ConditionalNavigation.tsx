@@ -7,18 +7,17 @@ import { useAuth } from "@/hooks/useAuth";
 
 export default function ConditionalNavigation() {
   const pathname = usePathname();
-  
-  // CRITICAL: Check if we're on admin pages FIRST - if so, DO NOTHING (no redirect, no navigation, no effects)
-  // This must be checked BEFORE calling useAuth to prevent unnecessary loading
-  const isAdminPage = pathname?.startsWith('/admin');
-  
-  // If on admin pages, completely skip this component immediately (let admin layout handle everything)
-  // This prevents any interference with admin pages and avoids calling useAuth
-  if (isAdminPage) {
+
+  // Admin pages render their own layout. Return before mounting the hooks below,
+  // which live in a separate component so they are always called in the same order.
+  if (pathname?.startsWith('/admin')) {
     return null;
   }
-  
-  // Only call useAuth if NOT on admin pages
+
+  return <StorefrontNavigation pathname={pathname} />;
+}
+
+function StorefrontNavigation({ pathname }: { pathname: string | null }) {
   const { user, isAdmin, loading } = useAuth();
   
   // Hide navigation on auth pages

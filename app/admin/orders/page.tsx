@@ -345,7 +345,7 @@ export default function AdminOrders() {
     }
   };
 
-  const updateOrderStatus = async (orderId: string, newStatus: string, event?: React.MouseEvent) => {
+  const updateOrderStatus = async (orderId: string, newStatus: string, event?: React.SyntheticEvent) => {
     if (event) {
       event.stopPropagation();
     }
@@ -387,14 +387,14 @@ export default function AdminOrders() {
       // Also update the order in the current orders list immediately for better UX
       setOrders(prevOrders => 
         prevOrders.map(order => 
-          order.id === orderId ? { ...order, status: normalizedNewStatus } : order
+          order.id === orderId ? { ...order, status: normalizedNewStatus as Order["status"] } : order
         )
       );
       
       // Update allOrders for count badges
       setAllOrders(prevAllOrders => 
         prevAllOrders.map(order => 
-          order.id === orderId ? { ...order, status: normalizedNewStatus } : order
+          order.id === orderId ? { ...order, status: normalizedNewStatus as Order["status"] } : order
         )
       );
 

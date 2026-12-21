@@ -180,11 +180,11 @@ export default async function BlogDetail({ params }: { params: { slug: string } 
           {params.slug === "newjeans-returns-to-ador" ? (
             <>
               <p className="mb-6">
-                In a surprising turn of events, NewJeans has announced their return to ADOR (Attention Deficit of Rest) following a recent legal settlement. The popular K-pop girl group, known for hits like "Super Shy" and "Hype Boy," had been embroiled in a legal dispute that threatened to derail their career.
+                In a surprising turn of events, NewJeans has announced their return to ADOR (Attention Deficit of Rest) following a recent legal settlement. The popular K-pop girl group, known for hits like &quot;Super Shy&quot; and &quot;Hype Boy,&quot; had been embroiled in a legal dispute that threatened to derail their career.
               </p>
               
               <p className="mb-6">
-                The group's management company, ADOR, released an official statement confirming the resolution of all legal matters and the group's commitment to continue creating music together. Fans worldwide have expressed overwhelming support for the group's return.
+                The group&apos;s management company, ADOR, released an official statement confirming the resolution of all legal matters and the group&apos;s commitment to continue creating music together. Fans worldwide have expressed overwhelming support for the group&apos;s return.
               </p>
               
               <p className="mb-6">
@@ -192,10 +192,10 @@ export default async function BlogDetail({ params }: { params: { slug: string } 
               </p>
               
               <p className="mb-6">
-                The group's return to ADOR marks a new chapter in their career, with plans for new music releases and international tours in the coming months. Industry insiders predict that this comeback will be one of the most anticipated in K-pop history.
+                The group&apos;s return to ADOR marks a new chapter in their career, with plans for new music releases and international tours in the coming months. Industry insiders predict that this comeback will be one of the most anticipated in K-pop history.
               </p>
               
-              <h2 className="text-2xl font-bold mb-4 mt-8 text-black">What's Next for NewJeans?</h2>
+              <h2 className="text-2xl font-bold mb-4 mt-8 text-black">What&apos;s Next for NewJeans?</h2>
               
               <p className="mb-6">
                 With the legal issues behind them, NewJeans is set to focus on what they do best: creating music and connecting with their fans. The group has hinted at new collaborations and innovative projects that will push the boundaries of K-pop.
@@ -222,13 +222,13 @@ export default async function BlogDetail({ params }: { params: { slug: string } 
               </p>
               
               <p className="mb-6">
-                This shift represents more than just a trend—it's a fundamental change in how we think about fashion, comfort, and self-expression in the modern world.
+                This shift represents more than just a trend—it&apos;s a fundamental change in how we think about fashion, comfort, and self-expression in the modern world.
               </p>
             </>
           ) : params.slug === "ai-revolutionizes-creative-industries" ? (
             <>
               <p className="mb-6">
-                Artificial intelligence is transforming the creative industries in unprecedented ways. From music production to graphic design, AI tools are enabling artists and creators to push the boundaries of what's possible.
+                Artificial intelligence is transforming the creative industries in unprecedented ways. From music production to graphic design, AI tools are enabling artists and creators to push the boundaries of what&apos;s possible.
               </p>
               
               <p className="mb-6">
@@ -238,7 +238,7 @@ export default async function BlogDetail({ params }: { params: { slug: string } 
               <h2 className="text-2xl font-bold mb-4 mt-8 text-black">The Future of Creative Work</h2>
               
               <p className="mb-6">
-                As AI continues to evolve, we're seeing a new generation of creative professionals who are comfortable working alongside these tools. The result is a more dynamic, innovative creative landscape where human imagination and machine intelligence work in harmony.
+                As AI continues to evolve, we&apos;re seeing a new generation of creative professionals who are comfortable working alongside these tools. The result is a more dynamic, innovative creative landscape where human imagination and machine intelligence work in harmony.
               </p>
             </>
           ) : (

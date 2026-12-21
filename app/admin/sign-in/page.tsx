@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { createAdminClient } from "@/lib/supabase";
 
-export default function AdminSignIn() {
+function AdminSignIn() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const supabase = createAdminClient();
@@ -205,3 +205,11 @@ export default function AdminSignIn() {
   );
 }
 
+// useSearchParams() requires a Suspense boundary for static rendering.
+export default function AdminSignInPage() {
+  return (
+    <Suspense fallback={null}>
+      <AdminSignIn />
+    </Suspense>
+  );
+}

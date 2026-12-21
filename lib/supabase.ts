@@ -4,9 +4,10 @@ import { adminStorage, userStorage } from './storage';
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 
-// Only throw error in production or if explicitly needed
+// Supabase is being phased out (migration to Neon + R2). Don't block the build when
+// its env vars are absent; Supabase-backed routes simply fail at request time.
 if (process.env.NODE_ENV === 'production' && (!supabaseUrl || !supabaseAnonKey)) {
-  throw new Error('Missing Supabase environment variables');
+  console.warn('⚠️ Supabase environment variables are not set; Supabase-backed routes are disabled.');
 }
 
 // For development, use placeholder values if not set

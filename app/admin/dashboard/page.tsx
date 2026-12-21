@@ -563,6 +563,7 @@ export default function AdminDashboard() {
                   return brandsToDisplay.map((brand, idx) => {
                     const percentage = maxSales > 0 ? (brand.sales / maxSales) * 100 : 0;
                     const salesPercentage = totalSales > 0 ? (brand.sales / totalSales) * 100 : 0;
+                    const neonColors = ['#ff00ff', '#00ffff', '#39ff14', '#ff1493'];
                     const brandColor = brand.color || neonColors[idx] || neonColors[0];
                     
                     // Convert hex to rgb for gradient transparency

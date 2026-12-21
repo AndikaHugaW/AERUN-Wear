@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { createUserClient } from "@/lib/supabase";
 
-export default function SignIn() {
+function SignIn() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const supabase = createUserClient();
@@ -251,3 +251,11 @@ export default function SignIn() {
   );
 }
 
+// useSearchParams() requires a Suspense boundary for static rendering.
+export default function SignInPage() {
+  return (
+    <Suspense fallback={null}>
+      <SignIn />
+    </Suspense>
+  );
+}

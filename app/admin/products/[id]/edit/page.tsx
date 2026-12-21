@@ -135,7 +135,7 @@ export default function EditProduct() {
         })
         .then((data) => {
           // Update product state with saved images
-          setProduct((prevProduct) => ({
+          setProduct((prevProduct: any) => ({
             ...prevProduct,
             images: cleanUrls,
           }));

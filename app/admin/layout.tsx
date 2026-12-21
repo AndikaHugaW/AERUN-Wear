@@ -22,13 +22,9 @@ export default function AdminLayout({
   const { user, profile, loading, isAdmin, signOut } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   
-  // If on auth pages, just render children without any layout or auth checks
-  // Do this IMMEDIATELY after hooks are called to prevent any loading states
-  if (isAuthPage) {
-    return <>{children}</>;
-  }
-
   useEffect(() => {
+    // Auth pages handle their own flow
+    if (isAuthPage) return;
     // Wait for auth to finish loading
     if (!loading) {
       if (!user) {
@@ -52,7 +48,12 @@ export default function AdminLayout({
         // The component will show loading state
       }
     }
-  }, [user, profile, loading]);
+  }, [user, profile, loading, isAuthPage]);
+
+  // If on auth pages, just render children without any layout or auth checks
+  if (isAuthPage) {
+    return <>{children}</>;
+  }
 
   // Show loading while checking auth (but NOT for auth pages)
   if (!isAuthPage && loading) {

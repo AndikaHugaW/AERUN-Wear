@@ -266,7 +266,7 @@ export default function Home() {
         );
         
         const newArticlesStr = JSON.stringify(
-          articles.map(normalizeArticle).sort((a, b) => a.id.localeCompare(b.id))
+          articles.map(normalizeArticle).sort((a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id))
         );
         
         // Only update if there are actual changes
@@ -508,7 +508,7 @@ export default function Home() {
         {/* Centered Text Content */}
         <div className="relative z-10 max-w-4xl mx-auto px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24 text-center">
           <p className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-normal text-white leading-relaxed italic">
-            "Clothingan is a fashion shop with above average quality and with a wide variety of clothing styles from well-known designers."
+            &quot;Clothingan is a fashion shop with above average quality and with a wide variety of clothing styles from well-known designers.&quot;
           </p>
         </div>
       </section>

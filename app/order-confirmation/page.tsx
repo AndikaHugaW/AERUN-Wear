@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import { useAuth } from "@/hooks/useAuth";
 
-export default function OrderConfirmation() {
+function OrderConfirmation() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, loading: authLoading } = useAuth();
@@ -87,7 +87,7 @@ export default function OrderConfirmation() {
 
           {/* What's Next */}
           <div className="border border-gray-200 rounded-lg p-6 mb-8">
-            <h2 className="text-lg font-bold text-gray-900 mb-4">What's Next?</h2>
+            <h2 className="text-lg font-bold text-gray-900 mb-4">What&apos;s Next?</h2>
             <ul className="space-y-3 text-sm text-gray-600">
               <li className="flex items-start">
                 <svg
@@ -119,7 +119,7 @@ export default function OrderConfirmation() {
                     d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
                   />
                 </svg>
-                <span>We'll notify you once your order has shipped.</span>
+                <span>We&apos;ll notify you once your order has shipped.</span>
               </li>
               <li className="flex items-start">
                 <svg
@@ -163,3 +163,11 @@ export default function OrderConfirmation() {
   );
 }
 
+// useSearchParams() requires a Suspense boundary for static rendering.
+export default function OrderConfirmationPage() {
+  return (
+    <Suspense fallback={null}>
+      <OrderConfirmation />
+    </Suspense>
+  );
+}

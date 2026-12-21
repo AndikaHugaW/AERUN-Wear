@@ -367,10 +367,11 @@ export default function AdminAnalytics() {
                       cursor={false}
                       content={<ChartTooltipContent hideLabel />}
                     />
-                    <Bar dataKey="orders" layout="vertical" radius={5}>
+                    <Bar dataKey="orders" radius={5}>
                       {ordersTrendData.map((entry, index) => {
                         const dayKey = entry.day as keyof typeof ordersTrendConfig;
-                        const color = ordersTrendConfig[dayKey]?.color || "hsl(221, 83%, 53%)";
+                        const dayConfig = ordersTrendConfig[dayKey];
+                        const color = (dayConfig && "color" in dayConfig ? dayConfig.color : undefined) || "hsl(221, 83%, 53%)";
                         return (
                           <Cell key={`cell-${index}`} fill={color} />
                         );
@@ -469,7 +470,6 @@ export default function AdminAnalytics() {
                         dataKey="value"
                         strokeWidth={4}
                         stroke="#fff"
-                        activeIndex={activeIndex}
                         activeShape={(props: any) => {
                           const {
                             cx,

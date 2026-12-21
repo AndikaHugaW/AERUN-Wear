@@ -232,13 +232,15 @@ export async function POST(request: NextRequest) {
         is_read: false,
         link: `/order-confirmation?orderNumber=${order.order_number}&orderId=${order.id}`
       })
-      .then(() => {
-        // Notification created successfully
-      })
-      .catch((notifError) => {
-        // Don't fail the order if notification fails
-        console.error('Error creating notification:', notifError);
-      });
+      .then(
+        () => {
+          // Notification created successfully
+        },
+        (notifError: unknown) => {
+          // Don't fail the order if notification fails
+          console.error('Error creating notification:', notifError);
+        }
+      );
 
     return NextResponse.json(responseData, { status: 201 });
   } catch (error: any) {
