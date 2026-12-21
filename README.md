@@ -130,8 +130,6 @@ npm run db:generate   # Buat migrasi dari perubahan schema
 npm run db:studio     # Lihat isi database
 ```
 
-> Folder `supabase/`, `MIGRATION_INSTRUCTIONS.md`, dan `scripts/upload-images.md` adalah sisa versi lama yang memakai Supabase dan tidak dipakai lagi.
-
 ---
 
 ## 🗺️ Rencana Pengembangan
