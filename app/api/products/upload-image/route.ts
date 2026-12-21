@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { denyUnlessAdmin } from '@/lib/auth/api';
 import { createServerClient } from '@/lib/supabase';
 
 export async function POST(request: NextRequest) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
+
   try {
     const formData = await request.formData();
     const file = formData.get('file') as File;
@@ -88,6 +92,9 @@ export async function POST(request: NextRequest) {
 
 // DELETE endpoint to remove images
 export async function DELETE(request: NextRequest) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
+
   try {
     const { searchParams } = new URL(request.url);
     const filePath = searchParams.get('path');

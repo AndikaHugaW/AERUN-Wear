@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { denyUnlessAdmin } from '@/lib/auth/api';
 import { createServerClient } from '@/lib/supabase';
 
 // Disable caching
@@ -10,6 +11,9 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
+
   try {
     const supabase = createServerClient();
     const body = await request.json();
@@ -130,6 +134,9 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
+
   try {
     const supabase = createServerClient();
     const { id } = params;

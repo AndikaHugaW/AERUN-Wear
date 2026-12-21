@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { denyUnlessAdmin } from '@/lib/auth/api';
 import { createServerClient } from '@/lib/supabase';
 
 // Disable caching
@@ -7,6 +8,9 @@ export const revalidate = 0;
 
 // GET - Fetch all discounts (admin only)
 export async function GET(request: NextRequest) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
+
   try {
     const supabase = createServerClient();
     
@@ -110,6 +114,9 @@ export async function GET(request: NextRequest) {
 
 // POST - Create a new discount (admin only)
 export async function POST(request: NextRequest) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
+
   try {
     const supabase = createServerClient();
     const body = await request.json();
