@@ -25,13 +25,23 @@ export const CATEGORY_LABELS = {
   socks: "Kaos Kaki",
 } as const;
 
-// Masih gambar dari tema lama; ganti dengan foto AERUN sebelum toko dibuka.
-export const CATEGORY_IMAGES = {
-  jersey: "/images/fashion/apparel.png",
-  jacket: "/images/fashion/lifestyle.png",
-  pants: "/images/fashion/footwear.png",
-  socks: "/images/fashion/accessories.png",
-} as const;
+/** Foto sampul kategori: path di public/, mis. "/images/categories/jersey.jpg". Null = blok netral. */
+const CATEGORY_COVERS: Record<keyof typeof CATEGORY_LABELS, string | null> = {
+  jersey: null,
+  jacket: null,
+  pants: null,
+  socks: null,
+};
+
+/** Daftar kategori untuk CategoryStrip. */
+export const CATEGORIES = (Object.keys(CATEGORY_LABELS) as (keyof typeof CATEGORY_LABELS)[]).map((slug) => ({
+  slug,
+  label: CATEGORY_LABELS[slug],
+  cover: CATEGORY_COVERS[slug],
+}));
+
+/** Teks bawaan seed lama yang masih tersimpan di database; dianggap kosong di toko. */
+export const SEED_DESCRIPTION = "Deskripsi produk belum diisi. Ubah lewat halaman admin.";
 
 export const GENDER_LABELS = {
   men: "Pria",

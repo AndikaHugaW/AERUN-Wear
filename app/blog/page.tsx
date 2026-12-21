@@ -1,22 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import Footer from "@/components/Footer";
-import { InfiniteMovingCards } from "@/components/InfiniteMovingCards";
-import { CATEGORY_IMAGES, CATEGORY_LABELS } from "@/lib/config";
-import { PRODUCT_CATEGORIES } from "@/lib/db/schema";
+import CategoryStrip from "@/components/store/CategoryStrip";
+import { CATEGORIES } from "@/lib/config";
 import { getLatestPosts } from "@/lib/store/blog";
 import { PLACEHOLDER_IMAGE } from "@/lib/store/catalog";
 
 export const dynamic = "force-dynamic";
 
 const dateFormatter = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeZone: "Asia/Jakarta" });
-
-const categoryCards = PRODUCT_CATEGORIES.map((category) => ({
-  headline: CATEGORY_LABELS[category],
-  description: category === "jacket" ? "Pre-order" : "Ready stock",
-  image: CATEGORY_IMAGES[category],
-  href: `/products?category=${category}`,
-}));
 
 export const metadata = { title: "Blog | AERUN Wear" };
 
@@ -121,16 +113,9 @@ export default async function Blog() {
       )}
 
       {/* Kategori produk */}
-      <section className="w-full py-12">
-        <div className="w-full overflow-x-hidden">
-          <InfiniteMovingCards
-            items={categoryCards}
-            direction="left"
-            speed="normal"
-            pauseOnHover={true}
-            className="[--animation-duration:40s]"
-          />
-        </div>
+      <section className="w-full lg:px-12 xl:px-16 2xl:px-24 py-12">
+        <h2 className="px-6 sm:px-8 lg:px-0 text-2xl md:text-3xl font-bold text-black mb-6">Belanja per kategori</h2>
+        <CategoryStrip categories={CATEGORIES} />
       </section>
 
       {/* Article Detail Section */}
@@ -149,9 +134,9 @@ export default async function Blog() {
                   </div>
 
                   {/* Headline */}
-                  <h1 className="text-lg md:text-xl lg:text-2xl font-normal text-black leading-tight">
+                  <h2 className="text-lg md:text-xl lg:text-2xl font-normal text-black leading-tight">
                     {article.title}
-                  </h1>
+                  </h2>
 
                   {/* Sub-headline */}
                   <p className="text-base text-gray-600">
