@@ -18,11 +18,12 @@ export const DEFAULT_PRE_ORDER_TERMS = [
 export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const MAX_IMAGE_MB = 5;
 
+/** Nama kategori di toko. Kunci di kiri tetap jenis produk yang tersimpan di database. */
 export const CATEGORY_LABELS = {
-  jersey: "Jersey",
-  jacket: "Jaket",
-  pants: "Celana",
-  socks: "Kaos Kaki",
+  jersey: "Sport",
+  jacket: "Lifestyle",
+  pants: "Training",
+  socks: "Essentials",
 } as const;
 
 /** Foto sampul kategori: path di public/, mis. "/images/categories/jersey.jpg". Null = blok netral. */
