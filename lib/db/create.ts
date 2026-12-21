@@ -14,9 +14,13 @@ function requireUrl(name: "DATABASE_URL" | "DATABASE_URL_UNPOOLED"): string {
   return url;
 }
 
-/** Driver HTTP: cepat untuk query tunggal, tanpa transaksi interaktif. */
+/**
+ * Driver HTTP: cepat untuk query tunggal, tanpa transaksi interaktif.
+ * `no-store` wajib: Next.js 14 menyimpan hasil `fetch` di cache, termasuk di halaman `force-dynamic`,
+ * sehingga stok dan pesanan yang tampil bisa basi sampai cache dibersihkan.
+ */
 export function createHttpDb(url = requireUrl("DATABASE_URL")) {
-  return drizzleHttp({ client: neon(url), schema });
+  return drizzleHttp({ client: neon(url, { fetchOptions: { cache: "no-store" } }), schema });
 }
 
 export type HttpDb = ReturnType<typeof createHttpDb>;

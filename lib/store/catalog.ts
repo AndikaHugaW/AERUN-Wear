@@ -1,6 +1,7 @@
 import "server-only";
 import { and, asc, desc, eq, exists, gte, ilike, inArray, lte, sql, type SQL } from "drizzle-orm";
 import { getDb } from "@/lib/db";
+import { correlated } from "@/lib/db/correlated";
 import {
   PRODUCT_AVAILABILITY,
   PRODUCT_CATEGORIES,
@@ -83,18 +84,18 @@ export function parseProductFilters(params: Record<string, string | string[] | u
 }
 
 /** Gambar pertama per produk (subquery berkorelasi). */
-const firstImageUrl = sql<string | null>`(
+const firstImageUrl = correlated(sql<string | null>`(
   select ${productImages.url} from ${productImages}
   where ${productImages.productId} = ${products.id}
   order by ${productImages.sortOrder}, ${productImages.createdAt}
   limit 1
-)`;
+)`);
 
 /** Produk ready dianggap habis jika total stok semua variannya 0. */
-const totalStock = sql<number>`(
+const totalStock = correlated(sql<number>`(
   select coalesce(sum(${productVariants.stock}), 0)::int from ${productVariants}
   where ${productVariants.productId} = ${products.id}
-)`;
+)`);
 
 function toCard(row: {
   id: string;
@@ -193,6 +194,10 @@ const sizeRank = (size: string) => {
   return i === -1 ? SIZE_ORDER.length : i;
 };
 
+/** Urutan tampil varian: per warna, lalu XS → XXL. */
+export const compareVariants = (a: Pick<ProductVariant, "size" | "color">, b: Pick<ProductVariant, "size" | "color">) =>
+  a.color.localeCompare(b.color) || sizeRank(a.size) - sizeRank(b.size);
+
 export async function getFilterOptions(): Promise<FilterOptions> {
   const db = getDb();
   const [variantRows, [priceRow]] = await Promise.all([
@@ -238,6 +243,6 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
       .orderBy(asc(productImages.sortOrder), asc(productImages.createdAt)),
   ]);
 
-  variants.sort((a, b) => a.color.localeCompare(b.color) || sizeRank(a.size) - sizeRank(b.size));
+  variants.sort(compareVariants);
   return { product, variants, images };
 }
