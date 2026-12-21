@@ -1,0 +1,160 @@
+import "server-only";
+import { and, asc, desc, eq, notInArray, sql } from "drizzle-orm";
+import { getDb, runTransaction, type Tx } from "@/lib/db";
+import { correlated } from "@/lib/db/correlated";
+import { isUniqueViolation } from "@/lib/db/errors";
+import {
+  productImages,
+  products,
+  productVariants,
+  type Product,
+  type ProductImage,
+  type ProductVariant,
+} from "@/lib/db/schema";
+import { compareVariants } from "@/lib/store/catalog";
+import { AdminError } from "./result";
+import { slugify, type ProductData } from "./validation";
+
+export async function listAdminProducts() {
+  return getDb()
+    .select({
+      id: products.id,
+      name: products.name,
+      category: products.category,
+      price: products.price,
+      availability: products.availability,
+      isActive: products.isActive,
+      imageUrl: correlated(sql<string | null>`(
+        select ${productImages.url} from ${productImages}
+        where ${productImages.productId} = ${products.id}
+        order by ${productImages.sortOrder}, ${productImages.createdAt} limit 1
+      )`),
+      totalStock: correlated(sql<number>`(
+        select coalesce(sum(${productVariants.stock}), 0)::int from ${productVariants}
+        where ${productVariants.productId} = ${products.id}
+      )`),
+    })
+    .from(products)
+    .orderBy(desc(products.createdAt), asc(products.name));
+}
+
+export interface AdminProduct {
+  product: Product;
+  variants: ProductVariant[];
+  images: ProductImage[];
+}
+
+export async function getAdminProduct(id: string): Promise<AdminProduct | null> {
+  const db = getDb();
+  const [[product], variants, images] = await Promise.all([
+    db.select().from(products).where(eq(products.id, id)).limit(1),
+    db.select().from(productVariants).where(eq(productVariants.productId, id)).orderBy(asc(productVariants.sku)),
+    db
+      .select()
+      .from(productImages)
+      .where(eq(productImages.productId, id))
+      .orderBy(asc(productImages.sortOrder), asc(productImages.createdAt)),
+  ]);
+  return product ? { product, variants: variants.sort(compareVariants), images } : null;
+}
+
+const autoSku = (slug: string, size: string, color: string) =>
+  `AER-${slugify(`${slug}-${size}-${color}`)}`.toUpperCase().slice(0, 80);
+
+/** Membuat (id null) atau memperbarui produk beserta varian dan gambarnya. */
+export async function saveProductTx(tx: Tx, id: string | null, data: ProductData): Promise<string> {
+  const slug = data.slug || slugify(data.name);
+  if (!slug) throw new AdminError("Enter a slug: it cannot be generated from this name.");
+
+  const isPreOrder = data.availability === "pre_order";
+  const values = {
+    name: data.name,
+    slug,
+    description: data.description,
+    category: data.category,
+    gender: data.gender,
+    price: data.price,
+    compareAtPrice: data.compareAtPrice,
+    availability: data.availability,
+    preOrderEstimate: isPreOrder ? data.preOrderEstimate : null,
+    preOrderTerms: isPreOrder ? data.preOrderTerms : null,
+    isActive: data.isActive,
+    isFeatured: data.isFeatured,
+  };
+
+  const [saved] = id
+    ? await tx.update(products).set(values).where(eq(products.id, id)).returning({ id: products.id })
+    : await tx.insert(products).values(values).returning({ id: products.id });
+  if (!saved) throw new AdminError("Product not found. It may have been removed.");
+  const productId = saved.id;
+
+  const keptIds = data.variants.flatMap((v) => (v.id ? [v.id] : []));
+  await tx
+    .delete(productVariants)
+    .where(
+      and(
+        eq(productVariants.productId, productId),
+        keptIds.length ? notInArray(productVariants.id, keptIds) : undefined,
+      ),
+    );
+
+  for (const v of data.variants) {
+    const sku = v.sku || autoSku(slug, v.size, v.color);
+    if (!v.id) {
+      await tx.insert(productVariants).values({ productId, size: v.size, color: v.color, sku, stock: v.stock });
+      continue;
+    }
+    // Terapkan selisihnya, bukan angka akhirnya: checkout bisa mengurangi stok selama form terbuka.
+    const delta = v.stock - v.initialStock;
+    const updated = await tx
+      .update(productVariants)
+      .set({
+        size: v.size,
+        color: v.color,
+        sku,
+        ...(delta !== 0 && { stock: sql`greatest(0, ${productVariants.stock} + ${delta}::int)` }),
+      })
+      .where(and(eq(productVariants.id, v.id), eq(productVariants.productId, productId)))
+      .returning({ id: productVariants.id });
+    if (updated.length === 0) {
+      throw new AdminError(`Variant ${v.size} / ${v.color} no longer exists. Reload the page and try again.`);
+    }
+  }
+
+  // Gambar disimpan ulang sesuai urutan di form; storage key gambar lama dipertahankan.
+  const previous = await tx
+    .delete(productImages)
+    .where(eq(productImages.productId, productId))
+    .returning({ url: productImages.url, storageKey: productImages.storageKey });
+  const storageKeys = new Map(previous.map((p) => [p.url, p.storageKey]));
+  if (data.images.length) {
+    await tx.insert(productImages).values(
+      data.images.map((url, sortOrder) => ({
+        productId,
+        url,
+        storageKey: storageKeys.get(url) ?? null,
+        alt: data.name,
+        sortOrder,
+      })),
+    );
+  }
+
+  return productId;
+}
+
+export async function saveProduct(id: string | null, data: ProductData): Promise<string> {
+  try {
+    return await runTransaction((tx) => saveProductTx(tx, id, data));
+  } catch (error) {
+    if (isUniqueViolation(error, "products_slug")) {
+      throw new AdminError("Another product already uses this slug.");
+    }
+    if (isUniqueViolation(error, "product_variants_sku")) {
+      throw new AdminError("One of the SKUs is already used by another variant.");
+    }
+    if (isUniqueViolation(error, "product_variants_product_size_color")) {
+      throw new AdminError("Two variants have the same size and color.");
+    }
+    throw error;
+  }
+}

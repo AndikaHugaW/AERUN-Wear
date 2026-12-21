@@ -1,4 +1,5 @@
 import AdminShell from "@/components/admin/AdminShell";
+import { countOpenOrders } from "@/lib/admin/orders";
 import { requireAdmin } from "@/lib/auth/session";
 
 // Semua halaman di route group ini hanya untuk admin. Sesi diverifikasi di server
@@ -7,5 +8,10 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminPanelLayout({ children }: { children: React.ReactNode }) {
   const admin = await requireAdmin();
-  return <AdminShell admin={{ name: admin.name, email: admin.email }}>{children}</AdminShell>;
+  const openOrders = await countOpenOrders();
+  return (
+    <AdminShell admin={{ name: admin.name, email: admin.email }} openOrders={openOrders}>
+      {children}
+    </AdminShell>
+  );
 }

@@ -13,6 +13,7 @@ import {
   type Order,
   type OrderItem,
 } from "@/lib/db/schema";
+import { isUniqueViolation } from "@/lib/db/errors";
 import { computeTotals, evaluateDiscount, normalizeCartItems } from "./pricing";
 import type { CheckoutData } from "./validation";
 
@@ -31,16 +32,6 @@ export function generateOrderCode(now = new Date()): string {
   let suffix = "";
   for (let i = 0; i < 4; i++) suffix += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)];
   return `${ORDER_CODE_PREFIX}-${jakartaDateStamp(now)}-${suffix}`;
-}
-
-function isUniqueViolation(error: unknown, constraint: string): boolean {
-  const e = (error as { cause?: unknown })?.cause ?? error;
-  return (
-    typeof e === "object" &&
-    e !== null &&
-    (e as { code?: string }).code === "23505" &&
-    String((e as { constraint?: string }).constraint ?? "").includes(constraint)
-  );
 }
 
 async function placeOrderTx(tx: Tx, data: CheckoutData, code: string): Promise<string> {

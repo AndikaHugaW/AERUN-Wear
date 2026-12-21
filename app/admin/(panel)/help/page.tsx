@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 type FAQ = {
@@ -12,7 +11,6 @@ type FAQ = {
 };
 
 export default function AdminHelp() {
-  const { user, profile, loading } = useAuth();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [expandedFAQ, setExpandedFAQ] = useState<string | null>(null);
 
@@ -20,13 +18,13 @@ export default function AdminHelp() {
     {
       id: "1",
       question: "How do I manage orders?",
-      answer: "Go to the Orders page to view all customer orders. You can filter by status, view order details, and update order status.",
+      answer: "Go to the Orders page to view all customer orders. Open an order to mark it as paid, shipped, completed, or cancelled. Cancelling returns the stock and the voucher usage.",
       category: "orders",
     },
     {
       id: "2",
       question: "How do I add a new product?",
-      answer: "Navigate to the Products page and click 'Add New Product'. Fill in the product details, upload images, and set pricing.",
+      answer: "Navigate to the Products page and click 'Add New Product'. Fill in the product details, image URLs, price, and at least one variant with its stock.",
       category: "products",
     },
     {
@@ -38,42 +36,30 @@ export default function AdminHelp() {
     {
       id: "4",
       question: "How do I view analytics?",
-      answer: "The Analytics page provides comprehensive insights including sales trends, order statistics, and category performance.",
+      answer: "The Analytics page shows sales, orders, and categories for the period you choose. Sales count paid orders only.",
       category: "analytics",
     },
     {
       id: "5",
-      question: "How do I manage users?",
-      answer: "Go to Manage User in the Tools section to view all users, edit user details, and manage user roles.",
-      category: "users",
+      question: "How do I add an admin?",
+      answer: "Run npm run admin:create in the project folder. Admin Accounts in the Tools section lists everyone who has access.",
+      category: "admins",
     },
   ];
 
-  const categories = ["all", "orders", "products", "discounts", "analytics", "users"];
+  const categories = ["all", "orders", "products", "discounts", "analytics", "admins"];
 
   const filteredFAQs = selectedCategory === "all"
     ? faqs
     : faqs.filter(faq => faq.category === selectedCategory);
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
-      </div>
-    );
-  }
-
-  if (!user || (profile && profile.role !== 'admin')) {
-    return null;
-  }
 
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="p-6">
         <div className="max-w-4xl mx-auto">
           <div className="mb-6">
-            <h1 className="text-2xl font-bold text-gray-900 mb-2">Help & Support</h1>
-            <p className="text-gray-600">Find answers to common questions and get support</p>
+            <h1 className="text-2xl font-bold text-gray-900 mb-2">Help</h1>
+            <p className="text-gray-600">Find answers to common questions</p>
           </div>
 
           {/* Categories */}
@@ -130,31 +116,6 @@ export default function AdminHelp() {
             ))}
           </div>
 
-          {/* Contact Support */}
-          <Card className="mt-6">
-            <CardHeader>
-              <CardTitle>Still need help?</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-gray-600 mb-4">
-                If you can&apos;t find the answer you&apos;re looking for, please contact our support team.
-              </p>
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                  </svg>
-                  <span className="text-gray-900">support@hypebeast.com</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                  </svg>
-                  <span className="text-gray-900">+1 (555) 123-4567</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
         </div>
       </div>
     </div>
