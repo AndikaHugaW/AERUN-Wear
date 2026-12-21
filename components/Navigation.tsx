@@ -21,8 +21,19 @@ const NAV_ITEMS = [
   { href: "/track", label: "Lacak Pesanan" },
 ];
 
-/** Di beranda, header transparan di atas hero sampai halaman digulir sejauh ini. */
-const HERO_SCROLL_OFFSET = 80;
+/** Apakah latar tepat di bawah tengah header gelap. Elemen header sendiri dilewati. */
+function isDarkBehind(header: HTMLElement) {
+  const rect = header.getBoundingClientRect();
+  const under = document
+    .elementsFromPoint(window.innerWidth / 2, rect.top + rect.height / 2)
+    .find((el) => !header.contains(el));
+  for (let el = under ?? null; el; el = el.parentElement) {
+    const [r, g, b, a = 1] = (getComputedStyle(el).backgroundColor.match(/[\d.]+/g) ?? []).map(Number);
+    if (r === undefined || a < 0.5) continue;
+    return 0.299 * r + 0.587 * g + 0.114 * b < 128;
+  }
+  return false;
+}
 
 const TEXT_LINK = "hover:opacity-70 transition-opacity duration-200";
 
@@ -94,7 +105,15 @@ function WishlistLink({ count, light = false, plain = false }: { count: number; 
 }
 
 /** `plain`: tautan teks kecil untuk header beranda. */
-function AccountButtons({ customerName, plain = false }: { customerName: string | null; plain?: boolean }) {
+function AccountButtons({
+  customerName,
+  plain = false,
+  light = false,
+}: {
+  customerName: string | null;
+  plain?: boolean;
+  light?: boolean;
+}) {
   const pathname = usePathname() ?? "/";
 
   if (customerName) {
@@ -140,19 +159,27 @@ function AccountButtons({ customerName, plain = false }: { customerName: string 
     <div className="flex items-center gap-3">
       <Link
         href={`${SIGN_IN_PATH}${query}`}
-        className="group relative inline-block text-sm font-medium text-black"
+        className="group relative inline-block text-sm font-medium"
       >
-        <span className="absolute inset-0 border border-black"></span>
-        <span className="block border border-black bg-white px-4 py-2 transition-transform group-hover:-translate-x-1 group-hover:-translate-y-1">
+        <span className="absolute inset-0 border border-current"></span>
+        <span
+          className={`block border border-current px-4 py-2 transition-transform group-hover:-translate-x-1 group-hover:-translate-y-1 ${
+            light ? "bg-black" : "bg-white"
+          }`}
+        >
           Masuk
         </span>
       </Link>
       <Link
         href={`${SIGN_UP_PATH}${query}`}
-        className="group relative inline-block text-sm font-medium text-white"
+        className="group relative inline-block text-sm font-medium"
       >
-        <span className="absolute inset-0 border border-black"></span>
-        <span className="block border border-black bg-black px-4 py-2 transition-transform group-hover:-translate-x-1 group-hover:-translate-y-1">
+        <span className="absolute inset-0 border border-current"></span>
+        <span
+          className={`block border px-4 py-2 transition-transform group-hover:-translate-x-1 group-hover:-translate-y-1 ${
+            light ? "border-white bg-white text-black" : "border-black bg-black text-white"
+          }`}
+        >
           Daftar
         </span>
       </Link>
@@ -202,7 +229,8 @@ export default function Navigation({
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [overDark, setOverDark] = useState(onHome);
+  const headerRef = useRef<HTMLElement>(null);
   const [gender, setGender] = useState<GenderTab>("men");
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -217,12 +245,25 @@ export default function Navigation({
   }, []);
 
   useEffect(() => {
-    if (!onHome) return;
-    const onScroll = () => setScrolled(window.scrollY > HERO_SCROLL_OFFSET);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [onHome]);
+    const header = headerRef.current;
+    if (!header) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setOverDark(isDarkBehind(header));
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [pathname]);
 
   const openMenu = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
@@ -235,19 +276,18 @@ export default function Navigation({
 
   const isActive = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(href));
 
-  // Header beranda transparan di atas hero; putih setelah digulir atau saat ada panel terbuka.
-  const light = onHome && !scrolled && !menuOpen && !mobileOpen && !searchOpen;
+  // Header tanpa latar: teks putih di atas section gelap, hitam di atas section terang.
+  // Latar putih hanya saat panel (menu, pencarian) terbuka, supaya menyatu dengan panelnya.
+  const panelOpen = menuOpen || mobileOpen || searchOpen;
+  const light = overDark && !panelOpen;
   const navItems = onHome ? NAV_ITEMS.filter((item) => item.href !== "/") : NAV_ITEMS;
 
   return (
     <header
-      className={
-        onHome
-          ? `fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,color] duration-[250ms] motion-reduce:transition-none ${
-              light ? "bg-transparent text-white" : "bg-white text-gray-900 shadow-md"
-            }`
-          : "bg-white text-gray-900 shadow-md sticky top-0 z-50"
-      }
+      ref={headerRef}
+      className={`${onHome ? "fixed inset-x-0" : "sticky"} top-0 z-50 transition-colors duration-[250ms] motion-reduce:transition-none ${
+        panelOpen ? "bg-white text-gray-900" : light ? "text-white" : "text-gray-900"
+      }`}
     >
       <a
         href="#konten"
@@ -407,7 +447,7 @@ export default function Navigation({
             </div>
             {!onHome && (
               <div className="hidden lg:block">
-                <AccountButtons customerName={customerName} />
+                <AccountButtons customerName={customerName} light={light} />
               </div>
             )}
             <button
