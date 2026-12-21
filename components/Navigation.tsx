@@ -26,16 +26,38 @@ const HERO_SCROLL_OFFSET = 80;
 
 const TEXT_LINK = "hover:opacity-70 transition-opacity duration-200";
 
-function CountBadge({ count, inline = false }: { count: number; inline?: boolean }) {
+function CountBadge({ count }: { count: number }) {
   if (count === 0) return null;
   return (
-    <span
-      className={`min-w-[1rem] h-4 bg-red-500 text-white text-xs tracking-normal rounded-full flex items-center justify-center font-medium px-1 ${
-        inline ? "ml-1.5" : "absolute -top-1 -right-1"
-      }`}
-    >
+    <span className="absolute -top-1 -right-1 min-w-[1rem] h-4 bg-red-500 text-white text-xs tracking-normal rounded-full flex items-center justify-center font-medium px-1">
       {count > 99 ? "99+" : count}
     </span>
+  );
+}
+
+function SearchIcon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path strokeLinecap="round" d="M15.5 15.5 20 20" />
+    </svg>
+  );
+}
+
+function BagIcon() {
+  return (
+    <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true">
+      <path strokeLinejoin="round" d="M4.5 8.5h15v12h-15z" />
+      <path strokeLinecap="round" d="M8.5 8.5V7a3.5 3.5 0 0 1 7 0v1.5" />
+    </svg>
+  );
+}
+
+function BookmarkIcon() {
+  return (
+    <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true">
+      <path strokeLinejoin="round" d="M6.5 3.5h11v17L12 16l-5.5 4.5z" />
+    </svg>
   );
 }
 
@@ -43,41 +65,30 @@ function CountBadge({ count, inline = false }: { count: number; inline?: boolean
 const iconClass = (light: boolean) =>
   `relative p-2 rounded-lg transition-colors ${light ? "hover:bg-white/10" : "hover:bg-gray-100"}`;
 
-function CartLink({ light = false, text = false }: { light?: boolean; text?: boolean }) {
+/** `plain`: ikon dengan jumlah dalam kurung, untuk header beranda. */
+function CartLink({ light = false, plain = false }: { light?: boolean; plain?: boolean }) {
   const count = useCartCount();
   return (
     <Link
       href="/cart"
-      className={text ? `flex items-center ${TEXT_LINK}` : iconClass(light)}
+      className={plain ? `flex items-center gap-1.5 ${TEXT_LINK}` : iconClass(light)}
       aria-label={count > 0 ? `Keranjang, ${count} item` : "Keranjang"}
     >
-      {text ? (
-        "Keranjang"
-      ) : (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-        </svg>
-      )}
-      <CountBadge count={count} inline={text} />
+      <BagIcon />
+      {plain ? <span aria-hidden="true">({count})</span> : <CountBadge count={count} />}
     </Link>
   );
 }
 
-function WishlistLink({ count, light = false, text = false }: { count: number; light?: boolean; text?: boolean }) {
+function WishlistLink({ count, light = false, plain = false }: { count: number; light?: boolean; plain?: boolean }) {
   return (
     <Link
       href="/wishlist"
-      className={text ? `flex items-center ${TEXT_LINK}` : iconClass(light)}
+      className={plain ? `flex items-center gap-1.5 ${TEXT_LINK}` : iconClass(light)}
       aria-label={count > 0 ? `Wishlist, ${count} produk` : "Wishlist"}
     >
-      {text ? (
-        "Wishlist"
-      ) : (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-        </svg>
-      )}
-      <CountBadge count={count} inline={text} />
+      <BookmarkIcon />
+      {plain ? count > 0 && <span aria-hidden="true">({count})</span> : <CountBadge count={count} />}
     </Link>
   );
 }
@@ -173,9 +184,7 @@ function SearchForm({ onDone, autoFocus = false }: { onDone?: () => void; autoFo
         className="bg-transparent border-none outline-none text-sm w-full text-gray-600 placeholder-gray-400"
       />
       <button type="submit" className="bg-black hover:bg-gray-800 text-white p-2 rounded-full transition-colors" aria-label="Cari">
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-        </svg>
+        <SearchIcon className="w-4 h-4" />
       </button>
     </form>
   );
@@ -262,7 +271,7 @@ export default function Navigation({
               width={690}
               height={192}
               priority
-              className={`w-auto transition-[filter] duration-[250ms] motion-reduce:transition-none ${onHome ? "h-7 lg:h-8" : "h-6"} ${light ? "" : "brightness-0"}`}
+              className={`w-auto transition-[filter] duration-[250ms] motion-reduce:transition-none ${onHome ? "h-9 lg:h-10" : "h-8"} ${light ? "" : "brightness-0"}`}
             />
           </Link>
 
@@ -379,12 +388,13 @@ export default function Navigation({
                   onClick={() => setSearchOpen((open) => !open)}
                   aria-expanded={searchOpen}
                   aria-controls="search-panel"
-                  className={`uppercase ${TEXT_LINK}`}
+                  aria-label="Cari"
+                  className={TEXT_LINK}
                 >
-                  Cari
+                  <SearchIcon />
                 </button>
-                <WishlistLink count={wishlistCount} text />
-                <CartLink text />
+                <WishlistLink count={wishlistCount} plain />
+                <CartLink plain />
               </div>
             ) : (
               <div className="hidden xl:block w-64">
@@ -412,7 +422,7 @@ export default function Navigation({
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  strokeWidth={2}
+                  strokeWidth={1.5}
                   d={mobileOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"}
                 />
               </svg>
