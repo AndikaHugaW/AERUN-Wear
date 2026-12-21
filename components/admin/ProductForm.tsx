@@ -12,6 +12,7 @@ import {
   GENDER_LABELS,
   IMAGE_TYPES,
   MAX_IMAGE_MB,
+  PRODUCT_STATUS_LABELS,
 } from "@/lib/config";
 import { Field, FormError, inputClass, toNumber, toNumberOrNull } from "./fields";
 
@@ -36,7 +37,7 @@ export type ProductFormValues = {
   availability: string;
   preOrderEstimate: string;
   preOrderTerms: string;
-  isActive: boolean;
+  status: string;
   isFeatured: boolean;
   images: string[];
   variants: VariantRow[];
@@ -53,7 +54,7 @@ const EMPTY: ProductFormValues = {
   availability: "ready",
   preOrderEstimate: "",
   preOrderTerms: "",
-  isActive: true,
+  status: "active",
   isFeatured: false,
   images: [""],
   variants: [{ key: "new-0", size: "", color: "", sku: "", stock: "0", initialStock: 0 }],
@@ -446,12 +447,15 @@ export default function ProductForm({
         <FormError message={uploadError} />
       </fieldset>
 
-      <div className="border-t border-gray-200 pt-6 space-y-3 text-sm text-gray-900">
-        <label className="flex items-center gap-2">
-          <input type="checkbox" checked={form.isActive} onChange={(e) => set("isActive", e.target.checked)} />
-          Active (visible in the store)
-        </label>
-        <label className="flex items-center gap-2">
+      <div className="border-t border-gray-200 pt-6 space-y-6">
+        <Field label="Status *" hint="Only active products are visible in the store.">
+          {(id) => (
+            <select id={id} value={form.status} onChange={(e) => set("status", e.target.value)} className={inputClass}>
+              {options(PRODUCT_STATUS_LABELS)}
+            </select>
+          )}
+        </Field>
+        <label className="flex items-center gap-2 text-sm text-gray-900">
           <input type="checkbox" checked={form.isFeatured} onChange={(e) => set("isFeatured", e.target.checked)} />
           Featured on the home page
         </label>

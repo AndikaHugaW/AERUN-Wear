@@ -4,6 +4,7 @@ import {
   PRODUCT_AVAILABILITY,
   PRODUCT_CATEGORIES,
   PRODUCT_GENDERS,
+  PRODUCT_STATUSES,
 } from "@/lib/db/schema";
 import { IMAGE_TYPES, MAX_IMAGE_MB } from "@/lib/config";
 import { toWibDate, wibDayStart } from "./dates";
@@ -83,7 +84,7 @@ export const productSchema = z
     availability: z.enum(PRODUCT_AVAILABILITY, "Availability is required."),
     preOrderEstimate: optionalText("Pre-order estimate", 200),
     preOrderTerms: optionalText("Pre-order terms", 2000),
-    isActive: z.boolean(),
+    status: z.enum(PRODUCT_STATUSES, "Status is required."),
     isFeatured: z.boolean(),
     images: z.array(imageUrl).max(8, "Use at most 8 images."),
     variants: z

@@ -24,7 +24,7 @@ export async function listAdminProducts() {
       category: products.category,
       price: products.price,
       availability: products.availability,
-      isActive: products.isActive,
+      status: products.status,
       imageUrl: correlated(sql<string | null>`(
         select ${productImages.url} from ${productImages}
         where ${productImages.productId} = ${products.id}
@@ -83,7 +83,8 @@ export async function saveProductTx(tx: Tx, id: string | null, data: ProductData
     availability: data.availability,
     preOrderEstimate: isPreOrder ? data.preOrderEstimate : null,
     preOrderTerms: isPreOrder ? data.preOrderTerms : null,
-    isActive: data.isActive,
+    status: data.status,
+    isActive: data.status === "active",
     isFeatured: data.isFeatured,
   };
 

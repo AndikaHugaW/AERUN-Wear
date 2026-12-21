@@ -36,6 +36,12 @@ export const AVAILABILITY_LABELS = {
   pre_order: "Pre-Order",
 } as const;
 
+export const PRODUCT_STATUS_LABELS = {
+  active: "Active",
+  draft: "Draft",
+  archived: "Archived",
+} as const;
+
 /**
  * Ongkir flat sementara (rupiah), dari env SHIPPING_FLAT_RATE.
  * Hanya dibaca di server; nilai default 0 jika env tidak diisi.

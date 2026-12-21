@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { listAdminProducts } from "@/lib/admin/products";
 import { requireAdmin } from "@/lib/auth/session";
-import { AVAILABILITY_LABELS, CATEGORY_LABELS, formatRupiah } from "@/lib/config";
+import { AVAILABILITY_LABELS, CATEGORY_LABELS, formatRupiah, PRODUCT_STATUS_LABELS } from "@/lib/config";
 import { PLACEHOLDER_IMAGE } from "@/lib/store/catalog";
 
 export default async function AdminProducts() {
@@ -33,9 +33,9 @@ export default async function AdminProducts() {
                   sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
                   className="object-cover"
                 />
-                {!product.isActive && (
+                {product.status !== "active" && (
                   <span className="absolute top-3 left-3 px-2 py-1 rounded bg-gray-900 text-white text-xs font-medium">
-                    Hidden
+                    {PRODUCT_STATUS_LABELS[product.status]}
                   </span>
                 )}
               </div>

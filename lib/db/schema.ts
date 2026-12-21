@@ -17,6 +17,7 @@ import {
 export const PRODUCT_CATEGORIES = ["jersey", "jacket", "pants", "socks"] as const;
 export const PRODUCT_GENDERS = ["men", "women", "unisex"] as const;
 export const PRODUCT_AVAILABILITY = ["ready", "pre_order"] as const;
+export const PRODUCT_STATUSES = ["active", "draft", "archived"] as const;
 export const DISCOUNT_TYPES = ["percentage", "fixed"] as const;
 export const PAYMENT_TYPES = ["full", "dp"] as const;
 export const PAYMENT_STATUSES = ["unpaid", "pending", "paid", "expired", "refunded"] as const;
@@ -56,6 +57,8 @@ export const products = pgTable(
     preOrderEstimate: text("pre_order_estimate"),
     /** Kosong = pakai teks default dari lib/config.ts. */
     preOrderTerms: text("pre_order_terms"),
+    status: text("status", { enum: PRODUCT_STATUSES }).notNull().default("active"),
+    /** Selalu mengikuti status (true hanya untuk "active"); dibaca oleh query toko. */
     isActive: boolean("is_active").notNull().default(true),
     isFeatured: boolean("is_featured").notNull().default(false),
     createdAt: createdAt(),
@@ -70,6 +73,7 @@ export const products = pgTable(
       "products_availability_check",
       sql`${t.availability} in (${sqlList(PRODUCT_AVAILABILITY)})`,
     ),
+    check("products_status_check", sql`${t.status} in (${sqlList(PRODUCT_STATUSES)})`),
     check("products_price_check", sql`${t.price} >= 0`),
     check(
       "products_compare_at_price_check",
