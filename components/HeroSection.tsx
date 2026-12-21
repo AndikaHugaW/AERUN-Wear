@@ -100,7 +100,7 @@ export default function HeroSection() {
                   duration={3000}
                   className="text-white"
                 />
-                <span className="ml-2">LARI</span>
+                <span className="ml-[0.3em]">LARI</span>
               </span>
               <span className="text-white xl:whitespace-nowrap">
                 {STORE_NAME.toUpperCase()}
@@ -109,7 +109,7 @@ export default function HeroSection() {
 
             {/* Description */}
             <p className="text-lg md:text-xl lg:text-2xl text-white/90 leading-relaxed max-w-2xl font-light">
-              Jersey, celana, dan kaos kaki ready stock. Jaket lewat pre-order.
+              Jersey, celana, dan kaos kaki ready stock. Jaket lewat <span className="whitespace-nowrap">pre-order</span>.
             </p>
 
             <Link
