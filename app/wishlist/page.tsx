@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Footer from "@/components/Footer";
 import ProductCard from "@/components/store/ProductCard";
 import WishlistButton from "@/components/store/WishlistButton";
 import { requireCustomer } from "@/lib/auth/customer-session";
@@ -46,7 +45,6 @@ export default async function WishlistPage() {
           )}
         </div>
       </div>
-      <Footer />
     </main>
   );
 }

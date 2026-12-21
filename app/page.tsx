@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import Footer from "@/components/Footer";
 import HeroSection from "@/components/HeroSection";
 import ScrollReveal from "@/components/ScrollReveal";
 import CategoryStrip from "@/components/store/CategoryStrip";
@@ -210,10 +209,6 @@ export default async function Home() {
           </section>
         </ScrollReveal>
       )}
-
-      <ScrollReveal direction="up" delay={0.1}>
-        <Footer />
-      </ScrollReveal>
     </main>
   );
 }

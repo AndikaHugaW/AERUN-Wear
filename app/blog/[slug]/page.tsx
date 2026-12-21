@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import Footer from "@/components/Footer";
 import { getLatestPosts, getPostBySlug } from "@/lib/store/blog";
 import { PLACEHOLDER_IMAGE } from "@/lib/store/catalog";
 
@@ -100,8 +99,6 @@ export default async function BlogDetail({ params }: { params: { slug: string } 
           </Link>
         </div>
       </section>
-
-      <Footer />
     </main>
   );
 }

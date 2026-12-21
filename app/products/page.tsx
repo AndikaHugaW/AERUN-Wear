@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Footer from "@/components/Footer";
 import ProductCard from "@/components/store/ProductCard";
 import ProductFilters from "@/components/store/ProductFilters";
 import { CATEGORY_LABELS, GENDER_LABELS } from "@/lib/config";
@@ -154,8 +153,6 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
           </div>
         </div>
       </section>
-
-      <Footer />
     </main>
   );
 }

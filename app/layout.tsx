@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import ConditionalNavigation from "@/components/ConditionalNavigation";
+import Footer from "@/components/Footer";
 import { getCurrentCustomer } from "@/lib/auth/customer-session";
 import { STORE_NAME } from "@/lib/config";
 import { countWishlist } from "@/lib/store/catalog";
@@ -58,6 +59,7 @@ export default async function RootLayout({
         {/* ConditionalNavigation will handle its own logic to hide on admin pages */}
         <ConditionalNavigation customerName={customer?.name ?? null} wishlistCount={wishlistCount} />
         {children}
+        <Footer />
       </body>
     </html>
   );

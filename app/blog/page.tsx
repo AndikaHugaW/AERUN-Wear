@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import Footer from "@/components/Footer";
 import CategoryStrip from "@/components/store/CategoryStrip";
 import { CATEGORIES } from "@/lib/config";
 import { getLatestPosts } from "@/lib/store/blog";
@@ -165,9 +164,6 @@ export default async function Blog() {
           ))}
         </div>
       </section>
-
-      {/* Footer Section */}
-      <Footer />
     </main>
   );
 }

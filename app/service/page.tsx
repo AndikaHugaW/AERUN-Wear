@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Footer from "@/components/Footer";
 import { DEFAULT_PRE_ORDER_TERMS } from "@/lib/config";
 
 export const metadata = { title: "Bantuan | AERUN Wear" };
@@ -55,7 +54,6 @@ export default function HelpPage() {
           </section>
         </div>
       </div>
-      <Footer />
     </main>
   );
 }
