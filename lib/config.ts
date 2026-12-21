@@ -41,6 +41,15 @@ export const CATEGORIES = (Object.keys(CATEGORY_LABELS) as (keyof typeof CATEGOR
   cover: CATEGORY_COVERS[slug],
 }));
 
+/** Isi section editorial di beranda. Foto: path di public/, mis. "/images/editorial/sport.jpg". Null = blok netral. */
+export const EDITORIAL_FEATURE: { title: string; description: string; href: string; image: string | null } = {
+  title: CATEGORY_LABELS.jersey,
+  description:
+    "Jersey lari untuk latihan harian sampai hari lomba. Semuanya ready stock, jadi kamu tinggal pilih warna dan ukuran. Temukan yang pas untuk lari berikutnya.",
+  href: "/products?category=jersey",
+  image: null,
+};
+
 /** Teks bawaan seed lama yang masih tersimpan di database; dianggap kosong di toko. */
 export const SEED_DESCRIPTION = "Deskripsi produk belum diisi. Ubah lewat halaman admin.";
 

@@ -3,10 +3,11 @@ import Link from "next/link";
 import HeroSection from "@/components/HeroSection";
 import ScrollReveal from "@/components/ScrollReveal";
 import CategoryStrip from "@/components/store/CategoryStrip";
+import EditorialFeature from "@/components/store/EditorialFeature";
 import ProductCard from "@/components/store/ProductCard";
-import { CATEGORIES } from "@/lib/config";
+import { CATEGORIES, EDITORIAL_FEATURE } from "@/lib/config";
 import { getLatestPosts } from "@/lib/store/blog";
-import { getFeaturedProducts, listProducts, parseProductFilters } from "@/lib/store/catalog";
+import { getFeaturedProducts, listProducts, parseProductFilters, PLACEHOLDER_IMAGE } from "@/lib/store/catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,12 @@ export default async function Home() {
     orEmpty(getLatestPosts(3)),
   ]);
   const newest = products.filter((product) => !featured.some((f) => f.id === product.id)).slice(0, 3);
+  const editorialProducts = featured.slice(0, 2).map(({ slug, name, price, imageUrl }) => ({
+    slug,
+    name,
+    price,
+    image: imageUrl === PLACEHOLDER_IMAGE ? null : imageUrl,
+  }));
 
   return (
     <main className="min-h-screen overflow-x-clip">
@@ -57,41 +64,10 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Products Showcase Section */}
-      <ScrollReveal direction="up" delay={0.1}>
-        <section className="py-24 md:py-32 lg:py-40 bg-white">
-          <div className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
-            {featured.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-                {featured.map((product, index) => (
-                  <ScrollReveal key={product.id} direction="up" delay={index * 0.1} duration={0.5}>
-                    <ProductCard product={product} />
-                  </ScrollReveal>
-                ))}
-              </div>
-            )}
-
-            <ScrollReveal direction="up" delay={0.3}>
-              <div className="mt-12">
-                <h3 className="text-base sm:text-lg md:text-xl font-bold text-black mb-6 uppercase tracking-tight leading-tight">
-                  RUNNING APPAREL UNTUK
-                  <br />
-                  JALAN RAYA DAN JALANAN KOTA.
-                </h3>
-                <Link
-                  href="/products"
-                  className="inline-flex items-center gap-2 bg-black text-white px-6 sm:px-8 py-3 rounded-lg font-semibold hover:bg-gray-900 transition-colors text-sm sm:text-base uppercase"
-                >
-                  LIHAT SEMUA
-                  <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
-                </Link>
-              </div>
-            </ScrollReveal>
-          </div>
-        </section>
-      </ScrollReveal>
+      {/* Editorial Section */}
+      <div className="pt-16 md:pt-24 bg-white">
+        <EditorialFeature {...EDITORIAL_FEATURE} products={editorialProducts} />
+      </div>
 
       {/* Newest Products Section */}
       {newest.length > 0 && (
