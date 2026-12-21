@@ -5,7 +5,7 @@ import ScrollReveal from "@/components/ScrollReveal";
 import CategoryStrip from "@/components/store/CategoryStrip";
 import EditorialFeature from "@/components/store/EditorialFeature";
 import ProductCard from "@/components/store/ProductCard";
-import { CATEGORIES, EDITORIAL_FEATURE } from "@/lib/config";
+import { CATEGORIES, EDITORIAL_FEATURE, PRODUCT_TYPES } from "@/lib/config";
 import { getLatestPosts } from "@/lib/store/blog";
 import { getFeaturedProducts, listProducts, parseProductFilters, PLACEHOLDER_IMAGE } from "@/lib/store/catalog";
 
@@ -52,16 +52,16 @@ export default async function Home() {
     <main className="min-h-screen overflow-x-clip">
       <HeroSection product={heroProduct} />
 
-      {/* Category Strip Section */}
+      {/* Product Strip Section */}
       <section className="pt-16 md:pt-24 bg-white">
         <div className="w-full lg:px-12 xl:px-16 2xl:px-24">
           <div className="flex items-center justify-between px-6 sm:px-8 lg:px-0 mb-8 md:mb-12">
-            <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-black uppercase tracking-tight">Kategori</h2>
+            <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-black uppercase tracking-tight">Product</h2>
             <Link href="/products" className="text-sm md:text-base text-gray-600 hover:text-black transition-colors">
               Semua produk
             </Link>
           </div>
-          <CategoryStrip categories={CATEGORIES} />
+          <CategoryStrip categories={PRODUCT_TYPES} />
         </div>
       </section>
 

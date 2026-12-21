@@ -22,7 +22,8 @@ export const MAX_IMAGE_MB = 5;
 export const CATEGORY_LABELS = {
   jersey: "Sport",
   jacket: "Lifestyle",
-  pants: "Training",
+  shorts: "Shorts",
+  long_pants: "Long Pants",
   socks: "Essentials",
 } as const;
 
@@ -30,7 +31,8 @@ export const CATEGORY_LABELS = {
 const CATEGORY_COVERS: Record<keyof typeof CATEGORY_LABELS, string | null> = {
   jersey: null,
   jacket: null,
-  pants: null,
+  shorts: null,
+  long_pants: null,
   socks: null,
 };
 
@@ -40,6 +42,17 @@ export const CATEGORIES = (Object.keys(CATEGORY_LABELS) as (keyof typeof CATEGOR
   label: CATEGORY_LABELS[slug],
   cover: CATEGORY_COVERS[slug],
 }));
+
+/** Nama jenis produk di section "Product" beranda; berbeda dari nama kategori di bagian lain toko. */
+const PRODUCT_TYPE_LABELS: Record<keyof typeof CATEGORY_LABELS, string> = {
+  jersey: "Jersey",
+  jacket: "Jaket",
+  shorts: "Shorts",
+  long_pants: "Long Pants",
+  socks: "Kaos Kaki",
+};
+
+export const PRODUCT_TYPES = CATEGORIES.map((category) => ({ ...category, label: PRODUCT_TYPE_LABELS[category.slug] }));
 
 /** Isi section editorial di beranda. Foto: path di public/, mis. "/images/editorial/sport.jpg". Null = blok netral. */
 export const EDITORIAL_FEATURE: { title: string; description: string; href: string; image: string | null } = {

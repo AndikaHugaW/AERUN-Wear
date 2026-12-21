@@ -15,7 +15,7 @@ import {
 
 // Semua harga dalam integer rupiah (tanpa desimal).
 
-export const PRODUCT_CATEGORIES = ["jersey", "jacket", "pants", "socks"] as const;
+export const PRODUCT_CATEGORIES = ["jersey", "jacket", "shorts", "long_pants", "socks"] as const;
 export const PRODUCT_GENDERS = ["men", "women", "unisex"] as const;
 export const PRODUCT_AVAILABILITY = ["ready", "pre_order"] as const;
 export const PRODUCT_STATUSES = ["active", "draft", "archived"] as const;

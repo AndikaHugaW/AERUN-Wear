@@ -12,7 +12,7 @@ import { loadLocalEnv } from "./load-env";
 
 loadLocalEnv();
 
-type Category = "jersey" | "jacket" | "pants" | "socks";
+type Category = "jersey" | "jacket" | "shorts" | "long_pants" | "socks";
 type Gender = "men" | "women" | "unisex";
 
 interface SeedProduct {
@@ -45,11 +45,11 @@ const SEED_PRODUCTS: SeedProduct[] = [
   { name: "Street Track Jacket", slug: "street-track-jacket", category: "jacket", gender: "unisex", price: 499000, colors: ["Black", "Cream"], isFeatured: true },
   { name: "Thermal Hooded Running Jacket", slug: "thermal-hooded-running-jacket", category: "jacket", gender: "unisex", price: 699000, colors: ["Charcoal"] },
   // Celana (ready)
-  { name: "Split Race Shorts", slug: "split-race-shorts", category: "pants", gender: "men", price: 199000, colors: ["Black"] },
-  { name: "2-in-1 Trail Shorts", slug: "2-in-1-trail-shorts", category: "pants", gender: "unisex", price: 239000, colors: ["Black", "Olive"] },
-  { name: "Tempo Running Tights", slug: "tempo-running-tights", category: "pants", gender: "unisex", price: 279000, colors: ["Black"] },
-  { name: "Street Jogger Pants", slug: "street-jogger-pants", category: "pants", gender: "unisex", price: 349000, colors: ["Black", "Grey"], isFeatured: true },
-  { name: "Run Shorts", slug: "run-shorts-women", category: "pants", gender: "women", price: 209000, colors: ["Black", "Lilac"] },
+  { name: "Split Race Shorts", slug: "split-race-shorts", category: "shorts", gender: "men", price: 199000, colors: ["Black"] },
+  { name: "2-in-1 Trail Shorts", slug: "2-in-1-trail-shorts", category: "shorts", gender: "unisex", price: 239000, colors: ["Black", "Olive"] },
+  { name: "Tempo Running Tights", slug: "tempo-running-tights", category: "long_pants", gender: "unisex", price: 279000, colors: ["Black"] },
+  { name: "Street Jogger Pants", slug: "street-jogger-pants", category: "long_pants", gender: "unisex", price: 349000, colors: ["Black", "Grey"], isFeatured: true },
+  { name: "Run Shorts", slug: "run-shorts-women", category: "shorts", gender: "women", price: 209000, colors: ["Black", "Lilac"] },
   // Kaos kaki (ready)
   { name: "Crew Running Socks", slug: "crew-running-socks", category: "socks", gender: "unisex", price: 69000, colors: ["White", "Black"] },
   { name: "No-Show Race Socks", slug: "no-show-race-socks", category: "socks", gender: "unisex", price: 59000, colors: ["White", "Black"] },
@@ -60,7 +60,9 @@ const SEED_PRODUCTS: SeedProduct[] = [
 const CATEGORY_SKU_CODES: Record<Category, string> = {
   jersey: "JRS",
   jacket: "JKT",
-  pants: "PNT",
+  // Dulu satu kategori "pants"; kode tetap PNT supaya SKU yang sudah ada tidak berubah.
+  shorts: "PNT",
+  long_pants: "PNT",
   socks: "SCK",
 };
 
