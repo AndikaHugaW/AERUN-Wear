@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 import HeroMedia from "@/components/HeroMedia";
 import { HERO } from "@/lib/config";
 
-export type HeroProduct = { slug: string; name: string; image: string; preOrder: boolean };
+export type HeroProduct = { slug: string; name: string; image: string | null; preOrder: boolean };
 
 const FOCUS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
@@ -19,23 +19,28 @@ function FeaturedCard({ product }: { product: HeroProduct }) {
   return (
     <Link
       href={`/products/${product.slug}`}
-      className={`hero-rise group flex items-center gap-3 self-start rounded-lg bg-black/55 p-2 pr-4 backdrop-blur-sm lg:absolute lg:bottom-6 lg:right-6 lg:block lg:w-[245px] lg:pr-2 ${FOCUS}`}
+      className={`hero-rise group flex items-center gap-3 self-start bg-[#1e1e1e]/85 p-2 pr-4 backdrop-blur-sm lg:block lg:w-[245px] lg:shrink-0 lg:self-end lg:pr-2 ${FOCUS}`}
       style={delay(1000)}
     >
-      <div className="relative size-16 shrink-0 overflow-hidden rounded lg:aspect-square lg:size-auto lg:w-full">
-        <Image
-          src={product.image}
-          alt={product.name}
-          fill
-          sizes="(min-width: 1024px) 229px, 64px"
-          className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.04]"
-        />
+      <div className="relative size-16 shrink-0 overflow-hidden bg-gray-200 lg:aspect-square lg:size-auto lg:w-full">
+        <div className="absolute inset-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.04]">
+          {product.image ? (
+            <Image src={product.image} alt={product.name} fill sizes="(min-width: 1024px) 229px, 64px" className="object-cover" />
+          ) : (
+            // Foto produk belum diunggah: blok netral sampai ada foto.
+            <span className="flex h-full items-center justify-center text-[10px] font-bold tracking-[0.2em] text-gray-400 lg:text-base">
+              AERUN
+            </span>
+          )}
+        </div>
       </div>
-      <div className="min-w-0 lg:px-1 lg:pb-1 lg:pt-3">
-        <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-white/80">
+      <div className="min-w-0 lg:px-0.5 lg:pb-0.5 lg:pt-2.5">
+        <p className="text-[10px] font-bold uppercase tracking-[0.06em]">
           {product.preOrder ? "Pre-Order" : "Tersedia Sekarang"}
         </p>
-        <p className="mt-1 truncate text-[15px] font-bold leading-snug lg:line-clamp-2 lg:whitespace-normal">{product.name}</p>
+        <p className="mt-0.5 truncate text-[15px] font-bold leading-snug lg:line-clamp-2 lg:whitespace-normal">
+          {product.name}
+        </p>
       </div>
     </Link>
   );
@@ -82,16 +87,17 @@ export default function HeroSection({ product }: { product: HeroProduct | null }
       <HeroMedia image={HERO.image} imageMobile={HERO.imageMobile} video={HERO.video} />
       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-black/35 via-black/10 to-black/55" />
 
-      <div className="absolute inset-x-0 bottom-10 z-10 flex flex-col gap-6 px-5 pb-8 lg:px-10 lg:pb-20">
+      {/* Desktop: teks kiri dan kartu kanan rata bawah, 24px di atas ticker. */}
+      <div className="absolute inset-x-0 bottom-10 z-10 flex flex-col gap-6 px-5 pb-6 lg:flex-row-reverse lg:items-end lg:justify-between lg:px-10">
         {product && <FeaturedCard product={product} />}
 
         <div className="max-w-3xl">
-          <p className="hero-rise text-[13px] font-medium uppercase tracking-[0.15em] lg:text-sm" style={delay(afterTitle)}>
+          <p className="hero-rise text-[13px] font-bold uppercase tracking-[0.08em]" style={delay(afterTitle)}>
             {HERO.eyebrow}
           </p>
           <h1
             aria-label={HERO.title}
-            className="mt-3 text-[clamp(1.875rem,1rem+3vw,3.5rem)] font-bold leading-[1.05] tracking-tight"
+            className="mt-2 text-[clamp(1.75rem,1rem+2vw,2.75rem)] font-bold leading-tight"
           >
             {words.map((word, index) => (
               <span key={index} aria-hidden="true">
@@ -104,7 +110,7 @@ export default function HeroSection({ product }: { product: HeroProduct | null }
           </h1>
           <Link
             href={HERO.cta.href}
-            className={`hero-rise mt-6 inline-flex min-h-11 items-center justify-center rounded-full border border-white bg-white px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.1em] text-black transition-colors duration-200 hover:bg-transparent hover:text-white ${FOCUS}`}
+            className={`hero-rise mt-5 inline-flex h-11 items-center justify-center border border-white bg-white px-5 text-xs font-bold uppercase tracking-[0.08em] text-black transition-colors duration-200 hover:bg-transparent hover:text-white lg:h-10 ${FOCUS}`}
             style={delay(afterTitle + 120)}
           >
             {HERO.cta.label}

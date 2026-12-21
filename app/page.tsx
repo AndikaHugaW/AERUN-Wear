@@ -36,13 +36,14 @@ export default async function Home() {
     price,
     image: imageUrl === PLACEHOLDER_IMAGE ? null : imageUrl,
   }));
-  // Produk unggulan bergambar lebih dulu, lalu produk terbaru bergambar.
-  const spotlight = [...featured, ...products].find((product) => product.imageUrl !== PLACEHOLDER_IMAGE);
+  // Produk unggulan bergambar lebih dulu, lalu produk terbaru bergambar, lalu produk pertama yang ada.
+  const candidates = [...featured, ...products];
+  const spotlight = candidates.find((product) => product.imageUrl !== PLACEHOLDER_IMAGE) ?? candidates[0];
   const heroProduct = spotlight
     ? {
         slug: spotlight.slug,
         name: spotlight.name,
-        image: spotlight.imageUrl,
+        image: spotlight.imageUrl === PLACEHOLDER_IMAGE ? null : spotlight.imageUrl,
         preOrder: spotlight.availability === "pre_order",
       }
     : null;
