@@ -11,7 +11,8 @@
     "db:migrate": "npm run db:preflight && drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "db:seed": "npm run db:preflight && tsx scripts/seed.ts",
-    "db:preflight": "tsx scripts/db-preflight.ts"
+    "db:preflight": "tsx scripts/db-preflight.ts",
+    "admin:create": "tsx scripts/admin-create.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

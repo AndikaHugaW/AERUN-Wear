@@ -1,84 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter, usePathname } from "next/navigation";
-import { useAuth } from "@/hooks/useAuth";
+import { createContext, useContext, useState } from "react";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import { signOut } from "@/app/admin/sign-in/actions";
 
-export default function AdminLayout({
+export type AdminIdentity = { name: string; email: string };
+
+const AdminContext = createContext<AdminIdentity | null>(null);
+
+/** Admin yang sedang login (sudah diverifikasi di server oleh layout panel). */
+export function useAdmin(): AdminIdentity {
+  const admin = useContext(AdminContext);
+  if (!admin) throw new Error("useAdmin must be used inside AdminShell");
+  return admin;
+}
+
+export default function AdminShell({
+  admin,
   children,
 }: {
+  admin: AdminIdentity;
   children: React.ReactNode;
 }) {
-  const router = useRouter();
   const pathname = usePathname();
-  
-  // CRITICAL: Skip auth check for sign-in and sign-up pages
-  // Check this FIRST - but we still need to call hooks (React rules)
-  const isAuthPage = pathname?.startsWith('/admin/sign-in') || pathname?.startsWith('/admin/sign-up');
-  
-  // Call hooks (React requires hooks to be called unconditionally)
-  const { user, profile, loading, isAdmin, signOut } = useAuth();
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  
-  useEffect(() => {
-    // Auth pages handle their own flow
-    if (isAuthPage) return;
-    // Wait for auth to finish loading
-    if (!loading) {
-      if (!user) {
-        // No user, redirect to ADMIN sign-in page
-        window.location.href = "/admin/sign-in";
-        return;
-      }
-      
-      // User exists, check profile
-      if (profile) {
-        // Profile loaded, check role
-        if (profile.role !== 'admin') {
-          // Non-admin users should not access admin area
-          window.location.href = "/?error=unauthorized";
-          return;
-        }
-        // Admin is authenticated, allow access (do nothing, let component render)
-      } else {
-        // User exists but profile not loaded yet
-        // This might happen briefly, wait a moment before redirecting
-        // The component will show loading state
-      }
-    }
-  }, [user, profile, loading, isAuthPage]);
-
-  // If on auth pages, just render children without any layout or auth checks
-  if (isAuthPage) {
-    return <>{children}</>;
-  }
-
-  // Show loading while checking auth (but NOT for auth pages)
-  if (!isAuthPage && loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
-      </div>
-    );
-  }
-
-  // If no user after loading, show loading briefly (redirect will happen in useEffect)
-  if (!isAuthPage && !user && !loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
-      </div>
-    );
-  }
-
-  // If user exists but profile not loaded yet, allow render (profile will load soon)
-  // Don't block rendering - let children handle their own loading states
-  // If profile loaded and user is not admin, redirect will happen in useEffect
-  // This allows faster rendering while profile is being fetched
-
-  // Admin is authenticated and profile is loaded, render the layout
+  const [sidebarOpen] = useState(true);
 
   const navItems = [
     { href: "/admin/dashboard", label: "Overview", icon: "dashboard" },
@@ -172,6 +119,7 @@ export default function AdminLayout({
   };
 
   return (
+    <AdminContext.Provider value={admin}>
     <div className="min-h-screen bg-gray-50 flex">
       {/* Sidebar */}
       <aside className={`${sidebarOpen ? "w-64" : "w-20"} bg-white border-r border-gray-200 fixed left-0 top-0 h-screen transition-all duration-300 z-50 flex flex-col`}>
@@ -180,7 +128,7 @@ export default function AdminLayout({
           <div className="flex items-center">
             <Image
               src="/logo/logo.svg"
-              alt="HYPEBEAST Logo"
+              alt="AERUN Wear"
               width={120}
               height={48}
               className="h-10 w-auto"
@@ -241,18 +189,17 @@ export default function AdminLayout({
 
         {/* Log Out */}
         <div className="p-4 border-t border-gray-200">
-          <button
-            onClick={() => {
-              signOut();
-              router.push("/");
-            }}
-            className="flex items-center gap-3 px-3 py-2.5 text-gray-700 hover:bg-gray-50 rounded-lg transition-colors w-full"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
-            {sidebarOpen && <span>Log Out</span>}
-          </button>
+          <form action={signOut}>
+            <button
+              type="submit"
+              className="flex items-center gap-3 px-3 py-2.5 text-gray-700 hover:bg-gray-50 rounded-lg transition-colors w-full"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+              {sidebarOpen && <span>Log Out</span>}
+            </button>
+          </form>
         </div>
       </aside>
 
@@ -261,6 +208,7 @@ export default function AdminLayout({
         {children}
       </div>
     </div>
+    </AdminContext.Provider>
   );
 }
 
