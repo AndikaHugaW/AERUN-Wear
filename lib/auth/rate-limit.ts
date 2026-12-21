@@ -5,13 +5,15 @@ import { headers } from "next/headers";
 import { getDb } from "@/lib/db";
 import { loginAttempts } from "@/lib/db/schema";
 
-// Rate limit login admin di Postgres (tanpa Redis). Jendela tetap 15 menit.
+// Rate limit di Postgres (tanpa Redis) untuk login admin dan lacak pesanan. Jendela tetap 15 menit.
 const WINDOW_MINUTES = 15;
 const LIMITS = {
   /** Kombinasi IP + email. */
   account: 5,
   /** Satu IP, semua email (mencegah menebak banyak email dari satu sumber). */
   ip: 20,
+  /** Percobaan lacak pesanan yang gagal per IP (mencegah menebak email pemilik order). */
+  track: 20,
 } as const;
 
 type Kind = keyof typeof LIMITS;
@@ -35,6 +37,10 @@ export function attemptKeys(ip: string, email: string): AttemptKey[] {
     { kind: "account", key: `account:${hashed(`${ip}|${email}`)}` },
     { kind: "ip", key: `ip:${hashed(ip)}` },
   ];
+}
+
+export function trackKeys(ip: string): AttemptKey[] {
+  return [{ kind: "track", key: `track:${hashed(ip)}` }];
 }
 
 /** Sisa waktu blokir dalam detik, atau 0 jika boleh mencoba. */

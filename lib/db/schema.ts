@@ -92,7 +92,7 @@ export const productVariants = pgTable(
     size: text("size").notNull(),
     color: text("color").notNull(),
     sku: text("sku").notNull().unique(),
-    /** Produk ready: stok fisik. Produk pre-order: kuota (0 = tanpa batas). */
+    /** Stok fisik untuk produk ready. Produk pre-order tidak memakai stok (belum ada kuota). */
     stock: integer("stock").notNull().default(0),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

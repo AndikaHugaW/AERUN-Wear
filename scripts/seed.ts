@@ -115,7 +115,7 @@ async function main() {
             size,
             color,
             sku: skuFor(item, index, size, color),
-            // Pre-order: stok = kuota, 0 berarti tanpa batas.
+            // Pre-order tidak memakai stok.
             stock: isPreOrder ? 0 : READY_STOCK_PER_VARIANT,
           })),
         ),
