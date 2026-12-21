@@ -6,7 +6,7 @@ import ScrollReveal from "@/components/ScrollReveal";
 import ProductCard from "@/components/store/ProductCard";
 import { CATEGORY_LABELS } from "@/lib/config";
 import { getLatestPosts } from "@/lib/store/blog";
-import { getFeaturedProducts } from "@/lib/store/catalog";
+import { getFeaturedProducts, listProducts, parseProductFilters } from "@/lib/store/catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +21,12 @@ const CATEGORY_TILES: { value: keyof typeof CATEGORY_LABELS; image: string }[] =
 const dateFormatter = new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeZone: "Asia/Jakarta" });
 
 export default async function Home() {
-  const [featured, articles] = await Promise.all([getFeaturedProducts(6), getLatestPosts(3)]);
+  const [featured, products, articles] = await Promise.all([
+    getFeaturedProducts(6),
+    listProducts(parseProductFilters({ sort: "newest" })),
+    getLatestPosts(3),
+  ]);
+  const newest = products.filter((product) => !featured.some((f) => f.id === product.id)).slice(0, 3);
 
   return (
     <main className="min-h-screen">
@@ -74,6 +79,31 @@ export default async function Home() {
           </div>
         </section>
       </ScrollReveal>
+
+      {/* Newest Products Section */}
+      {newest.length > 0 && (
+        <ScrollReveal direction="up" delay={0.1}>
+          <section className="py-16 md:py-24 bg-white">
+            <div className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
+              <div className="flex items-center justify-between mb-8 md:mb-12">
+                <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-black uppercase tracking-tight">
+                  Produk Terbaru
+                </h2>
+                <Link href="/products" className="text-sm md:text-base text-gray-600 hover:text-black transition-colors">
+                  Semua produk
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {newest.map((product, index) => (
+                  <ScrollReveal key={product.id} direction="up" delay={index * 0.1} duration={0.5}>
+                    <ProductCard product={product} />
+                  </ScrollReveal>
+                ))}
+              </div>
+            </div>
+          </section>
+        </ScrollReveal>
+      )}
 
       {/* Category Section */}
       <ScrollReveal direction="up" delay={0.1}>
