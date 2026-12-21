@@ -108,17 +108,27 @@ Variabel `AWS_*` berasal dari Neon, bukan akun AWS. Bucket didefinisikan di `neo
 
 ```bash
 npm run db:migrate     # Buat tabel
-npm run db:seed        # Opsional: isi contoh produk
+npm run db:seed        # Opsional: isi contoh produk (tanpa foto dan deskripsi)
 npm run admin:create   # Buat akun admin (password minimal 12 karakter)
 ```
 
-### 4. Jalankan development server
+### 4. Isi foto dan deskripsi produk
+
+Buka **Admin → Product → Edit**, isi deskripsi, lalu pilih **Upload Images** (JPG, PNG, atau WebP, maksimal 5 MB per file). Gambar pertama jadi gambar utama.
+
+Foto sampul kategori di beranda dan blog: simpan file di `public/images/categories/`, lalu isi path-nya di `CATEGORY_COVERS` (`lib/config.ts`). Selama masih `null`, yang tampil adalah blok netral.
+
+### 5. Jalankan development server
 
 ```bash
 npm run dev
 ```
 
 Buka [http://localhost:3000](http://localhost:3000) untuk toko, dan [http://localhost:3000/admin](http://localhost:3000/admin) untuk dashboard admin.
+
+### Deploy di Vercel
+
+Vercel menjalankan `vercel-build`: migrasi database dulu, lalu build. Kalau migrasi gagal, deploy batal dan versi lama tetap jalan. `DATABASE_URL` dan `DATABASE_URL_UNPOOLED` harus ada untuk Production dan Preview. Migrasi berjalan saat versi lama masih melayani pengunjung, jadi buat perubahan schema yang tetap cocok dengan kode lama (tambah kolom dulu, hapus belakangan).
 
 ### Script lain
 
