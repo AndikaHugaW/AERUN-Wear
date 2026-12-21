@@ -8,9 +8,10 @@
     "start": "next start",
     "lint": "next lint",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
+    "db:migrate": "npm run db:preflight && drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "db:seed": "tsx scripts/seed.ts"
+    "db:seed": "npm run db:preflight && tsx scripts/seed.ts",
+    "db:preflight": "tsx scripts/db-preflight.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
