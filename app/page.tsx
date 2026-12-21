@@ -4,19 +4,12 @@ import Footer from "@/components/Footer";
 import HeroSection from "@/components/HeroSection";
 import ScrollReveal from "@/components/ScrollReveal";
 import ProductCard from "@/components/store/ProductCard";
-import { CATEGORY_LABELS } from "@/lib/config";
+import { CATEGORY_IMAGES, CATEGORY_LABELS } from "@/lib/config";
+import { PRODUCT_CATEGORIES } from "@/lib/db/schema";
 import { getLatestPosts } from "@/lib/store/blog";
 import { getFeaturedProducts, listProducts, parseProductFilters } from "@/lib/store/catalog";
 
 export const dynamic = "force-dynamic";
-
-// Gambar kategori masih placeholder dari tema lama; ganti dengan foto AERUN sebelum toko dibuka.
-const CATEGORY_TILES: { value: keyof typeof CATEGORY_LABELS; image: string }[] = [
-  { value: "jersey", image: "/images/fashion/apparel.png" },
-  { value: "jacket", image: "/images/fashion/lifestyle.png" },
-  { value: "pants", image: "/images/fashion/footwear.png" },
-  { value: "socks", image: "/images/fashion/accessories.png" },
-];
 
 const dateFormatter = new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeZone: "Asia/Jakarta" });
 
@@ -125,12 +118,12 @@ export default async function Home() {
             </ScrollReveal>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 md:gap-8">
-              {CATEGORY_TILES.map((tile, index) => (
-                <ScrollReveal key={tile.value} direction="up" delay={0.1 * (index + 1)} duration={0.5}>
-                  <Link href={`/products?category=${tile.value}`} className="group block">
+              {PRODUCT_CATEGORIES.map((category, index) => (
+                <ScrollReveal key={category} direction="up" delay={0.1 * (index + 1)} duration={0.5}>
+                  <Link href={`/products?category=${category}`} className="group block">
                     <div className="relative aspect-[4/3] rounded-lg overflow-hidden bg-gray-100">
                       <Image
-                        src={tile.image}
+                        src={CATEGORY_IMAGES[category]}
                         alt=""
                         fill
                         sizes="(min-width: 640px) 50vw, 100vw"
@@ -142,7 +135,7 @@ export default async function Home() {
                       <p className="text-xs text-gray-400 mb-2">{String(index + 1).padStart(2, "0")}</p>
                       <div className="w-full h-px bg-gray-200 mb-3"></div>
                       <div className="flex items-center justify-between">
-                        <h3 className="text-base md:text-lg font-normal text-black">{CATEGORY_LABELS[tile.value]}</h3>
+                        <h3 className="text-base md:text-lg font-normal text-black">{CATEGORY_LABELS[category]}</h3>
                         <span className="flex items-center gap-1 text-sm text-gray-500 group-hover:text-black transition-colors">
                           Lihat
                           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -166,7 +159,7 @@ export default async function Home() {
             <div className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
               <div className="flex items-center justify-between mb-12">
                 <h2 className="text-3xl md:text-4xl font-bold text-black">Artikel</h2>
-                <Link href="/aboutus" className="text-black hover:text-gray-600 transition-colors font-medium">
+                <Link href="/blog" className="text-black hover:text-gray-600 transition-colors font-medium">
                   Semua artikel
                 </Link>
               </div>

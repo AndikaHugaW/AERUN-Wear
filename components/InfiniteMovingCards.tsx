@@ -13,17 +13,10 @@ export const InfiniteMovingCards = ({
   className,
 }: {
   items: {
-    id: number;
-    category: string;
-    subCategory: string;
     headline: string;
     description: string;
-    author: string;
-    date: string;
-    likes: number;
-    comments: number;
     image: string;
-    slug: string;
+    href: string;
   }[];
   direction?: "left" | "right";
   speed?: "fast" | "normal" | "slow";
@@ -104,9 +97,9 @@ export const InfiniteMovingCards = ({
         {items.map((item) => (
           <li
             className="w-[280px] max-w-full relative rounded-2xl flex-shrink-0 overflow-hidden group"
-            key={item.id}
+            key={item.href}
           >
-            <Link href={item.slug.startsWith('/') ? item.slug : `/blog/${item.slug}`} className="block h-full">
+            <Link href={item.href} className="block h-full">
               {/* Background Image */}
               <div className="relative h-[320px] w-full">
                 <Image
@@ -137,7 +130,7 @@ export const InfiniteMovingCards = ({
                   
                   {/* Bottom Button */}
                   <div className="w-full bg-white/20 backdrop-blur-md text-white px-8 py-3 rounded-full font-medium hover:bg-white/30 transition-colors flex items-center justify-between group/btn cursor-pointer mt-auto">
-                    <span className="self-start">Discover More</span>
+                    <span className="self-start">Lihat produk</span>
                     <svg 
                       className="w-4 h-4 self-end group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-transform" 
                       fill="none" 

@@ -95,7 +95,7 @@ export default async function BlogDetail({ params }: { params: { slug: string } 
 
       <section className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24 py-8 md:py-12">
         <div className="w-full max-w-4xl 2xl:max-w-screen-2xl mx-auto">
-          <Link href="/aboutus" className="text-gray-600 hover:text-black transition-colors">
+          <Link href="/blog" className="text-gray-600 hover:text-black transition-colors">
             ← Kembali ke Blog
           </Link>
         </div>

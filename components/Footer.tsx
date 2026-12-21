@@ -16,7 +16,7 @@ const COLUMNS = [
       { href: "/track", label: "Lacak Pesanan" },
     ],
   },
-  { title: "Cerita", links: [{ href: "/aboutus", label: "Blog" }] },
+  { title: "Cerita", links: [{ href: "/blog", label: "Blog" }] },
 ];
 
 export default function Footer() {

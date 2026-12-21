@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import { InfiniteMovingCards } from "@/components/InfiniteMovingCards";
+import { CATEGORY_IMAGES, CATEGORY_LABELS } from "@/lib/config";
+import { PRODUCT_CATEGORIES } from "@/lib/db/schema";
 import { getLatestPosts } from "@/lib/store/blog";
 import { PLACEHOLDER_IMAGE } from "@/lib/store/catalog";
 
@@ -9,80 +11,20 @@ export const dynamic = "force-dynamic";
 
 const dateFormatter = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeZone: "Asia/Jakarta" });
 
-export default async function AboutUs() {
+const categoryCards = PRODUCT_CATEGORIES.map((category) => ({
+  headline: CATEGORY_LABELS[category],
+  description: category === "jacket" ? "Pre-order" : "Ready stock",
+  image: CATEGORY_IMAGES[category],
+  href: `/products?category=${category}`,
+}));
+
+export const metadata = { title: "Blog | AERUN Wear" };
+
+export default async function Blog() {
   // Artikel terbaru jadi sorotan utama, 6 berikutnya di samping, sisanya di bagian detail.
   const [mainArticle, ...others] = await getLatestPosts(11);
   const featuredPosts = others.slice(0, 6);
   const articleDetails = others.slice(6);
-
-  // Category cards data for InfiniteMovingCards
-  const infiniteCards = [
-    {
-      id: 1,
-      category: "Apparel",
-      subCategory: "Fashion.",
-      headline: "APPAREL",
-      description: "DISCOVER THE LATEST TRENDS IN FASHION AND STYLE",
-      author: "",
-      date: "",
-      likes: 0,
-      comments: 0,
-      image: "/images/fashion/apparel.png",
-      slug: "/products?category=apparel"
-    },
-    {
-      id: 2,
-      category: "Footwear",
-      subCategory: "Shoes.",
-      headline: "FOOTWEAR",
-      description: "STEP INTO STYLE WITH PREMIUM FOOTWEAR COLLECTIONS",
-      author: "",
-      date: "",
-      likes: 0,
-      comments: 0,
-      image: "/images/fashion/footwear.png",
-      slug: "/products?category=footwear"
-    },
-    {
-      id: 3,
-      category: "Accessories",
-      subCategory: "Essentials.",
-      headline: "ACCESSORIES",
-      description: "COMPLETE YOUR LOOK WITH CURATED ACCESSORIES",
-      author: "",
-      date: "",
-      likes: 0,
-      comments: 0,
-      image: "/images/fashion/accessories.png",
-      slug: "/products?category=accessories"
-    },
-    {
-      id: 4,
-      category: "Lifestyle",
-      subCategory: "Collectibles.",
-      headline: "LIFESTYLE & COLLECTIBLES",
-      description: "DISCOVER UNIQUE LIFESTYLE PRODUCTS AND COLLECTIBLES",
-      author: "",
-      date: "",
-      likes: 0,
-      comments: 0,
-      image: "/images/fashion/lifestyle.png",
-      slug: "/products?category=lifestyle"
-    },
-    {
-      id: 5,
-      category: "New Arrival",
-      subCategory: "Latest.",
-      headline: "NEW ARRIVAL",
-      description: "EXPLORE THE LATEST ADDITIONS TO OUR COLLECTION",
-      author: "",
-      date: "",
-      likes: 0,
-      comments: 0,
-      image: "/images/fashion/apparel.png",
-      slug: "/products?category=new-arrival"
-    },
-  ];
 
   return (
     <main className="min-h-screen bg-white">
@@ -178,11 +120,11 @@ export default async function AboutUs() {
       </section>
       )}
 
-      {/* Article Section with Infinite Moving Cards */}
+      {/* Kategori produk */}
       <section className="w-full py-12">
         <div className="w-full overflow-x-hidden">
           <InfiniteMovingCards
-            items={infiniteCards}
+            items={categoryCards}
             direction="left"
             speed="normal"
             pauseOnHover={true}

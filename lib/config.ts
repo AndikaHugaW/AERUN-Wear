@@ -25,6 +25,14 @@ export const CATEGORY_LABELS = {
   socks: "Kaos Kaki",
 } as const;
 
+// Masih gambar dari tema lama; ganti dengan foto AERUN sebelum toko dibuka.
+export const CATEGORY_IMAGES = {
+  jersey: "/images/fashion/apparel.png",
+  jacket: "/images/fashion/lifestyle.png",
+  pants: "/images/fashion/footwear.png",
+  socks: "/images/fashion/accessories.png",
+} as const;
+
 export const GENDER_LABELS = {
   men: "Pria",
   women: "Wanita",
