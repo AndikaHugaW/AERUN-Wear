@@ -408,6 +408,18 @@ export default function ProductForm({
                 className={inputClass}
                 placeholder="/images/..."
               />
+              {i === 0 ? (
+                <span className="px-3 py-2 text-sm text-gray-600 whitespace-nowrap">Main image</span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => set("images", [url, ...form.images.filter((_, j) => j !== i)])}
+                  disabled={!url.trim()}
+                  className="px-3 py-2 text-sm text-gray-900 whitespace-nowrap rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Set as main
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => set("images", form.images.filter((_, j) => j !== i))}
