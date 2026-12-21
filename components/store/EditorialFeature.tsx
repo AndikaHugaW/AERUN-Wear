@@ -25,7 +25,7 @@ function Photo({ src, sizes }: { src: string | null; sizes: string }) {
   return <Image src={src} alt="" fill sizes={sizes} className="object-cover" />;
 }
 
-/** Section editorial hitam: foto besar di kiri, dua produk di kanan atas, teks dan tombol di kanan bawah. */
+/** Section editorial hitam: foto besar di kiri, dua produk di kanan atas, teks dan tombol di bawah produk kedua. */
 export default function EditorialFeature({ title, description, href, image, products }: EditorialFeatureProps) {
   const ref = useRef<HTMLElement>(null);
   const [shown, setShown] = useState(false);
@@ -52,28 +52,28 @@ export default function EditorialFeature({ title, description, href, image, prod
   return (
     <section
       ref={ref}
-      className="bg-black text-white pb-16 lg:py-24 lg:grid lg:grid-cols-[48%_minmax(0,1fr)] lg:gap-x-12 lg:pr-4"
+      className="bg-black text-white pb-16 lg:pt-[190px] lg:pb-[110px] lg:grid lg:grid-cols-[calc(50%-24px)_minmax(0,1fr)] lg:items-start lg:gap-x-12 lg:pr-4"
     >
       <Link
         href={href}
         aria-label={`Lihat koleksi ${title}`}
-        className="relative block aspect-[4/5] overflow-hidden lg:aspect-auto lg:min-h-[clamp(640px,100vh,1000px)] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
+        className="relative block aspect-[4/5] overflow-hidden lg:aspect-auto lg:h-[900px] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
       >
         <div
           className={`absolute inset-0 transition-[opacity,transform] duration-[900ms] ${EASE} motion-reduce:opacity-100 motion-reduce:scale-100 ${
             shown ? "opacity-100 scale-100" : "opacity-0 scale-[1.06]"
           }`}
         >
-          <Photo src={image} sizes="(min-width: 1024px) 48vw, 100vw" />
+          <Photo src={image} sizes="(min-width: 1024px) 50vw, 100vw" />
         </div>
       </Link>
 
-      <div className="flex flex-col justify-between gap-12 lg:gap-16 px-6 sm:px-8 pt-3 lg:p-0">
-        <ul className="grid grid-cols-2 gap-3 lg:gap-6">
+      <div className="flex flex-col gap-12 lg:gap-[50px] px-6 sm:px-8 pt-3 lg:p-0">
+        <ul className="grid grid-cols-2 gap-3 lg:gap-[26px]">
           {products.map((product, index) => (
             <li key={product.slug} className={rise} style={delay(index + 1)}>
               <Link href={`/products/${product.slug}`} className={`group block ${FOCUS}`}>
-                <div className="relative aspect-[5/8] lg:max-h-[680px] w-full overflow-hidden">
+                <div className="relative aspect-[5/8] lg:aspect-auto lg:h-[405px] w-full overflow-hidden">
                   <div
                     className={`absolute inset-0 transition-transform duration-[600ms] ${EASE} motion-safe:group-hover:scale-[1.04]`}
                   >
@@ -89,13 +89,13 @@ export default function EditorialFeature({ title, description, href, image, prod
           ))}
         </ul>
 
-        <div className="lg:grid lg:grid-cols-2 lg:gap-6">
-          <div className={`max-w-[44ch] lg:col-start-2 ${rise}`} style={delay(3)}>
+        <div className="lg:grid lg:grid-cols-2 lg:gap-[26px]">
+          <div className={`max-w-[44ch] lg:max-w-none lg:col-start-2 lg:pl-[13px] ${rise}`} style={delay(3)}>
             <h2 className="text-base uppercase tracking-[0.2em]">{title}</h2>
-            <p className="mt-4 text-sm leading-relaxed">{description}</p>
+            <p className="mt-4 lg:mt-8 text-sm leading-relaxed">{description}</p>
             <Link
               href={href}
-              className={`mt-6 inline-flex items-center justify-center min-h-11 px-7 rounded-full border border-white bg-white text-black text-sm lg:text-xs font-semibold uppercase tracking-wider hover:bg-black hover:text-white transition-colors duration-200 ${FOCUS}`}
+              className={`mt-6 lg:mt-10 inline-flex items-center justify-center min-h-11 px-7 rounded-full border border-white bg-white text-black text-sm lg:text-xs font-semibold uppercase tracking-wider hover:bg-black hover:text-white transition-colors duration-200 ${FOCUS}`}
             >
               Belanja Sekarang
             </Link>
