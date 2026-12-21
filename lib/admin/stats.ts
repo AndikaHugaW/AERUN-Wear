@@ -1,8 +1,7 @@
 import "server-only";
 import { and, count, desc, eq, gte, isNotNull, lt, sql } from "drizzle-orm";
-import { CATEGORY_LABELS } from "@/lib/config";
 import { getDb } from "@/lib/db";
-import { orderItems, orders, products } from "@/lib/db/schema";
+import { categories, orderItems, orders, products } from "@/lib/db/schema";
 import { DAY_MS, toWibDate, wibDayStart } from "./dates";
 import { bucketize, percentChange, RANGES, type RangeKey } from "./ranges";
 
@@ -113,16 +112,17 @@ async function getCategorySales(range: RangeKey) {
   const { start, end } = periodOf(range);
   const value = sql<number>`sum(${orderItems.unitPrice}::bigint * ${orderItems.quantity})::float8`;
   const rows = await getDb()
-    .select({ category: products.category, value })
+    .select({ category: categories.name, value })
     .from(orderItems)
     .innerJoin(orders, eq(orders.id, orderItems.orderId))
     .leftJoin(products, eq(products.id, orderItems.productId))
+    .leftJoin(categories, eq(categories.id, products.categoryId))
     .where(isPaidBetween(start, end))
-    .groupBy(products.category)
+    .groupBy(categories.name)
     .orderBy(desc(value));
   const total = sumOf(rows);
   return rows.map((r) => ({
-    category: r.category ? CATEGORY_LABELS[r.category] : "Deleted products",
+    category: r.category ?? "Deleted products",
     sales: r.value,
     percentage: total > 0 ? Math.round((r.value / total) * 100) : 0,
   }));

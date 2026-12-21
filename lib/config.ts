@@ -18,45 +18,15 @@ export const DEFAULT_PRE_ORDER_TERMS = [
 export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const MAX_IMAGE_MB = 5;
 
-/** Nama kategori di toko. Kunci di kiri tetap jenis produk yang tersimpan di database. */
-export const CATEGORY_LABELS = {
-  jersey: "Sport",
-  jacket: "Lifestyle",
-  shorts: "Shorts",
-  long_pants: "Long Pants",
-  socks: "Essentials",
-} as const;
-
-/** Foto sampul kategori: path di public/, mis. "/images/categories/jersey.jpg". Null = blok netral. */
-const CATEGORY_COVERS: Record<keyof typeof CATEGORY_LABELS, string | null> = {
-  jersey: null,
-  jacket: null,
-  shorts: null,
-  long_pants: null,
-  socks: null,
-};
-
-/** Daftar kategori untuk CategoryStrip. */
-export const CATEGORIES = (Object.keys(CATEGORY_LABELS) as (keyof typeof CATEGORY_LABELS)[]).map((slug) => ({
-  slug,
-  label: CATEGORY_LABELS[slug],
-  cover: CATEGORY_COVERS[slug],
-}));
-
-/** Nama jenis produk di section "Product" beranda; berbeda dari nama kategori di bagian lain toko. */
-const PRODUCT_TYPE_LABELS: Record<keyof typeof CATEGORY_LABELS, string> = {
-  jersey: "Jersey",
-  jacket: "Jaket",
-  shorts: "Shorts",
-  long_pants: "Long Pants",
-  socks: "Kaos Kaki",
-};
-
-export const PRODUCT_TYPES = CATEGORIES.map((category) => ({ ...category, label: PRODUCT_TYPE_LABELS[category.slug] }));
+/**
+ * Foto sampul kategori per slug (nama dan daftar kategori ada di tabel categories).
+ * Path di public/, mis. { jersey: "/images/categories/jersey.jpg" }. Slug tanpa foto tampil sebagai blok netral.
+ */
+export const CATEGORY_COVERS: Record<string, string> = {};
 
 /** Isi section editorial di beranda. Foto: path di public/, mis. "/images/editorial/sport.jpg". Null = blok netral. */
 export const EDITORIAL_FEATURE: { title: string; description: string; href: string; image: string | null } = {
-  title: CATEGORY_LABELS.jersey,
+  title: "Jersey",
   description:
     "Jersey lari untuk latihan harian sampai hari lomba. Semuanya ready stock, jadi kamu tinggal pilih warna dan ukuran. Temukan yang pas untuk lari berikutnya.",
   href: "/products?category=jersey",

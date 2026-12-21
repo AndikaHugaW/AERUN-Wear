@@ -3,14 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { CATEGORY_LABELS, STORE_NAME } from "@/lib/config";
+import { STORE_NAME } from "@/lib/config";
+import type { Taxonomy } from "@/lib/store/catalog";
 
-const COLUMNS = [
+const columnsFor = (categories: Taxonomy[]) => [
   {
     title: "Belanja",
     links: [
       { href: "/products", label: "Semua Produk" },
-      ...Object.entries(CATEGORY_LABELS).map(([value, label]) => ({ href: `/products?category=${value}`, label })),
+      ...categories.map((category) => ({ href: `/products?category=${category.slug}`, label: category.name })),
     ],
   },
   {
@@ -69,7 +70,7 @@ function Wordmark() {
   );
 }
 
-export default function Footer() {
+export default function Footer({ categories }: { categories: Taxonomy[] }) {
   const pathname = usePathname();
   // Halaman admin punya layout sendiri.
   if (pathname.startsWith("/admin")) return null;
@@ -83,7 +84,7 @@ export default function Footer() {
             aria-label="Footer"
             className="grid grid-cols-2 grid-rows-[auto_1fr] lg:grid-cols-3 lg:grid-rows-1 gap-x-6 gap-y-8 px-6 sm:px-8 lg:px-10 pt-14"
           >
-            {COLUMNS.map((column) => (
+            {columnsFor(categories).map((column) => (
               <div key={column.title} className="first:row-span-2 lg:first:row-span-1">
                 <h2 className="font-medium mb-2 lg:mb-4 text-xs uppercase tracking-[0.25em] text-gray-400">{column.title}</h2>
                 <ul>

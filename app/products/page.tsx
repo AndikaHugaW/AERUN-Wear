@@ -1,12 +1,15 @@
 import Link from "next/link";
 import ProductCard from "@/components/store/ProductCard";
 import ProductFilters from "@/components/store/ProductFilters";
-import { CATEGORY_LABELS, GENDER_LABELS } from "@/lib/config";
+import { GENDER_LABELS } from "@/lib/config";
 import {
   getFilterOptions,
+  listCategories,
   listProducts,
+  listStyles,
   parseProductFilters,
   SORT_OPTIONS,
+  type Taxonomy,
 } from "@/lib/store/catalog";
 
 export const dynamic = "force-dynamic";
@@ -33,24 +36,31 @@ const GENDER_TABS = [
   { value: "women", label: GENDER_LABELS.women },
 ] as const;
 
-const CATEGORY_TABS = [
+const tabsOf = (list: Taxonomy[]) => [
   { value: null, label: "Semua" },
-  ...(Object.keys(CATEGORY_LABELS) as (keyof typeof CATEGORY_LABELS)[]).map((value) => ({
-    value,
-    label: CATEGORY_LABELS[value],
-  })),
+  ...list.map((item) => ({ value: item.slug, label: item.name })),
 ];
 
-export default async function ProductsPage({ searchParams }: { searchParams: SearchParams }) {
-  const filters = parseProductFilters(searchParams);
-  const [items, options] = await Promise.all([listProducts(filters), getFilterOptions()]);
+const tabClass = (active: boolean) =>
+  `text-sm whitespace-nowrap transition-colors ${
+    active ? "font-bold text-gray-900" : "font-light text-gray-600 hover:text-gray-900"
+  }`;
 
-  const categoryLabel = filters.category ? CATEGORY_LABELS[filters.category] : "Semua Produk";
+export default async function ProductsPage({ searchParams }: { searchParams: SearchParams }) {
+  const parsed = parseProductFilters(searchParams);
+  const [categories, styles, options] = await Promise.all([listCategories(), listStyles(), getFilterOptions()]);
+  // Slug yang tidak dikenal diabaikan, sama seperti filter lain.
+  const category = categories.find((c) => c.slug === parsed.category);
+  const style = styles.find((s) => s.slug === parsed.style);
+  const filters = { ...parsed, category: category?.slug, style: style?.slug };
+  const items = await listProducts(filters);
+
+  const categoryLabel = [style?.name, category?.name].filter(Boolean).join(" ") || "Semua Produk";
   const genderLabel = filters.gender ? GENDER_LABELS[filters.gender] : null;
 
   return (
     <main className="min-h-screen bg-white">
-      {/* Gender & Category Menu */}
+      {/* Gender, Category & Style Menu */}
       <section className="border-b border-gray-200">
         <div className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
           <nav aria-label="Gender" className="flex items-center justify-center gap-8 h-16 border-b border-gray-200">
@@ -71,17 +81,32 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
               );
             })}
           </nav>
-          <nav aria-label="Kategori" className="flex items-center justify-center gap-8 h-14 overflow-x-auto">
-            {CATEGORY_TABS.map((tab) => {
+          <nav aria-label="Kategori" className="flex items-center justify-center gap-8 h-14 overflow-x-auto border-b border-gray-200">
+            <span className="text-xs uppercase tracking-[0.12em] text-gray-400">Kategori</span>
+            {tabsOf(categories).map((tab) => {
               const active = (filters.category ?? null) === tab.value;
               return (
                 <Link
                   key={tab.label}
                   href={hrefWith(searchParams, { category: tab.value })}
                   aria-current={active ? "page" : undefined}
-                  className={`text-sm whitespace-nowrap transition-colors ${
-                    active ? "font-bold text-gray-900" : "font-light text-gray-600 hover:text-gray-900"
-                  }`}
+                  className={tabClass(active)}
+                >
+                  {tab.label}
+                </Link>
+              );
+            })}
+          </nav>
+          <nav aria-label="Style" className="flex items-center justify-center gap-8 h-14 overflow-x-auto">
+            <span className="text-xs uppercase tracking-[0.12em] text-gray-400">Style</span>
+            {tabsOf(styles).map((tab) => {
+              const active = (filters.style ?? null) === tab.value;
+              return (
+                <Link
+                  key={tab.label}
+                  href={hrefWith(searchParams, { style: tab.value })}
+                  aria-current={active ? "page" : undefined}
+                  className={tabClass(active)}
                 >
                   {tab.label}
                 </Link>

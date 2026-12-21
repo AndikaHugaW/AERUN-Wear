@@ -3,12 +3,14 @@ import { and, asc, count, desc, eq, exists, gte, ilike, inArray, lte, sql, type 
 import { getDb } from "@/lib/db";
 import { correlated } from "@/lib/db/correlated";
 import {
+  categories,
   PRODUCT_AVAILABILITY,
-  PRODUCT_CATEGORIES,
   PRODUCT_GENDERS,
   productImages,
   products,
+  productStyles,
   productVariants,
+  styles,
   wishlistItems,
   type Product,
   type ProductImage,
@@ -17,7 +19,6 @@ import {
 
 export const PLACEHOLDER_IMAGE = "/images/placeholder-product.svg";
 
-type Category = (typeof PRODUCT_CATEGORIES)[number];
 type Gender = (typeof PRODUCT_GENDERS)[number];
 type Availability = (typeof PRODUCT_AVAILABILITY)[number];
 
@@ -28,8 +29,32 @@ export const SORT_OPTIONS = {
 } as const;
 export type SortOption = keyof typeof SORT_OPTIONS;
 
+/** Kategori atau style, seperti yang ditampilkan di toko. */
+export interface Taxonomy {
+  id: string;
+  slug: string;
+  name: string;
+}
+
+export async function listCategories(): Promise<Taxonomy[]> {
+  return getDb()
+    .select({ id: categories.id, slug: categories.slug, name: categories.name })
+    .from(categories)
+    .orderBy(asc(categories.sortOrder));
+}
+
+export async function listStyles(): Promise<Taxonomy[]> {
+  return getDb()
+    .select({ id: styles.id, slug: styles.slug, name: styles.name })
+    .from(styles)
+    .orderBy(asc(styles.sortOrder));
+}
+
 export interface ProductFilters {
-  category?: Category;
+  /** Slug kategori. */
+  category?: string;
+  /** Slug style. */
+  style?: string;
   gender?: Gender;
   availability?: Availability;
   sizes: string[];
@@ -44,7 +69,7 @@ export interface ProductCardData {
   id: string;
   name: string;
   slug: string;
-  category: Category;
+  categoryName: string;
   price: number;
   compareAtPrice: number | null;
   availability: Availability;
@@ -62,6 +87,9 @@ const list = (value: string | string[] | undefined): string[] =>
     .filter(Boolean)
     .slice(0, 20);
 
+const slugParam = (value: string | undefined) =>
+  value && /^[a-z0-9-]{1,50}$/.test(value) ? value : undefined;
+
 const int = (value: string | string[] | undefined): number | undefined => {
   const n = Number.parseInt(Array.isArray(value) ? value[0] : value ?? "", 10);
   return Number.isFinite(n) && n >= 0 ? n : undefined;
@@ -72,7 +100,8 @@ export function parseProductFilters(params: Record<string, string | string[] | u
   const one = (k: string) => (Array.isArray(params[k]) ? params[k]?.[0] : params[k]);
   const q = one("q")?.trim().slice(0, 80);
   return {
-    category: oneOf(PRODUCT_CATEGORIES, one("category")),
+    category: slugParam(one("category")),
+    style: slugParam(one("style")),
     gender: oneOf(PRODUCT_GENDERS, one("gender")),
     availability: oneOf(PRODUCT_AVAILABILITY, one("availability")),
     sizes: list(params.size),
@@ -102,7 +131,7 @@ function toCard(row: {
   id: string;
   name: string;
   slug: string;
-  category: Category;
+  categoryName: string;
   price: number;
   compareAtPrice: number | null;
   availability: Availability;
@@ -113,7 +142,7 @@ function toCard(row: {
     id: row.id,
     name: row.name,
     slug: row.slug,
-    category: row.category,
+    categoryName: row.categoryName,
     price: row.price,
     compareAtPrice: row.compareAtPrice,
     availability: row.availability,
@@ -126,7 +155,7 @@ const cardColumns = {
   id: products.id,
   name: products.name,
   slug: products.slug,
-  category: products.category,
+  categoryName: categories.name,
   price: products.price,
   compareAtPrice: products.compareAtPrice,
   availability: products.availability,
@@ -136,7 +165,18 @@ const cardColumns = {
 
 export async function listProducts(filters: ProductFilters): Promise<ProductCardData[]> {
   const where: SQL[] = [eq(products.isActive, true)];
-  if (filters.category) where.push(eq(products.category, filters.category));
+  if (filters.category) where.push(eq(categories.slug, filters.category));
+  if (filters.style) {
+    where.push(
+      exists(
+        getDb()
+          .select({ one: sql`1` })
+          .from(productStyles)
+          .innerJoin(styles, eq(styles.id, productStyles.styleId))
+          .where(and(eq(productStyles.productId, products.id), eq(styles.slug, filters.style))),
+      ),
+    );
+  }
   if (filters.gender) where.push(inArray(products.gender, [filters.gender, "unisex"]));
   if (filters.availability) where.push(eq(products.availability, filters.availability));
   if (filters.minPrice !== undefined) where.push(gte(products.price, filters.minPrice));
@@ -167,6 +207,7 @@ export async function listProducts(filters: ProductFilters): Promise<ProductCard
   const rows = await getDb()
     .select(cardColumns)
     .from(products)
+    .innerJoin(categories, eq(categories.id, products.categoryId))
     .where(and(...where))
     .orderBy(...orderBy)
     .limit(100);
@@ -177,6 +218,7 @@ export async function getFeaturedProducts(limit = 6): Promise<ProductCardData[]>
   const rows = await getDb()
     .select(cardColumns)
     .from(products)
+    .innerJoin(categories, eq(categories.id, products.categoryId))
     .where(and(eq(products.isActive, true), eq(products.isFeatured, true)))
     .orderBy(desc(products.createdAt))
     .limit(limit);
@@ -188,6 +230,7 @@ export async function getWishlistProducts(customerId: string): Promise<ProductCa
     .select(cardColumns)
     .from(wishlistItems)
     .innerJoin(products, eq(products.id, wishlistItems.productId))
+    .innerJoin(categories, eq(categories.id, products.categoryId))
     .where(and(eq(wishlistItems.customerId, customerId), eq(products.isActive, true)))
     .orderBy(desc(wishlistItems.createdAt));
   return rows.map(toCard);
@@ -250,18 +293,21 @@ export async function getFilterOptions(): Promise<FilterOptions> {
 
 export interface ProductDetail {
   product: Product;
+  category: { slug: string; name: string };
   variants: ProductVariant[];
   images: ProductImage[];
 }
 
 export async function getProductBySlug(slug: string): Promise<ProductDetail | null> {
   const db = getDb();
-  const [product] = await db
-    .select()
+  const [row] = await db
+    .select({ product: products, category: { slug: categories.slug, name: categories.name } })
     .from(products)
+    .innerJoin(categories, eq(categories.id, products.categoryId))
     .where(and(eq(products.slug, slug), eq(products.isActive, true)))
     .limit(1);
-  if (!product) return null;
+  if (!row) return null;
+  const { product, category } = row;
 
   const [variants, images] = await Promise.all([
     db.select().from(productVariants).where(eq(productVariants.productId, product.id)),
@@ -273,5 +319,5 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
   ]);
 
   variants.sort(compareVariants);
-  return { product, variants, images };
+  return { product, category, variants, images };
 }

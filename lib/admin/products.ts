@@ -2,10 +2,12 @@ import "server-only";
 import { and, asc, desc, eq, ilike, like, ne, notInArray, sql } from "drizzle-orm";
 import { getDb, runTransaction, type Tx } from "@/lib/db";
 import { correlated } from "@/lib/db/correlated";
-import { isUniqueViolation } from "@/lib/db/errors";
+import { isForeignKeyViolation, isUniqueViolation } from "@/lib/db/errors";
 import {
+  categories,
   productImages,
   products,
+  productStyles,
   productVariants,
   type Product,
   type ProductImage,
@@ -18,7 +20,8 @@ import { slugify, type ProductData } from "./validation";
 
 export interface AdminProductFilters {
   q?: string;
-  category?: Product["category"];
+  /** Slug kategori. */
+  category?: string;
   status?: Product["status"];
 }
 
@@ -27,7 +30,7 @@ export async function listAdminProducts({ q, category, status }: AdminProductFil
     .select({
       id: products.id,
       name: products.name,
-      category: products.category,
+      categoryName: categories.name,
       price: products.price,
       availability: products.availability,
       status: products.status,
@@ -42,10 +45,11 @@ export async function listAdminProducts({ q, category, status }: AdminProductFil
       )`),
     })
     .from(products)
+    .innerJoin(categories, eq(categories.id, products.categoryId))
     .where(
       and(
         q ? ilike(products.name, `%${q.replace(/[%_\\]/g, "\\$&")}%`) : undefined,
-        category ? eq(products.category, category) : undefined,
+        category ? eq(categories.slug, category) : undefined,
         status ? eq(products.status, status) : undefined,
       ),
     )
@@ -56,11 +60,12 @@ export interface AdminProduct {
   product: Product;
   variants: ProductVariant[];
   images: ProductImage[];
+  styleIds: string[];
 }
 
 export async function getAdminProduct(id: string): Promise<AdminProduct | null> {
   const db = getDb();
-  const [[product], variants, images] = await Promise.all([
+  const [[product], variants, images, styleRows] = await Promise.all([
     db.select().from(products).where(eq(products.id, id)).limit(1),
     db.select().from(productVariants).where(eq(productVariants.productId, id)).orderBy(asc(productVariants.sku)),
     db
@@ -68,8 +73,11 @@ export async function getAdminProduct(id: string): Promise<AdminProduct | null> 
       .from(productImages)
       .where(eq(productImages.productId, id))
       .orderBy(asc(productImages.sortOrder), asc(productImages.createdAt)),
+    db.select({ styleId: productStyles.styleId }).from(productStyles).where(eq(productStyles.productId, id)),
   ]);
-  return product ? { product, variants: variants.sort(compareVariants), images } : null;
+  return product
+    ? { product, variants: variants.sort(compareVariants), images, styleIds: styleRows.map((r) => r.styleId) }
+    : null;
 }
 
 /** Slug dipotong dari depan supaya ukuran, warna, dan akhiran slug tidak ikut terpotong. */
@@ -103,7 +111,7 @@ export async function saveProductTx(tx: Tx, id: string | null, data: ProductData
     name: data.name,
     slug,
     description: data.description,
-    category: data.category,
+    categoryId: data.categoryId,
     gender: data.gender,
     price: data.price,
     compareAtPrice: data.compareAtPrice,
@@ -154,6 +162,12 @@ export async function saveProductTx(tx: Tx, id: string | null, data: ProductData
     }
   }
 
+  await tx.delete(productStyles).where(eq(productStyles.productId, productId));
+  const styleIds = [...new Set(data.styleIds)];
+  if (styleIds.length) {
+    await tx.insert(productStyles).values(styleIds.map((styleId) => ({ productId, styleId })));
+  }
+
   // Gambar disimpan ulang sesuai urutan di form.
   await tx.delete(productImages).where(eq(productImages.productId, productId));
   if (data.images.length) {
@@ -183,6 +197,9 @@ export async function saveProduct(id: string | null, data: ProductData): Promise
     }
     if (isUniqueViolation(error, "product_variants_product_size_color")) {
       throw new AdminError("Two variants have the same size and color.");
+    }
+    if (isForeignKeyViolation(error, "categories_id") || isForeignKeyViolation(error, "styles_id")) {
+      throw new AdminError("The selected category or style no longer exists. Reload the page and try again.");
     }
     throw error;
   }

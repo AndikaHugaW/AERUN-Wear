@@ -5,11 +5,15 @@ import ProductForm from "@/components/admin/ProductForm";
 import { getAdminProduct } from "@/lib/admin/products";
 import { requireAdmin } from "@/lib/auth/session";
 import { SEED_DESCRIPTION } from "@/lib/config";
-import { PLACEHOLDER_IMAGE } from "@/lib/store/catalog";
+import { listCategories, listStyles, PLACEHOLDER_IMAGE } from "@/lib/store/catalog";
 
 export default async function EditProduct({ params }: { params: { id: string } }) {
   await requireAdmin();
-  const found = z.uuid().safeParse(params.id).success ? await getAdminProduct(params.id) : null;
+  const [found, categories, styles] = await Promise.all([
+    z.uuid().safeParse(params.id).success ? getAdminProduct(params.id) : null,
+    listCategories(),
+    listStyles(),
+  ]);
   if (!found) notFound();
   const { product, variants } = found;
   // Placeholder dari seed tidak ikut ke form; kalau ikut, ia tetap jadi gambar utama setelah foto diunggah.
@@ -29,11 +33,14 @@ export default async function EditProduct({ params }: { params: { id: string } }
         </div>
         <ProductForm
           productId={product.id}
+          categories={categories}
+          styles={styles}
           initial={{
             name: product.name,
             slug: product.slug,
             description: product.description === SEED_DESCRIPTION ? "" : product.description,
-            category: product.category,
+            categoryId: product.categoryId,
+            styleIds: found.styleIds,
             gender: product.gender,
             price: String(product.price),
             compareAtPrice: product.compareAtPrice === null ? "" : String(product.compareAtPrice),

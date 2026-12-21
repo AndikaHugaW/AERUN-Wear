@@ -7,12 +7,13 @@
  */
 import { count, eq } from "drizzle-orm";
 import { createHttpDb } from "../lib/db/create";
-import { products, productVariants } from "../lib/db/schema";
+import { categories, products, productVariants } from "../lib/db/schema";
 import { loadLocalEnv } from "./load-env";
 
 loadLocalEnv();
 
-type Category = "jersey" | "jacket" | "shorts" | "long_pants" | "socks";
+/** Slug di tabel categories (diisi oleh migrasi 0004). */
+type Category = "jersey" | "jaket" | "shorts" | "long-pants" | "socks";
 type Gender = "men" | "women" | "unisex";
 
 interface SeedProduct {
@@ -39,16 +40,16 @@ const SEED_PRODUCTS: SeedProduct[] = [
   { name: "Night Run Reflective Jersey", slug: "night-run-reflective-jersey", category: "jersey", gender: "unisex", price: 299000, colors: ["Black"], isFeatured: true },
   { name: "Velocity Crop Jersey", slug: "velocity-crop-jersey", category: "jersey", gender: "women", price: 269000, colors: ["Black", "Lilac"] },
   // Jaket (pre-order)
-  { name: "Windbreaker Shell Jacket", slug: "windbreaker-shell-jacket", category: "jacket", gender: "unisex", price: 549000, colors: ["Black", "Olive"], isFeatured: true },
-  { name: "Storm Packable Rain Jacket", slug: "storm-packable-rain-jacket", category: "jacket", gender: "unisex", price: 649000, colors: ["Black"] },
-  { name: "Night Run Reflective Jacket", slug: "night-run-reflective-jacket", category: "jacket", gender: "unisex", price: 599000, colors: ["Black"] },
-  { name: "Street Track Jacket", slug: "street-track-jacket", category: "jacket", gender: "unisex", price: 499000, colors: ["Black", "Cream"], isFeatured: true },
-  { name: "Thermal Hooded Running Jacket", slug: "thermal-hooded-running-jacket", category: "jacket", gender: "unisex", price: 699000, colors: ["Charcoal"] },
+  { name: "Windbreaker Shell Jacket", slug: "windbreaker-shell-jacket", category: "jaket", gender: "unisex", price: 549000, colors: ["Black", "Olive"], isFeatured: true },
+  { name: "Storm Packable Rain Jacket", slug: "storm-packable-rain-jacket", category: "jaket", gender: "unisex", price: 649000, colors: ["Black"] },
+  { name: "Night Run Reflective Jacket", slug: "night-run-reflective-jacket", category: "jaket", gender: "unisex", price: 599000, colors: ["Black"] },
+  { name: "Street Track Jacket", slug: "street-track-jacket", category: "jaket", gender: "unisex", price: 499000, colors: ["Black", "Cream"], isFeatured: true },
+  { name: "Thermal Hooded Running Jacket", slug: "thermal-hooded-running-jacket", category: "jaket", gender: "unisex", price: 699000, colors: ["Charcoal"] },
   // Celana (ready)
   { name: "Split Race Shorts", slug: "split-race-shorts", category: "shorts", gender: "men", price: 199000, colors: ["Black"] },
   { name: "2-in-1 Trail Shorts", slug: "2-in-1-trail-shorts", category: "shorts", gender: "unisex", price: 239000, colors: ["Black", "Olive"] },
-  { name: "Tempo Running Tights", slug: "tempo-running-tights", category: "long_pants", gender: "unisex", price: 279000, colors: ["Black"] },
-  { name: "Street Jogger Pants", slug: "street-jogger-pants", category: "long_pants", gender: "unisex", price: 349000, colors: ["Black", "Grey"], isFeatured: true },
+  { name: "Tempo Running Tights", slug: "tempo-running-tights", category: "long-pants", gender: "unisex", price: 279000, colors: ["Black"] },
+  { name: "Street Jogger Pants", slug: "street-jogger-pants", category: "long-pants", gender: "unisex", price: 349000, colors: ["Black", "Grey"], isFeatured: true },
   { name: "Run Shorts", slug: "run-shorts-women", category: "shorts", gender: "women", price: 209000, colors: ["Black", "Lilac"] },
   // Kaos kaki (ready)
   { name: "Crew Running Socks", slug: "crew-running-socks", category: "socks", gender: "unisex", price: 69000, colors: ["White", "Black"] },
@@ -59,10 +60,10 @@ const SEED_PRODUCTS: SeedProduct[] = [
 
 const CATEGORY_SKU_CODES: Record<Category, string> = {
   jersey: "JRS",
-  jacket: "JKT",
+  jaket: "JKT",
   // Dulu satu kategori "pants"; kode tetap PNT supaya SKU yang sudah ada tidak berubah.
   shorts: "PNT",
-  long_pants: "PNT",
+  "long-pants": "PNT",
   socks: "SCK",
 };
 
@@ -76,19 +77,24 @@ function skuFor(item: SeedProduct, index: number, size: string, color: string): 
 
 async function main() {
   const db = createHttpDb();
+  const categoryIds = new Map(
+    (await db.select({ id: categories.id, slug: categories.slug }).from(categories)).map((c) => [c.slug, c.id]),
+  );
   let created = 0;
   let skipped = 0;
 
   for (let index = 0; index < SEED_PRODUCTS.length; index++) {
     const item = SEED_PRODUCTS[index];
-    const isPreOrder = item.category === "jacket";
+    const isPreOrder = item.category === "jaket";
+    const categoryId = categoryIds.get(item.category);
+    if (!categoryId) throw new Error(`Kategori "${item.category}" belum ada. Jalankan npm run db:migrate dulu.`);
 
     const inserted = await db
       .insert(products)
       .values({
         name: item.name,
         slug: item.slug,
-        category: item.category,
+        categoryId,
         gender: item.gender,
         price: item.price,
         availability: isPreOrder ? "pre_order" : "ready",

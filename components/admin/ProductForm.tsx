@@ -7,13 +7,13 @@ import { useRouter } from "next/navigation";
 import { createImageUploadAction, saveProductAction } from "@/app/admin/(panel)/actions";
 import {
   AVAILABILITY_LABELS,
-  CATEGORY_LABELS,
   DEFAULT_PRE_ORDER_TERMS,
   GENDER_LABELS,
   IMAGE_TYPES,
   MAX_IMAGE_MB,
   PRODUCT_STATUS_LABELS,
 } from "@/lib/config";
+import type { Taxonomy } from "@/lib/store/catalog";
 import { Field, FormError, inputClass, toNumber, toNumberOrNull } from "./fields";
 
 type VariantRow = {
@@ -30,7 +30,8 @@ export type ProductFormValues = {
   name: string;
   slug: string;
   description: string;
-  category: string;
+  categoryId: string;
+  styleIds: string[];
   gender: string;
   price: string;
   compareAtPrice: string;
@@ -47,7 +48,8 @@ const EMPTY: ProductFormValues = {
   name: "",
   slug: "",
   description: "",
-  category: "",
+  categoryId: "",
+  styleIds: [],
   gender: "unisex",
   price: "",
   compareAtPrice: "",
@@ -85,9 +87,13 @@ const options = (labels: Record<string, string>) =>
 export default function ProductForm({
   productId = null,
   initial = EMPTY,
+  categories,
+  styles,
 }: {
   productId?: string | null;
   initial?: ProductFormValues;
+  categories: Taxonomy[];
+  styles: Taxonomy[];
 }) {
   const router = useRouter();
   const [form, setForm] = useState(initial);
@@ -219,12 +225,16 @@ export default function ProductForm({
             <select
               id={id}
               required
-              value={form.category}
-              onChange={(e) => set("category", e.target.value)}
+              value={form.categoryId}
+              onChange={(e) => set("categoryId", e.target.value)}
               className={inputClass}
             >
               <option value="">Select a category</option>
-              {options(CATEGORY_LABELS)}
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
             </select>
           )}
         </Field>
@@ -236,6 +246,28 @@ export default function ProductForm({
           )}
         </Field>
       </div>
+
+      <fieldset>
+        <legend className="block text-sm font-normal text-gray-900 mb-2">Style</legend>
+        <div className="flex flex-wrap gap-x-6 gap-y-2">
+          {styles.map((style) => (
+            <label key={style.id} className="flex items-center gap-2 text-sm text-gray-900">
+              <input
+                type="checkbox"
+                checked={form.styleIds.includes(style.id)}
+                onChange={(e) =>
+                  set(
+                    "styleIds",
+                    e.target.checked ? [...form.styleIds, style.id] : form.styleIds.filter((id) => id !== style.id),
+                  )
+                }
+              />
+              {style.name}
+            </label>
+          ))}
+        </div>
+        <p className="mt-1 text-xs text-gray-600">Optional. A product can have several styles.</p>
+      </fieldset>
 
       <Field label="Description">
         {(id) => (

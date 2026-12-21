@@ -1,9 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import CategoryStrip from "@/components/store/CategoryStrip";
-import { CATEGORIES } from "@/lib/config";
 import { getLatestPosts } from "@/lib/store/blog";
-import { PLACEHOLDER_IMAGE } from "@/lib/store/catalog";
+import { listCategories, PLACEHOLDER_IMAGE } from "@/lib/store/catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +12,7 @@ export const metadata = { title: "Blog | AERUN Wear" };
 
 export default async function Blog() {
   // Artikel terbaru jadi sorotan utama, 6 berikutnya di samping, sisanya di bagian detail.
-  const [mainArticle, ...others] = await getLatestPosts(11);
+  const [[mainArticle, ...others], categories] = await Promise.all([getLatestPosts(11), listCategories()]);
   const featuredPosts = others.slice(0, 6);
   const articleDetails = others.slice(6);
 
@@ -114,7 +113,7 @@ export default async function Blog() {
       {/* Kategori produk */}
       <section className="w-full lg:px-12 xl:px-16 2xl:px-24 py-12">
         <h2 className="px-6 sm:px-8 lg:px-0 text-2xl md:text-3xl font-medium text-black mb-6">Belanja per kategori</h2>
-        <CategoryStrip categories={CATEGORIES} />
+        <CategoryStrip categories={categories} />
       </section>
 
       {/* Article Detail Section */}

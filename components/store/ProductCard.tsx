@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CATEGORY_LABELS, formatRupiah } from "@/lib/config";
+import { formatRupiah } from "@/lib/config";
 import type { ProductCardData } from "@/lib/store/catalog";
 
 export default function ProductCard({ product }: { product: ProductCardData }) {
@@ -52,7 +52,7 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
       {/* Product Info */}
       <div className="p-4 space-y-2">
         <p className="text-xs font-bold text-gray-600 uppercase tracking-wider">
-          {CATEGORY_LABELS[product.category]}
+          {product.categoryName}
         </p>
         <h3 className="text-base font-medium text-gray-900 line-clamp-2 min-h-12">{product.name}</h3>
         <div className="flex items-center gap-2">

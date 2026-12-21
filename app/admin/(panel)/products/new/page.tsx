@@ -1,9 +1,11 @@
 import Link from "next/link";
 import ProductForm from "@/components/admin/ProductForm";
 import { requireAdmin } from "@/lib/auth/session";
+import { listCategories, listStyles } from "@/lib/store/catalog";
 
 export default async function NewProduct() {
   await requireAdmin();
+  const [categories, styles] = await Promise.all([listCategories(), listStyles()]);
   return (
     <div className="p-8">
       <div className="max-w-4xl mx-auto">
@@ -16,7 +18,7 @@ export default async function NewProduct() {
             ← Back to Products
           </Link>
         </div>
-        <ProductForm />
+        <ProductForm categories={categories} styles={styles} />
       </div>
     </div>
   );

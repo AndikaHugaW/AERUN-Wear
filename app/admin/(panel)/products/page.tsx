@@ -3,9 +3,9 @@ import Link from "next/link";
 import AutoRefresh from "@/components/admin/AutoRefresh";
 import { listAdminProducts } from "@/lib/admin/products";
 import { requireAdmin } from "@/lib/auth/session";
-import { AVAILABILITY_LABELS, CATEGORY_LABELS, formatRupiah, PRODUCT_STATUS_LABELS } from "@/lib/config";
-import { PRODUCT_CATEGORIES, PRODUCT_STATUSES } from "@/lib/db/schema";
-import { PLACEHOLDER_IMAGE } from "@/lib/store/catalog";
+import { AVAILABILITY_LABELS, formatRupiah, PRODUCT_STATUS_LABELS } from "@/lib/config";
+import { PRODUCT_STATUSES } from "@/lib/db/schema";
+import { listCategories, PLACEHOLDER_IMAGE } from "@/lib/store/catalog";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -15,7 +15,8 @@ const controlClass =
 export default async function AdminProducts({ searchParams }: { searchParams: SearchParams }) {
   await requireAdmin();
   const q = typeof searchParams.q === "string" ? searchParams.q.trim().slice(0, 100) || undefined : undefined;
-  const category = PRODUCT_CATEGORIES.find((c) => c === searchParams.category);
+  const categories = await listCategories();
+  const category = categories.find((c) => c.slug === searchParams.category)?.slug;
   const status = PRODUCT_STATUSES.find((s) => s === searchParams.status);
   const products = await listAdminProducts({ q, category, status });
   const isFiltered = Boolean(q || category || status);
@@ -42,9 +43,9 @@ export default async function AdminProducts({ searchParams }: { searchParams: Se
           />
           <select name="category" aria-label="Category" defaultValue={category ?? ""} className={controlClass}>
             <option value="">All categories</option>
-            {PRODUCT_CATEGORIES.map((c) => (
-              <option key={c} value={c}>
-                {CATEGORY_LABELS[c]}
+            {categories.map((c) => (
+              <option key={c.slug} value={c.slug}>
+                {c.name}
               </option>
             ))}
           </select>
@@ -91,7 +92,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: Se
                 )}
               </div>
               <div className="p-4">
-                <p className="text-xs text-gray-900 uppercase mb-1 font-medium">{CATEGORY_LABELS[product.category]}</p>
+                <p className="text-xs text-gray-900 uppercase mb-1 font-medium">{product.categoryName}</p>
                 <h2 className="font-medium mb-2 line-clamp-2 text-gray-900">{product.name}</h2>
                 <p className="text-sm text-gray-900 font-medium">{formatRupiah(product.price)}</p>
                 <p className="text-sm text-gray-600 mb-4">

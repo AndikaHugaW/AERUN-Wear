@@ -3,8 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { CATEGORY_COVERS } from "@/lib/config";
 
-export type StripCategory = { slug: string; label: string; cover: string | null };
+export type StripCategory = { slug: string; name: string };
 
 const GAP_PX = 10;
 const DESKTOP = "(min-width: 1024px)";
@@ -91,6 +92,7 @@ export default function CategoryStrip({ categories }: { categories: StripCategor
       >
         {categories.map((category, index) => {
           const isActive = index === active;
+          const cover = CATEGORY_COVERS[category.slug];
           return (
             <li
               key={category.slug}
@@ -108,9 +110,9 @@ export default function CategoryStrip({ categories }: { categories: StripCategor
                 }`}
               >
                 <div className="relative h-[clamp(360px,36vw,520px)] rounded-lg overflow-hidden bg-gradient-to-br from-gray-900 to-black group-focus-visible:ring-2 group-focus-visible:ring-black group-focus-visible:ring-offset-2">
-                  {category.cover ? (
+                  {cover ? (
                     <Image
-                      src={category.cover}
+                      src={cover}
                       alt=""
                       fill
                       sizes="(min-width: 1024px) 46vw, 70vw"
@@ -124,7 +126,7 @@ export default function CategoryStrip({ categories }: { categories: StripCategor
                       aria-hidden="true"
                       className="absolute inset-0 flex items-center justify-center text-xl lg:text-3xl uppercase whitespace-nowrap text-white"
                     >
-                      {category.label}
+                      {category.name}
                     </span>
                   )}
                 </div>
@@ -134,7 +136,7 @@ export default function CategoryStrip({ categories }: { categories: StripCategor
                     isActive ? "scale-100 text-black" : "scale-[0.55] text-gray-600"
                   }`}
                 >
-                  {category.label}
+                  {category.name}
                 </h3>
                 <span
                   aria-hidden="true"

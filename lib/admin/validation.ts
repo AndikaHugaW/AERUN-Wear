@@ -2,7 +2,6 @@ import { z } from "zod";
 import {
   DISCOUNT_TYPES,
   PRODUCT_AVAILABILITY,
-  PRODUCT_CATEGORIES,
   PRODUCT_GENDERS,
   PRODUCT_STATUSES,
 } from "@/lib/db/schema";
@@ -77,7 +76,8 @@ export const productSchema = z
     name: requiredText("Product name", 120),
     slug: slugField,
     description: z.string().trim().max(5000, "Description is too long."),
-    category: z.enum(PRODUCT_CATEGORIES, "Category is required."),
+    categoryId: z.uuid("Category is required."),
+    styleIds: z.array(z.uuid("Invalid style.")).max(20, "Too many styles."),
     gender: z.enum(PRODUCT_GENDERS, "Gender is required."),
     price: wholeNumber("Price", 1, MAX_AMOUNT),
     compareAtPrice: wholeNumber("Compare-at price", 1, MAX_AMOUNT).nullable(),

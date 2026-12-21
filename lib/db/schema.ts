@@ -15,7 +15,8 @@ import {
 
 // Semua harga dalam integer rupiah (tanpa desimal).
 
-export const PRODUCT_CATEGORIES = ["jersey", "jacket", "shorts", "long_pants", "socks"] as const;
+/** Nilai kolom lama products.category. Tidak dipakai kode lagi; diganti products.category_id. */
+export const LEGACY_PRODUCT_CATEGORIES = ["jersey", "jacket", "shorts", "long_pants", "socks"] as const;
 export const PRODUCT_GENDERS = ["men", "women", "unisex"] as const;
 export const PRODUCT_AVAILABILITY = ["ready", "pre_order"] as const;
 export const PRODUCT_STATUSES = ["active", "draft", "archived"] as const;
@@ -43,6 +44,24 @@ const sqlList = (values: readonly string[]) =>
 
 // ─── Produk ────────────────────────────────────────────────────────────────
 
+/** Jenis barang. Setiap produk punya tepat satu kategori. */
+export const categories = pgTable("categories", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: createdAt(),
+});
+
+/** Koleksi/label tampilan. Produk boleh punya nol, satu, atau beberapa style. */
+export const styles = pgTable("styles", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: createdAt(),
+});
+
 export const products = pgTable(
   "products",
   {
@@ -50,7 +69,11 @@ export const products = pgTable(
     name: text("name").notNull(),
     slug: text("slug").notNull().unique(),
     description: text("description").notNull().default(""),
-    category: text("category", { enum: PRODUCT_CATEGORIES }).notNull(),
+    categoryId: uuid("category_id")
+      .notNull()
+      .references(() => categories.id, { onDelete: "restrict" }),
+    /** Kolom lama, hanya disimpan untuk data produk lama. */
+    legacyCategory: text("category", { enum: LEGACY_PRODUCT_CATEGORIES }),
     gender: text("gender", { enum: PRODUCT_GENDERS }).notNull().default("unisex"),
     price: integer("price").notNull(),
     compareAtPrice: integer("compare_at_price"),
@@ -66,9 +89,10 @@ export const products = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [
-    index("products_category_idx").on(t.category),
+    index("products_category_idx").on(t.legacyCategory),
+    index("products_category_id_idx").on(t.categoryId),
     index("products_active_idx").on(t.isActive),
-    check("products_category_check", sql`${t.category} in (${sqlList(PRODUCT_CATEGORIES)})`),
+    check("products_category_check", sql`${t.legacyCategory} in (${sqlList(LEGACY_PRODUCT_CATEGORIES)})`),
     check("products_gender_check", sql`${t.gender} in (${sqlList(PRODUCT_GENDERS)})`),
     check(
       "products_availability_check",
@@ -85,6 +109,19 @@ export const products = pgTable(
       sql`${t.availability} <> 'pre_order' or ${t.preOrderEstimate} is not null`,
     ),
   ],
+);
+
+export const productStyles = pgTable(
+  "product_styles",
+  {
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    styleId: uuid("style_id")
+      .notNull()
+      .references(() => styles.id, { onDelete: "restrict" }),
+  },
+  (t) => [primaryKey({ columns: [t.productId, t.styleId] }), index("product_styles_style_idx").on(t.styleId)],
 );
 
 export const productVariants = pgTable(
@@ -365,6 +402,8 @@ export const loginAttempts = pgTable("login_attempts", {
   windowStart: timestamp("window_start", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export type Category = typeof categories.$inferSelect;
+export type Style = typeof styles.$inferSelect;
 export type Product = typeof products.$inferSelect;
 export type ProductVariant = typeof productVariants.$inferSelect;
 export type ProductImage = typeof productImages.$inferSelect;

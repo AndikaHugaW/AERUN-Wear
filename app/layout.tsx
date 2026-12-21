@@ -4,7 +4,7 @@ import ConditionalNavigation from "@/components/ConditionalNavigation";
 import Footer from "@/components/Footer";
 import { getCurrentCustomer } from "@/lib/auth/customer-session";
 import { STORE_NAME } from "@/lib/config";
-import { countWishlist } from "@/lib/store/catalog";
+import { countWishlist, listCategories } from "@/lib/store/catalog";
 import localFont from "next/font/local";
 
 const satoshi = localFont({
@@ -34,15 +34,19 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const customer = await getCurrentCustomer();
+  const [customer, categories] = await Promise.all([getCurrentCustomer(), listCategories()]);
   const wishlistCount = customer ? await countWishlist(customer.id) : 0;
   return (
     <html lang="id">
       <body className={`${satoshi.variable} ${pavelt.variable}`}>
         {/* ConditionalNavigation will handle its own logic to hide on admin pages */}
-        <ConditionalNavigation customerName={customer?.name ?? null} wishlistCount={wishlistCount} />
+        <ConditionalNavigation
+          customerName={customer?.name ?? null}
+          wishlistCount={wishlistCount}
+          categories={categories}
+        />
         <div id="konten">{children}</div>
-        <Footer />
+        <Footer categories={categories} />
       </body>
     </html>
   );

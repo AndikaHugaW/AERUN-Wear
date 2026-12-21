@@ -6,12 +6,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { SIGN_IN_PATH, SIGN_UP_PATH } from "@/lib/auth/constants";
 import { clearCart, setVoucherCode, useCartCount } from "@/lib/cart/store";
-import { CATEGORY_LABELS, STORE_NAME } from "@/lib/config";
+import { STORE_NAME } from "@/lib/config";
 import { signOut } from "@/lib/store/account";
+import type { Taxonomy } from "@/lib/store/catalog";
 
 type GenderTab = "men" | "women";
-
-const CATEGORIES = Object.entries(CATEGORY_LABELS) as [keyof typeof CATEGORY_LABELS, string][];
 
 const NAV_ITEMS = [
   { href: "/", label: "Home" },
@@ -220,9 +219,11 @@ function SearchForm({ onDone, autoFocus = false }: { onDone?: () => void; autoFo
 export default function Navigation({
   customerName,
   wishlistCount,
+  categories,
 }: {
   customerName: string | null;
   wishlistCount: number;
+  categories: Taxonomy[];
 }) {
   const pathname = usePathname() ?? "/";
   const onHome = pathname === "/";
@@ -376,13 +377,13 @@ export default function Navigation({
                                 >
                                   Semua Produk
                                 </Link>
-                                {CATEGORIES.map(([value, label]) => (
+                                {categories.map((category) => (
                                   <Link
-                                    key={value}
-                                    href={`/products?gender=${gender}&category=${value}`}
+                                    key={category.slug}
+                                    href={`/products?gender=${gender}&category=${category.slug}`}
                                     className="text-sm font-light tracking-wide uppercase text-gray-700 hover:text-black hover:pl-6 transition-all duration-200 pl-4 py-1"
                                   >
-                                    {label}
+                                    {category.name}
                                   </Link>
                                 ))}
                                 <Link
@@ -397,7 +398,7 @@ export default function Navigation({
                               <div className="grid grid-cols-2 gap-8">
                                 {[
                                   { href: `/products?gender=${gender}`, label: "Koleksi Terbaru" },
-                                  { href: `/products?gender=${gender}&category=jacket`, label: "Jaket Pre-Order" },
+                                  { href: `/products?gender=${gender}&category=jaket`, label: "Jaket Pre-Order" },
                                 ].map((tile) => (
                                   <Link
                                     key={tile.label}

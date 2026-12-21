@@ -6,7 +6,6 @@ import WishlistButton from "@/components/store/WishlistButton";
 import { getCurrentCustomer } from "@/lib/auth/customer-session";
 import {
   AVAILABILITY_LABELS,
-  CATEGORY_LABELS,
   DEFAULT_PRE_ORDER_TERMS,
   formatRupiah,
   GENDER_LABELS,
@@ -24,7 +23,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 export default async function ProductDetailPage({ params }: { params: { slug: string } }) {
   const detail = await getProductBySlug(params.slug);
   if (!detail) notFound();
-  const { product, variants, images } = detail;
+  const { product, category, variants, images } = detail;
   const customer = await getCurrentCustomer();
   const saved = customer ? await isInWishlist(customer.id, product.id) : false;
 
@@ -53,8 +52,8 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
             Produk
           </Link>
           <span className="mx-2">/</span>
-          <Link href={`/products?category=${product.category}`} className="hover:text-gray-900">
-            {CATEGORY_LABELS[product.category]}
+          <Link href={`/products?category=${category.slug}`} className="hover:text-gray-900">
+            {category.name}
           </Link>
           <span className="mx-2">/</span>
           <span className="text-gray-900">{product.name}</span>
@@ -74,7 +73,7 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
                   {AVAILABILITY_LABELS[product.availability]}
                 </span>
                 <span className="text-xs text-gray-600">
-                  {CATEGORY_LABELS[product.category]} · {GENDER_LABELS[product.gender]}
+                  {category.name} · {GENDER_LABELS[product.gender]}
                 </span>
               </div>
               <h1 className="text-3xl md:text-4xl font-medium text-gray-900 mb-4">{product.name}</h1>
