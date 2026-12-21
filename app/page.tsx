@@ -29,7 +29,7 @@ export default async function Home() {
   const newest = products.filter((product) => !featured.some((f) => f.id === product.id)).slice(0, 3);
 
   return (
-    <main className="min-h-screen">
+    <main className="min-h-screen overflow-x-clip">
       <HeroSection />
 
       {/* Promotional Banner */}

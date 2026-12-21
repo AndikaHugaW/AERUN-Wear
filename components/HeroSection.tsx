@@ -92,7 +92,7 @@ export default function HeroSection() {
             </div>
 
             {/* Main Headline */}
-            <h1 className="text-6xl md:text-7xl lg:text-8xl xl:text-8xl font-normal leading-tight max-w-4xl flex flex-col gap-2 md:gap-3 lg:gap-4">
+            <h1 className="text-[8vw] sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-normal leading-tight max-w-4xl flex flex-col gap-2 md:gap-3 lg:gap-4">
               <span className="whitespace-nowrap text-white flex items-baseline">
                 <TextFlip 
                   text="" 
@@ -102,14 +102,14 @@ export default function HeroSection() {
                 />
                 <span className="ml-2">CLOTHS &</span>
               </span>
-              <span className="whitespace-nowrap text-white">
+              <span className="text-white xl:whitespace-nowrap">
                 ACCESSORIES COLLECTION
               </span>
             </h1>
 
             {/* Description */}
             <p className="text-lg md:text-xl lg:text-2xl text-white/90 leading-relaxed max-w-2xl font-light">
-              Level up your fashion experience with up to 50% of top quality products & brand only for a limited time
+              Level up your fashion experience with top quality products & brand
             </p>
 
             {/* Explore Deals Button */}
