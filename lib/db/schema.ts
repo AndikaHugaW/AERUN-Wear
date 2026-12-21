@@ -112,7 +112,7 @@ export const productImages = pgTable(
       .notNull()
       .references(() => products.id, { onDelete: "cascade" }),
     url: text("url").notNull(),
-    /** Key objek di R2; null untuk gambar lokal/placeholder. */
+    /** Key objek di bucket product-images; null untuk gambar lokal/placeholder. */
     storageKey: text("storage_key"),
     alt: text("alt").notNull().default(""),
     sortOrder: integer("sort_order").notNull().default(0),

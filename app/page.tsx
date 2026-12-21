@@ -10,7 +10,7 @@ import { getFeaturedProducts, listProducts, parseProductFilters } from "@/lib/st
 
 export const dynamic = "force-dynamic";
 
-// Gambar kategori masih placeholder dari tema lama; ganti dengan foto AERUN di tahap R2.
+// Gambar kategori masih placeholder dari tema lama; ganti dengan foto AERUN sebelum toko dibuka.
 const CATEGORY_TILES: { value: keyof typeof CATEGORY_LABELS; image: string }[] = [
   { value: "jersey", image: "/images/fashion/apparel.png" },
   { value: "jacket", image: "/images/fashion/lifestyle.png" },

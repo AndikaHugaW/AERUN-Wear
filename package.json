@@ -17,6 +17,8 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1194.0",
     "@aws-sdk/s3-request-presigner": "^3.1194.0",
+    "@neon/config": "^1.18.1",
+    "@neon/env": "^2.1.30",
     "@neondatabase/serverless": "^1.2.2",
     "@types/leaflet": "^1.9.21",
     "class-variance-authority": "^0.7.1",

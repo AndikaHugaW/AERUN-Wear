@@ -24,7 +24,7 @@ AERUN Wear adalah website e-commerce untuk pakaian lari. Website ini dibangun de
 |---|---|
 | **Overview** | Penjualan, produk aktif, pesanan selesai dan dibatalkan, produk terlaris, dan pesanan terbaru. |
 | **Order** | Cari dan saring pesanan, lalu ubah statusnya. Pembatalan mengembalikan stok dan kuota voucher. |
-| **Product** | Tambah dan ubah produk, varian, stok, dan gambar (unggah ke Cloudflare R2 atau path di `public/`). Produk disembunyikan, bukan dihapus. |
+| **Product** | Tambah dan ubah produk, varian, stok, dan gambar (unggah file atau path di `public/`). Produk disembunyikan, bukan dihapus. |
 | **Blog** | Tulis, jadwalkan, terbitkan, dan hapus artikel. |
 | **Analytics** | Tren penjualan dan pesanan, serta penjualan per kategori. |
 | **Discount** | Buat, ubah, dan hapus voucher. |
@@ -48,7 +48,7 @@ Alur status pesanan: `awaiting_payment` → `processing` → `shipped` → `comp
 | Bahasa | TypeScript |
 | Styling | Tailwind CSS |
 | Database | Neon Postgres + Drizzle ORM |
-| Gambar produk | Cloudflare R2 |
+| Gambar produk | Neon Object Storage |
 | Validasi | Zod |
 | Grafik | Recharts |
 
@@ -93,12 +93,10 @@ Salin `.env.example` ke `.env.local`, lalu isi:
 | `DATABASE_URL` | Connection string Neon yang pooled, dipakai aplikasi. |
 | `DATABASE_URL_UNPOOLED` | Connection string tanpa `-pooler`, dipakai migrasi. |
 | `SHIPPING_FLAT_RATE` | Ongkir flat dalam rupiah, misalnya `20000`. Kosong berarti gratis ongkir. |
-| `R2_ACCOUNT_ID` | Account ID Cloudflare. |
-| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | API token R2 dengan izin Object Read & Write untuk satu bucket. |
-| `R2_BUCKET` | Nama bucket gambar. |
-| `R2_PUBLIC_URL` | Alamat publik bucket dengan `https://`, tanpa `/` di akhir. Dibaca saat build, jadi deploy ulang setelah mengubahnya. |
+| `AWS_ENDPOINT_URL_S3`, `AWS_REGION` | Alamat dan region Neon Object Storage. Dibaca saat build, jadi deploy ulang setelah mengubahnya. |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Kunci Neon Object Storage. |
 
-Tanpa variabel `R2_*`, toko tetap berjalan, tetapi unggah gambar di admin tidak bisa dipakai. Bucket juga perlu aturan CORS yang mengizinkan metode `PUT` dan header `Content-Type` dari alamat situs.
+Variabel `AWS_*` berasal dari Neon, bukan akun AWS. Bucket didefinisikan di `neon.ts`: jalankan `neon link`, lalu `neon deploy` untuk membuat bucket dan mengisi variabel ini di `.env.local`. Tanpa variabel ini toko tetap berjalan, tetapi unggah gambar di admin tidak bisa dipakai.
 
 > Jangan commit `.env.local`. File ini sudah masuk `.gitignore`.
 
