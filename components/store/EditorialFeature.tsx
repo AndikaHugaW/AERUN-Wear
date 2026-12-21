@@ -72,17 +72,17 @@ export default function EditorialFeature({ title, description, href, image, prod
         <ul className="grid grid-cols-2 gap-3 lg:gap-[26px]">
           {products.map((product, index) => (
             <li key={product.slug} className={rise} style={delay(index + 1)}>
-              <Link href={`/products/${product.slug}`} className={`group block ${FOCUS}`}>
+              <Link
+                href={`/products/${product.slug}`}
+                aria-label={`${product.name}, ${formatRupiah(product.price)}`}
+                className={`group block ${FOCUS}`}
+              >
                 <div className="relative aspect-[5/8] lg:aspect-auto lg:h-[405px] w-full overflow-hidden">
                   <div
                     className={`absolute inset-0 transition-transform duration-[600ms] ${EASE} motion-safe:group-hover:scale-[1.04]`}
                   >
                     <Photo src={product.image} sizes="(min-width: 1024px) 24vw, 50vw" />
                   </div>
-                </div>
-                <div className="mt-3 text-sm lg:text-xs uppercase tracking-wider text-gray-400 transition-colors duration-200 group-hover:text-white">
-                  <p>{product.name}</p>
-                  <p className="mt-1">{formatRupiah(product.price)}</p>
                 </div>
               </Link>
             </li>
