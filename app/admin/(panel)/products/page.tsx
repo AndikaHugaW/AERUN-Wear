@@ -32,7 +32,6 @@ export default async function AdminProducts() {
                   fill
                   sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
                   className="object-cover"
-                  unoptimized
                 />
                 {!product.isActive && (
                   <span className="absolute top-3 left-3 px-2 py-1 rounded bg-gray-900 text-white text-xs font-medium">

@@ -12,6 +12,7 @@ import {
   type ProductVariant,
 } from "@/lib/db/schema";
 import { compareVariants } from "@/lib/store/catalog";
+import { storageKeyFromUrl } from "./images";
 import { AdminError } from "./result";
 import { slugify, type ProductData } from "./validation";
 
@@ -65,6 +66,10 @@ const autoSku = (slug: string, size: string, color: string) =>
 export async function saveProductTx(tx: Tx, id: string | null, data: ProductData): Promise<string> {
   const slug = data.slug || slugify(data.name);
   if (!slug) throw new AdminError("Enter a slug: it cannot be generated from this name.");
+
+  if (data.images.some((url) => url.startsWith("https://") && !storageKeyFromUrl(url))) {
+    throw new AdminError("Images from other websites are not supported. Upload the file instead.");
+  }
 
   const isPreOrder = data.availability === "pre_order";
   const values = {
@@ -121,18 +126,14 @@ export async function saveProductTx(tx: Tx, id: string | null, data: ProductData
     }
   }
 
-  // Gambar disimpan ulang sesuai urutan di form; storage key gambar lama dipertahankan.
-  const previous = await tx
-    .delete(productImages)
-    .where(eq(productImages.productId, productId))
-    .returning({ url: productImages.url, storageKey: productImages.storageKey });
-  const storageKeys = new Map(previous.map((p) => [p.url, p.storageKey]));
+  // Gambar disimpan ulang sesuai urutan di form.
+  await tx.delete(productImages).where(eq(productImages.productId, productId));
   if (data.images.length) {
     await tx.insert(productImages).values(
       data.images.map((url, sortOrder) => ({
         productId,
         url,
-        storageKey: storageKeys.get(url) ?? null,
+        storageKey: storageKeyFromUrl(url),
         alt: data.name,
         sortOrder,
       })),

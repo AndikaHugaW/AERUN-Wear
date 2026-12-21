@@ -22,7 +22,6 @@ export default function ProductGallery({ images }: { images: GalleryImage[] }) {
           priority
           sizes="(min-width: 1024px) 50vw, 100vw"
           className="object-cover"
-          unoptimized
         />
       </div>
       {images.length > 1 && (
@@ -38,7 +37,7 @@ export default function ProductGallery({ images }: { images: GalleryImage[] }) {
                 index === active ? "border-black" : "border-transparent hover:border-gray-300"
               }`}
             >
-              <Image src={image.url} alt="" fill sizes="25vw" className="object-cover" unoptimized />
+              <Image src={image.url} alt="" fill sizes="25vw" className="object-cover" />
             </button>
           ))}
         </div>

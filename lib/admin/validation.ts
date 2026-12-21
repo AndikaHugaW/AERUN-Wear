@@ -5,6 +5,7 @@ import {
   PRODUCT_CATEGORIES,
   PRODUCT_GENDERS,
 } from "@/lib/db/schema";
+import { IMAGE_TYPES, MAX_IMAGE_MB } from "@/lib/config";
 import { toWibDate, wibDayStart } from "./dates";
 
 const MAX_AMOUNT = 1_000_000_000;
@@ -49,6 +50,17 @@ const imageUrl = z
   .trim()
   .max(1000, "Image URL is too long.")
   .regex(/^(https:\/\/\S+|\/(?!\/)\S*)$/, "Image must be an https:// URL or a path starting with /.");
+
+export const imageUploadSchema = z.object({
+  type: z.enum(IMAGE_TYPES, "Use a JPG, PNG, or WebP image."),
+  size: z
+    .number()
+    .int()
+    .min(1, "The file is empty.")
+    .max(MAX_IMAGE_MB * 1024 * 1024, `Images can be at most ${MAX_IMAGE_MB} MB.`),
+});
+
+export type ImageUpload = z.output<typeof imageUploadSchema>;
 
 const dateField = (label: string) =>
   z

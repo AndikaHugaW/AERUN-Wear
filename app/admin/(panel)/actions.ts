@@ -4,11 +4,12 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { deletePost, savePost } from "@/lib/admin/blog";
 import { deleteDiscount, saveDiscount } from "@/lib/admin/discounts";
+import { createImageUpload } from "@/lib/admin/images";
 import { ORDER_ACTIONS } from "@/lib/admin/order-rules";
 import { applyOrderAction } from "@/lib/admin/orders";
 import { saveProduct } from "@/lib/admin/products";
 import { toResult, type ActionResult } from "@/lib/admin/result";
-import { blogPostSchema, discountSchema, firstError, productSchema } from "@/lib/admin/validation";
+import { blogPostSchema, discountSchema, firstError, imageUploadSchema, productSchema } from "@/lib/admin/validation";
 import { requireAdmin } from "@/lib/auth/session";
 
 // Setiap Server Action bisa dipanggil langsung lewat HTTP, jadi semuanya harus memanggil requireAdmin().
@@ -46,6 +47,19 @@ function finish(result: ActionResult): ActionResult {
 
 export async function saveProductAction(id: string | null, input: unknown): Promise<ActionResult> {
   return save("saveProduct", productSchema, id, input, saveProduct);
+}
+
+export type ImageUploadResult = { ok: true; uploadUrl: string; url: string } | { ok: false; error: string };
+
+export async function createImageUploadAction(input: unknown): Promise<ImageUploadResult> {
+  await requireAdmin();
+  const parsed = imageUploadSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: firstError(parsed.error) };
+  let upload = { uploadUrl: "", url: "" };
+  const result = await toResult("createImageUpload", async () => {
+    upload = await createImageUpload(parsed.data);
+  });
+  return result.ok ? { ok: true, ...upload } : result;
 }
 
 export async function saveDiscountAction(id: string | null, input: unknown): Promise<ActionResult> {

@@ -15,6 +15,9 @@ export const DEFAULT_PRE_ORDER_TERMS = [
   "Pesanan pre-order tidak dapat dibatalkan setelah pembayaran, kecuali produksi gagal; dalam hal itu dana dikembalikan penuh.",
 ].join("\n");
 
+export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+export const MAX_IMAGE_MB = 5;
+
 export const CATEGORY_LABELS = {
   jersey: "Jersey",
   jacket: "Jaket",

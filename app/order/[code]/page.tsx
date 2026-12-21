@@ -111,7 +111,6 @@ export default async function OrderPage({ params }: { params: { code: string } }
                       fill
                       sizes="80px"
                       className="object-cover"
-                      unoptimized
                     />
                   </div>
                   <div className="flex-1 min-w-0 text-sm">

@@ -103,7 +103,6 @@ export default async function AdminOrders({ searchParams }: { searchParams: Sear
                         fill
                         sizes="64px"
                         className="object-cover"
-                        unoptimized
                       />
                     </div>
                     <div className="min-w-0">

@@ -24,7 +24,7 @@ export default function AdminHelp() {
     {
       id: "2",
       question: "How do I add a new product?",
-      answer: "Navigate to the Products page and click 'Add New Product'. Fill in the product details, image URLs, price, and at least one variant with its stock.",
+      answer: "Navigate to the Products page and click 'Add New Product'. Fill in the product details and price, upload the images, and add at least one variant with its stock.",
       category: "products",
     },
     {
