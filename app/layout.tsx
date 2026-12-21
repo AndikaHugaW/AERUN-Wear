@@ -58,7 +58,7 @@ export default async function RootLayout({
       <body className={`${nippo.variable}`}>
         {/* ConditionalNavigation will handle its own logic to hide on admin pages */}
         <ConditionalNavigation customerName={customer?.name ?? null} wishlistCount={wishlistCount} />
-        {children}
+        <div id="konten">{children}</div>
         <Footer />
       </body>
     </html>

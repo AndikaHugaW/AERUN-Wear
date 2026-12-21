@@ -36,20 +36,20 @@ export default async function Home() {
     price,
     image: imageUrl === PLACEHOLDER_IMAGE ? null : imageUrl,
   }));
+  // Produk unggulan bergambar lebih dulu, lalu produk terbaru bergambar.
+  const spotlight = [...featured, ...products].find((product) => product.imageUrl !== PLACEHOLDER_IMAGE);
+  const heroProduct = spotlight
+    ? {
+        slug: spotlight.slug,
+        name: spotlight.name,
+        image: spotlight.imageUrl,
+        preOrder: spotlight.availability === "pre_order",
+      }
+    : null;
 
   return (
     <main className="min-h-screen overflow-x-clip">
-      <HeroSection />
-
-      {/* Promotional Banner */}
-      <section className="bg-black text-white py-4 w-full">
-        <div className="flex items-center justify-center px-6 text-center">
-          <span className="text-lg md:text-xl font-bold uppercase tracking-wider">
-            PRE-ORDER JAKET DIBUKA <span className="text-red-500">*</span> JERSEY, CELANA &amp; KAOS KAKI READY STOCK{" "}
-            <span className="text-red-500">*</span>
-          </span>
-        </div>
-      </section>
+      <HeroSection product={heroProduct} />
 
       {/* Category Strip Section */}
       <section className="pt-16 md:pt-24 bg-white">

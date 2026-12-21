@@ -209,6 +209,33 @@ input[type="range"].slider-black::-moz-range-track {
   animation: fadeIn 0.6s ease-out forwards;
 }
 
+/* Hero beranda: elemen muncul bergiliran, jeda diatur lewat style animation-delay */
+.hero-rise {
+  animation: fadeInUp 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes heroTicker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ±40px per detik untuk satu paruh trek (±2400px) */
+.hero-ticker-track {
+  animation: heroTicker 60s linear infinite;
+}
+
+.hero-ticker:hover .hero-ticker-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise,
+  .hero-ticker-track {
+    animation: none;
+  }
+}
+
 /* Stagger animation delays */
 .stagger-1 { animation-delay: 0.1s; }
 .stagger-2 { animation-delay: 0.2s; }
