@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, notInArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, notInArray, sql } from "drizzle-orm";
 import { getDb, runTransaction, type Tx } from "@/lib/db";
 import { correlated } from "@/lib/db/correlated";
 import { isUniqueViolation } from "@/lib/db/errors";
@@ -16,7 +16,13 @@ import { storageKeyFromUrl } from "./images";
 import { AdminError } from "./result";
 import { slugify, type ProductData } from "./validation";
 
-export async function listAdminProducts() {
+export interface AdminProductFilters {
+  q?: string;
+  category?: Product["category"];
+  status?: Product["status"];
+}
+
+export async function listAdminProducts({ q, category, status }: AdminProductFilters) {
   return getDb()
     .select({
       id: products.id,
@@ -36,6 +42,13 @@ export async function listAdminProducts() {
       )`),
     })
     .from(products)
+    .where(
+      and(
+        q ? ilike(products.name, `%${q.replace(/[%_\\]/g, "\\$&")}%`) : undefined,
+        category ? eq(products.category, category) : undefined,
+        status ? eq(products.status, status) : undefined,
+      ),
+    )
     .orderBy(desc(products.createdAt), asc(products.name));
 }
 
