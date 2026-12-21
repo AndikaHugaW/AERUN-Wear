@@ -72,8 +72,9 @@ export async function getAdminProduct(id: string): Promise<AdminProduct | null> 
   return product ? { product, variants: variants.sort(compareVariants), images } : null;
 }
 
+/** Slug dipotong dari depan supaya ukuran, warna, dan akhiran slug tidak ikut terpotong. */
 const autoSku = (slug: string, size: string, color: string) =>
-  `AER-${slugify(`${slug}-${size}-${color}`)}`.toUpperCase().slice(0, 80);
+  `AER-${slugify(`${slug.slice(-40)}-${size}-${color}`)}`.toUpperCase().slice(0, 80);
 
 /** Slug dari nama produk; kalau sudah dipakai produk lain diberi akhiran -2, -3, dan seterusnya. */
 async function freeSlug(tx: Tx, name: string, id: string | null): Promise<string> {
