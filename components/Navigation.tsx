@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useCartCount } from "@/lib/cart/store";
-import { CATEGORY_LABELS } from "@/lib/config";
+import { CATEGORY_LABELS, STORE_NAME } from "@/lib/config";
 
 type GenderTab = "men" | "women";
 
@@ -104,7 +104,7 @@ export default function Navigation() {
           <div className="flex items-center gap-12">
             <div className="flex-shrink-0">
               <Link href="/" className="flex items-center">
-                <Image src="/logo/logo.svg" alt="AERUN Wear" width={200} height={48} className="h-10 w-auto" priority />
+                <span className="text-xl font-bold text-black whitespace-nowrap">{STORE_NAME}</span>
               </Link>
             </div>
             <div className="hidden md:block">

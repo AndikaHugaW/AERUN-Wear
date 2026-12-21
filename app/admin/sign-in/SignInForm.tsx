@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useFormState, useFormStatus } from "react-dom";
 import Link from "next/link";
-import Image from "next/image";
+import { STORE_NAME } from "@/lib/config";
 import { signIn, type SignInState } from "./actions";
 
 const initialState: SignInState = {};
@@ -31,14 +31,7 @@ export default function SignInForm({ next }: { next: string }) {
         {/* Logo */}
         <div className="text-center">
           <Link href="/" className="inline-block">
-            <Image
-              src="/logo/logo.svg"
-              alt="AERUN Wear"
-              width={200}
-              height={48}
-              className="h-10 w-auto mx-auto filter brightness-0 invert"
-              priority
-            />
+            <span className="text-3xl font-bold text-white">{STORE_NAME}</span>
           </Link>
           <h2 className="mt-6 text-3xl font-normal text-white">Admin Sign In</h2>
           <p className="mt-2 text-sm text-gray-400">

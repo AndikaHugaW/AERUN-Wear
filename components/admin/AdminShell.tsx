@@ -3,8 +3,8 @@
 import { createContext, useContext, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import { signOut } from "@/app/admin/sign-in/actions";
+import { STORE_NAME } from "@/lib/config";
 
 export type AdminIdentity = { name: string; email: string };
 
@@ -122,14 +122,7 @@ export default function AdminShell({
         {/* Logo */}
         <div className="p-6 border-b border-gray-200">
           <div className="flex items-center">
-            <Image
-              src="/logo/logo.svg"
-              alt="AERUN Wear"
-              width={120}
-              height={48}
-              className="h-10 w-auto"
-              priority
-            />
+            <span className="text-xl font-bold text-black">{STORE_NAME}</span>
           </div>
         </div>
 
