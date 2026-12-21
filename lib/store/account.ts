@@ -121,6 +121,7 @@ export async function setWishlist(productId: string, saved: boolean): Promise<bo
       .delete(wishlistItems)
       .where(and(eq(wishlistItems.customerId, customer.id), eq(wishlistItems.productId, id)));
   }
-  revalidatePath("/wishlist");
+  // Layout ikut disegarkan supaya jumlah di navbar sesuai.
+  revalidatePath("/", "layout");
   return true;
 }
