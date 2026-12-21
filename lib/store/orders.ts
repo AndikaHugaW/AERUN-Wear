@@ -34,7 +34,7 @@ export function generateOrderCode(now = new Date()): string {
   return `${ORDER_CODE_PREFIX}-${jakartaDateStamp(now)}-${suffix}`;
 }
 
-async function placeOrderTx(tx: Tx, data: CheckoutData, code: string): Promise<string> {
+async function placeOrderTx(tx: Tx, data: CheckoutData, code: string, customerId: string): Promise<string> {
   const items = normalizeCartItems(data.items);
   const ids = items.map((i) => i.variantId);
 
@@ -125,6 +125,7 @@ async function placeOrderTx(tx: Tx, data: CheckoutData, code: string): Promise<s
     .insert(orders)
     .values({
       code,
+      customerId,
       customerName: data.customerName,
       customerEmail: data.customerEmail,
       customerWhatsapp: data.customerWhatsapp,
@@ -169,11 +170,14 @@ async function placeOrderTx(tx: Tx, data: CheckoutData, code: string): Promise<s
 }
 
 /** Membuat order dalam satu transaksi. Mengembalikan kode order. */
-export async function createOrder(data: CheckoutData): Promise<{ code: string; orderId: string }> {
+export async function createOrder(
+  data: CheckoutData,
+  customerId: string,
+): Promise<{ code: string; orderId: string }> {
   for (let attempt = 0; attempt < 3; attempt++) {
     const code = generateOrderCode();
     try {
-      const orderId = await runTransaction((tx) => placeOrderTx(tx, data, code));
+      const orderId = await runTransaction((tx) => placeOrderTx(tx, data, code, customerId));
       return { code, orderId };
     } catch (error) {
       // Tabrakan kode order (sangat jarang): coba lagi dengan kode baru.

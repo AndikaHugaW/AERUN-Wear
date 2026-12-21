@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import { signInHref } from "@/lib/auth/constants";
 import { addToCart } from "@/lib/cart/store";
 import { MAX_QTY_PER_LINE } from "@/lib/store/pricing";
 
@@ -14,9 +15,13 @@ interface VariantOption {
 }
 
 export default function ProductPurchase({
+  slug,
+  signedIn,
   availability,
   variants,
 }: {
+  slug: string;
+  signedIn: boolean;
   availability: "ready" | "pre_order";
   variants: VariantOption[];
 }) {
@@ -49,6 +54,10 @@ export default function ProductPurchase({
   };
 
   const submit = (goToCheckout: boolean) => {
+    if (!signedIn) {
+      router.push(signInHref(`/products/${slug}`));
+      return;
+    }
     if (!selected) {
       setMessage("Pilih ukuran terlebih dahulu.");
       return;

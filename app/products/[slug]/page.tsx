@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import Footer from "@/components/Footer";
 import ProductGallery from "@/components/store/ProductGallery";
 import ProductPurchase from "@/components/store/ProductPurchase";
+import WishlistButton from "@/components/store/WishlistButton";
+import { getCurrentCustomer } from "@/lib/auth/customer-session";
 import {
   AVAILABILITY_LABELS,
   CATEGORY_LABELS,
@@ -10,7 +12,7 @@ import {
   formatRupiah,
   GENDER_LABELS,
 } from "@/lib/config";
-import { getProductBySlug, PLACEHOLDER_IMAGE } from "@/lib/store/catalog";
+import { getProductBySlug, isInWishlist, PLACEHOLDER_IMAGE } from "@/lib/store/catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +25,8 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
   const detail = await getProductBySlug(params.slug);
   if (!detail) notFound();
   const { product, variants, images } = detail;
+  const customer = await getCurrentCustomer();
+  const saved = customer ? await isInWishlist(customer.id, product.id) : false;
 
   const isPreOrder = product.availability === "pre_order";
   const discount =
@@ -105,6 +109,8 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
             )}
 
             <ProductPurchase
+              slug={product.slug}
+              signedIn={customer !== null}
               availability={product.availability}
               variants={variants.map((variant) => ({
                 id: variant.id,
@@ -113,6 +119,8 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
                 stock: variant.stock,
               }))}
             />
+
+            <WishlistButton productId={product.id} slug={product.slug} saved={saved} signedIn={customer !== null} />
 
             {product.description && (
               <section className="border-t border-gray-200 pt-6">

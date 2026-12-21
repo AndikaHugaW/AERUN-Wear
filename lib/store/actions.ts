@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { getCurrentCustomer } from "@/lib/auth/customer-session";
 import {
   getClientIp,
   getRetryAfterSeconds,
@@ -31,11 +32,16 @@ export type PlaceOrderResult =
   | { ok: false; errors: FieldErrors };
 
 export async function placeOrder(input: CheckoutInput): Promise<PlaceOrderResult> {
+  const customer = await getCurrentCustomer();
+  if (!customer) {
+    return { ok: false, errors: { form: "Sesi kamu sudah berakhir. Masuk lagi untuk melanjutkan checkout." } };
+  }
+
   const parsed = checkoutSchema.safeParse(input);
   if (!parsed.success) return { ok: false, errors: fieldErrorsFrom(parsed.error) };
 
   try {
-    const { code, orderId } = await createOrder(parsed.data);
+    const { code, orderId } = await createOrder(parsed.data, customer.id);
     grantOrderAccess(code, orderId, parsed.data.customerEmail);
     return { ok: true, code };
   } catch (error) {

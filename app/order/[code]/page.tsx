@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import OrderLookupForm from "@/components/store/OrderLookupForm";
 import CartTotals from "@/components/store/CartTotals";
+import { signInHref } from "@/lib/auth/constants";
+import { getCurrentCustomer } from "@/lib/auth/customer-session";
 import { formatRupiah } from "@/lib/config";
 import { PLACEHOLDER_IMAGE } from "@/lib/store/catalog";
 import { hasOrderAccess } from "@/lib/store/order-access";
@@ -35,7 +37,10 @@ const dateFormatter = new Intl.DateTimeFormat("id-ID", {
 export default async function OrderPage({ params }: { params: { code: string } }) {
   const code = decodeURIComponent(params.code).toUpperCase();
   const found = /^[A-Z]{3}-\d{6}-[A-Z0-9]{4}$/.test(code) ? await getOrderByCode(code) : null;
-  const allowed = found ? hasOrderAccess(found.order.code, found.order.id, found.order.customerEmail) : false;
+  const customer = await getCurrentCustomer();
+  const isOwner = customer !== null && found?.order.customerId === customer.id;
+  const allowed =
+    isOwner || (found ? hasOrderAccess(found.order.code, found.order.id, found.order.customerEmail) : false);
 
   // Tanpa izin, tampilkan form yang sama untuk order yang ada maupun tidak,
   // supaya halaman ini tidak membocorkan kode order mana yang terdaftar.
@@ -92,10 +97,19 @@ export default async function OrderPage({ params }: { params: { code: string } }
                   <> Bayar sebelum {dateFormatter.format(order.paymentExpiresAt)} WIB.</>
                 )}
               </p>
-              <p className="mt-2 text-sm text-gray-600">
-                Pembayaran QRIS otomatis sedang disiapkan. Untuk sementara, tim AERUN akan menghubungi kamu lewat
-                WhatsApp dengan instruksi pembayaran. Simpan kode order ini.
-              </p>
+              {customer ? (
+                <p className="mt-2 text-sm text-gray-600">
+                  Pembayaran QRIS otomatis sedang disiapkan. Untuk sementara, tim AERUN akan menghubungi kamu lewat
+                  WhatsApp dengan instruksi pembayaran. Simpan kode order ini.
+                </p>
+              ) : (
+                <Link
+                  href={signInHref(`/order/${order.code}`)}
+                  className="mt-4 inline-block bg-black text-white py-3 px-6 rounded-lg font-semibold hover:bg-gray-800 transition-colors"
+                >
+                  Masuk untuk Membayar
+                </Link>
+              )}
             </section>
           )}
 

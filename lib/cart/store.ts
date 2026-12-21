@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-// Keranjang tamu disimpan di localStorage, hanya berisi variantId + jumlah.
+// Keranjang disimpan di localStorage, hanya berisi variantId + jumlah.
 // Harga, stok, dan diskon selalu diambil ulang dari server.
 
 export interface StoredCartItem {

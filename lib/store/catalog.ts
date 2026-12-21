@@ -9,6 +9,7 @@ import {
   productImages,
   products,
   productVariants,
+  wishlistItems,
   type Product,
   type ProductImage,
   type ProductVariant,
@@ -180,6 +181,24 @@ export async function getFeaturedProducts(limit = 6): Promise<ProductCardData[]>
     .orderBy(desc(products.createdAt))
     .limit(limit);
   return rows.map(toCard);
+}
+
+export async function getWishlistProducts(customerId: string): Promise<ProductCardData[]> {
+  const rows = await getDb()
+    .select(cardColumns)
+    .from(wishlistItems)
+    .innerJoin(products, eq(products.id, wishlistItems.productId))
+    .where(and(eq(wishlistItems.customerId, customerId), eq(products.isActive, true)))
+    .orderBy(desc(wishlistItems.createdAt));
+  return rows.map(toCard);
+}
+
+export async function isInWishlist(customerId: string, productId: string): Promise<boolean> {
+  const rows = await getDb()
+    .select({ productId: wishlistItems.productId })
+    .from(wishlistItems)
+    .where(and(eq(wishlistItems.customerId, customerId), eq(wishlistItems.productId, productId)));
+  return rows.length > 0;
 }
 
 export interface FilterOptions {

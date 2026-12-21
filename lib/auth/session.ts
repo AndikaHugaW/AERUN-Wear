@@ -15,7 +15,7 @@ export interface CurrentAdmin {
 }
 
 /** Hanya hash token yang disimpan; token asli hanya ada di cookie browser. */
-function hashToken(token: string): string {
+export function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
 }
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import ConditionalNavigation from "@/components/ConditionalNavigation";
+import { getCurrentCustomer } from "@/lib/auth/customer-session";
 import { STORE_NAME } from "@/lib/config";
 // Import font Nippo dari Figma
 import localFont from "next/font/local";
@@ -43,16 +44,17 @@ export const metadata: Metadata = {
   description: "Pakaian lari: jersey, celana, dan kaos kaki ready stock, serta jaket pre-order.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const customer = await getCurrentCustomer();
   return (
     <html lang="id">
       <body className={`${nippo.variable}`}>
         {/* ConditionalNavigation will handle its own logic to hide on admin pages */}
-        <ConditionalNavigation />
+        <ConditionalNavigation customerName={customer?.name ?? null} />
         {children}
       </body>
     </html>

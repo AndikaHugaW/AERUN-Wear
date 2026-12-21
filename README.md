@@ -1,6 +1,6 @@
 # AERUN Wear — Website E-Commerce Running Apparel
 
-AERUN Wear adalah website e-commerce untuk pakaian lari. Website ini dibangun dengan **Next.js 14 (App Router)**, **TypeScript**, **Tailwind CSS**, dan **Neon Postgres** lewat **Drizzle ORM**. Pembeli bisa belanja tanpa membuat akun. Admin mengelola produk, pesanan, voucher, dan artikel dari satu dashboard.
+AERUN Wear adalah website e-commerce untuk pakaian lari. Website ini dibangun dengan **Next.js 14 (App Router)**, **TypeScript**, **Tailwind CSS**, dan **Neon Postgres** lewat **Drizzle ORM**. Katalog bisa dilihat tanpa akun; keranjang, wishlist, dan checkout wajib login. Admin mengelola produk, pesanan, voucher, dan artikel dari satu dashboard.
 
 ---
 
@@ -8,9 +8,11 @@ AERUN Wear adalah website e-commerce untuk pakaian lari. Website ini dibangun de
 
 - **Katalog** dengan filter kategori, gender, ketersediaan (ready stock / pre-order), ukuran, warna, dan rentang harga, serta pencarian produk.
 - **Detail produk** dengan galeri gambar dan pilihan warna dan ukuran sesuai stok.
-- **Keranjang tamu** yang tersimpan di browser. Harga, stok, dan diskon selalu dihitung ulang di server.
+- **Akun pelanggan**: daftar dan masuk dengan email dan password.
+- **Wishlist** yang tersimpan di akun.
+- **Keranjang** yang tersimpan di browser dan dikosongkan saat keluar. Harga, stok, dan diskon selalu dihitung ulang di server.
 - **Voucher**: potongan persentase atau nominal tetap, dengan minimal belanja, batas potongan, dan kuota.
-- **Checkout tanpa akun**, termasuk persetujuan syarat untuk produk pre-order.
+- **Checkout** untuk pelanggan yang sudah login, termasuk persetujuan syarat untuk produk pre-order.
 - **Lacak pesanan** dengan kode order dan email.
 - **Blog** untuk berita dan cerita brand.
 
@@ -67,7 +69,7 @@ Alur status pesanan: `awaiting_payment` → `processing` → `shipped` → `comp
 ├── drizzle/          # Migrasi SQL
 ├── lib/
 │   ├── admin/        # Logika admin (produk, pesanan, voucher, blog, statistik)
-│   ├── auth/         # Password dan sesi admin
+│   ├── auth/         # Password, sesi admin dan pelanggan
 │   ├── db/           # Schema dan koneksi database
 │   └── store/        # Logika toko (katalog, keranjang, checkout)
 ├── scripts/          # Seed, pembuatan admin, pemeriksaan database

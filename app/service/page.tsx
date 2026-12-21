@@ -18,7 +18,8 @@ export default function HelpPage() {
             <h2 className="text-xl font-bold text-gray-900 mb-3">Ready stock: jersey, celana, dan kaos kaki</h2>
             <p>
               Pilih warna dan ukuran di halaman produk, lalu masukkan ke keranjang. Ukuran yang habis tidak bisa
-              dipilih. Kamu bisa checkout tanpa membuat akun.
+              dipilih. Katalog bisa dilihat tanpa akun, tetapi kamu perlu masuk untuk memakai keranjang, wishlist, dan
+              checkout.
             </p>
             <p className="mt-3">
               <Link href="/products?availability=ready" className={linkClass}>

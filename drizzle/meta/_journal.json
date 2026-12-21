@@ -15,6 +15,13 @@
       "when": 1797863120040,
       "tag": "0001_product_status",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797867984593,
+      "tag": "0002_customer_accounts",
+      "breakpoints": true
     }
   ]
 }
