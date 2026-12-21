@@ -34,3 +34,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+
+# file env tanpa titik (salah nama) — jangan pernah di-commit
+env.local
