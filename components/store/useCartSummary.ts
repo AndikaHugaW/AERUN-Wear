@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { removeFromCart, useCartItems, useHydrated, type StoredCartItem } from "@/lib/cart/store";
+import { removeFromCart, setVoucherCode, useCartItems, useHydrated, type StoredCartItem } from "@/lib/cart/store";
 import { getCartSummary } from "@/lib/store/actions";
 import type { CartSummary } from "@/lib/store/cart";
 
 /**
  * Mengambil ringkasan keranjang dari server setiap kali isi keranjang atau voucher berubah.
- * Varian yang sudah tidak dijual dibuang dari keranjang browser.
+ * Varian yang sudah tidak dijual dan voucher yang tidak berlaku lagi dibuang dari browser.
  */
 export function useCartSummary(voucher: string) {
   const hydrated = useHydrated();
@@ -34,6 +34,7 @@ export function useCartSummary(voucher: string) {
         setSummary(result);
         setError(null);
         if (result.removedVariantIds.length > 0) removeFromCart(result.removedVariantIds);
+        if (result.discountError) setVoucherCode("");
       })
       .catch(() => {
         if (id === requestId.current) setError("Gagal memuat keranjang. Muat ulang halaman.");

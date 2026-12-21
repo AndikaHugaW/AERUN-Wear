@@ -2,21 +2,39 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import CartTotals from "@/components/store/CartTotals";
 import { useCartSummary } from "@/components/store/useCartSummary";
 import { removeFromCart, setCartQuantity, setVoucherCode, useVoucherCode } from "@/lib/cart/store";
 import { formatRupiah } from "@/lib/config";
+import { getCartSummary } from "@/lib/store/actions";
 import { MAX_QTY_PER_LINE } from "@/lib/store/pricing";
 
 export default function CartPage() {
   const voucher = useVoucherCode();
   const { items, summary, error, loading } = useCartSummary(voucher);
   const [voucherInput, setVoucherInput] = useState("");
+  const [voucherError, setVoucherError] = useState<string | null>(null);
+  const [checkingVoucher, startVoucherCheck] = useTransition();
 
   const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
   const lines = summary?.lines ?? [];
   const hasReady = lines.some((l) => l.availability === "ready");
+
+  const applyVoucher = () => {
+    const code = voucherInput.trim();
+    if (!code) return;
+    setVoucherError(null);
+    startVoucherCheck(async () => {
+      try {
+        const result = await getCartSummary(items, code);
+        if (result.discountCode) setVoucherCode(result.discountCode);
+        else setVoucherError(result.discountError);
+      } catch {
+        setVoucherError("Voucher gagal diperiksa. Coba lagi.");
+      }
+    });
+  };
 
   return (
     <main className="min-h-screen bg-white">
@@ -158,7 +176,7 @@ export default function CartPage() {
                     className="mb-4"
                     onSubmit={(e) => {
                       e.preventDefault();
-                      setVoucherCode(voucherInput);
+                      applyVoucher();
                     }}
                   >
                     <label htmlFor="voucher" className="block text-sm font-medium text-gray-900 mb-2">
@@ -183,22 +201,28 @@ export default function CartPage() {
                         <input
                           id="voucher"
                           value={voucherInput}
-                          onChange={(e) => setVoucherInput(e.target.value)}
+                          onChange={(e) => {
+                            setVoucherInput(e.target.value);
+                            setVoucherError(null);
+                          }}
+                          aria-invalid={voucherError ? true : undefined}
+                          aria-describedby={voucherError ? "voucher-error" : undefined}
                           placeholder="Masukkan kode"
                           autoComplete="off"
                           className="flex-1 min-w-0 px-4 py-2 border border-gray-300 rounded-lg uppercase focus:ring-2 focus:ring-black focus:border-transparent"
                         />
                         <button
                           type="submit"
-                          className="border border-gray-300 text-gray-900 py-2 px-4 rounded-lg font-normal hover:bg-gray-50 transition-colors text-sm"
+                          disabled={checkingVoucher}
+                          className="border border-gray-300 text-gray-900 py-2 px-4 rounded-lg font-normal hover:bg-gray-50 transition-colors text-sm disabled:opacity-50"
                         >
-                          Pakai
+                          {checkingVoucher ? "Memeriksa…" : "Pakai"}
                         </button>
                       </div>
                     )}
-                    {voucher && summary.discountError && (
-                      <p role="alert" className="mt-2 text-sm text-red-600">
-                        {summary.discountError}
+                    {voucherError && (
+                      <p id="voucher-error" role="alert" className="mt-2 text-sm text-red-600">
+                        {voucherError}
                       </p>
                     )}
                   </form>
