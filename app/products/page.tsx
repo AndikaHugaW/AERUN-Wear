@@ -46,6 +46,43 @@ const tabClass = (active: boolean) =>
     active ? "font-bold text-gray-900" : "font-light text-gray-600 hover:text-gray-900"
   }`;
 
+/** Menu kategori/style di sidebar: baris geser di layar kecil, daftar tegak di desktop. */
+function TaxonomyNav({
+  label,
+  param,
+  list,
+  current,
+  searchParams,
+}: {
+  label: string;
+  param: "category" | "style";
+  list: Taxonomy[];
+  current: string | undefined;
+  searchParams: SearchParams;
+}) {
+  return (
+    <nav aria-label={label} className="border-b border-gray-200 pb-6">
+      <h3 className="mb-3 text-xs uppercase tracking-[0.12em] text-gray-400">{label}</h3>
+      <ul className="flex gap-6 overflow-x-auto scrollbar-hide lg:flex-col lg:gap-2 lg:overflow-visible">
+        {tabsOf(list).map((tab) => {
+          const active = (current ?? null) === tab.value;
+          return (
+            <li key={tab.label}>
+              <Link
+                href={hrefWith(searchParams, { [param]: tab.value })}
+                aria-current={active ? "page" : undefined}
+                className={tabClass(active)}
+              >
+                {tab.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
 export default async function ProductsPage({ searchParams }: { searchParams: SearchParams }) {
   const parsed = parseProductFilters(searchParams);
   const [categories, styles, options] = await Promise.all([listCategories(), listStyles(), getFilterOptions()]);
@@ -60,10 +97,10 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
 
   return (
     <main className="min-h-screen bg-white">
-      {/* Gender, Category & Style Menu */}
+      {/* Gender Menu */}
       <section className="border-b border-gray-200">
         <div className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
-          <nav aria-label="Gender" className="flex items-center justify-center gap-8 h-16 border-b border-gray-200">
+          <nav aria-label="Gender" className="flex items-center justify-center gap-8 h-16">
             {GENDER_TABS.map((tab) => {
               const active = (filters.gender ?? null) === tab.value;
               return (
@@ -77,38 +114,6 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                 >
                   {tab.label}
                   {active && <span className="absolute left-0 -bottom-4 h-0.5 bg-black w-full"></span>}
-                </Link>
-              );
-            })}
-          </nav>
-          <nav aria-label="Kategori" className="flex items-center justify-center gap-8 h-14 overflow-x-auto border-b border-gray-200">
-            <span className="text-xs uppercase tracking-[0.12em] text-gray-400">Kategori</span>
-            {tabsOf(categories).map((tab) => {
-              const active = (filters.category ?? null) === tab.value;
-              return (
-                <Link
-                  key={tab.label}
-                  href={hrefWith(searchParams, { category: tab.value })}
-                  aria-current={active ? "page" : undefined}
-                  className={tabClass(active)}
-                >
-                  {tab.label}
-                </Link>
-              );
-            })}
-          </nav>
-          <nav aria-label="Style" className="flex items-center justify-center gap-8 h-14 overflow-x-auto">
-            <span className="text-xs uppercase tracking-[0.12em] text-gray-400">Style</span>
-            {tabsOf(styles).map((tab) => {
-              const active = (filters.style ?? null) === tab.value;
-              return (
-                <Link
-                  key={tab.label}
-                  href={hrefWith(searchParams, { style: tab.value })}
-                  aria-current={active ? "page" : undefined}
-                  className={tabClass(active)}
-                >
-                  {tab.label}
                 </Link>
               );
             })}
@@ -149,6 +154,20 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                   <h2 className="text-3xl font-medium text-gray-900">{categoryLabel}</h2>
                   <p className="mt-1 text-sm text-gray-500">{items.length} produk</p>
                 </div>
+                <TaxonomyNav
+                  label="Kategori"
+                  param="category"
+                  list={categories}
+                  current={filters.category}
+                  searchParams={searchParams}
+                />
+                <TaxonomyNav
+                  label="Style"
+                  param="style"
+                  list={styles}
+                  current={filters.style}
+                  searchParams={searchParams}
+                />
                 <ProductFilters
                   sizes={options.sizes}
                   colors={options.colors}
