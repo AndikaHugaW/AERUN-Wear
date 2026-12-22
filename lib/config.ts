@@ -39,6 +39,7 @@ export const CATEGORY_COVERS: Record<string, string> = {};
 /** Foto kartu di section Style beranda per slug style. Path di public/; slug tanpa foto tampil sebagai blok netral. */
 export const STYLE_COVERS: Record<string, string> = {
   "new-arrivals": "/images/nav/koleksi-terbaru.jpg",
+  sports: "/images/styles/sports.jpg",
 };
 
 /**
