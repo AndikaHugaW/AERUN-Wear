@@ -4,7 +4,7 @@ import { DEFAULT_PRE_ORDER_TERMS, getShippingFlatRate } from "@/lib/config";
 import { getDb } from "@/lib/db";
 import { discounts, productImages, products, productVariants } from "@/lib/db/schema";
 import { getT } from "@/lib/i18n/server";
-import { PLACEHOLDER_IMAGE } from "./catalog";
+import { PLACEHOLDER_IMAGE, productName } from "./catalog";
 import { computeTotals, evaluateDiscount, normalizeCartItems, type Totals } from "./pricing";
 import type { CartItemInput } from "./validation";
 
@@ -56,7 +56,7 @@ export async function resolveCart(items: CartItemInput[], discountCode?: string)
           size: productVariants.size,
           color: productVariants.color,
           stock: productVariants.stock,
-          productName: products.name,
+          productName: productName(),
           productSlug: products.slug,
           price: products.price,
           compareAtPrice: products.compareAtPrice,

@@ -74,8 +74,10 @@ const dateField = (label: string) =>
 export const productSchema = z
   .object({
     name: requiredText("Product name", 120),
+    nameEn: optionalText("English product name", 120),
     slug: slugField,
     description: z.string().trim().max(5000, "Description is too long."),
+    descriptionEn: optionalText("English description", 5000),
     categoryId: z.uuid("Category is required."),
     styleIds: z.array(z.uuid("Invalid style.")).max(20, "Too many styles."),
     gender: z.enum(PRODUCT_GENDERS, "Gender is required."),

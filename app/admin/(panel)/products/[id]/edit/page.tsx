@@ -37,8 +37,10 @@ export default async function EditProduct({ params }: { params: { id: string } }
           styles={styles}
           initial={{
             name: product.name,
+            nameEn: product.nameEn ?? "",
             slug: product.slug,
             description: product.description === SEED_DESCRIPTION ? "" : product.description,
+            descriptionEn: product.descriptionEn ?? "",
             categoryId: product.categoryId,
             styleIds: found.styleIds,
             gender: product.gender,

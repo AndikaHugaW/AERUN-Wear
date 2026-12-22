@@ -1,6 +1,6 @@
 import "server-only";
 import { randomInt } from "node:crypto";
-import { and, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, eq, getTableColumns, gte, inArray, sql } from "drizzle-orm";
 import { getShippingFlatRate, ORDER_CODE_PREFIX, PAYMENT_WINDOW_HOURS } from "@/lib/config";
 import { getDb, runTransaction, type Tx } from "@/lib/db";
 import {
@@ -14,7 +14,8 @@ import {
   type OrderItem,
 } from "@/lib/db/schema";
 import { isUniqueViolation } from "@/lib/db/errors";
-import { getT } from "@/lib/i18n/server";
+import { getLocale, getT } from "@/lib/i18n/server";
+import { productName } from "./catalog";
 import { computeTotals, evaluateDiscount, normalizeCartItems } from "./pricing";
 import type { CheckoutData } from "./validation";
 
@@ -49,6 +50,7 @@ async function placeOrderTx(tx: Tx, data: CheckoutData, code: string, customerId
       color: productVariants.color,
       stock: productVariants.stock,
       name: products.name,
+      displayName: productName(),
       slug: products.slug,
       price: products.price,
       availability: products.availability,
@@ -72,7 +74,7 @@ async function placeOrderTx(tx: Tx, data: CheckoutData, code: string, customerId
       throw new CheckoutError("Ada produk di keranjang yang sudah tidak tersedia. Muat ulang keranjang.");
     }
     if (row.availability === "ready" && row.stock < item.quantity) {
-      const name = `${row.name} (${row.size}, ${row.color})`;
+      const name = `${row.displayName} (${row.size}, ${row.color})`;
       throw new CheckoutError(
         row.stock > 0 ? t("Stok {name} tinggal {n}.", { name, n: row.stock }) : t("{name} sudah habis.", { name }),
       );
@@ -116,7 +118,7 @@ async function placeOrderTx(tx: Tx, data: CheckoutData, code: string, customerId
       .set({ stock: sql`${productVariants.stock} - ${line.quantity}` })
       .where(and(eq(productVariants.id, line.variantId), gte(productVariants.stock, line.quantity)))
       .returning({ id: productVariants.id });
-    if (updated.length === 0) throw new CheckoutError(t("Stok {name} tidak cukup.", { name: line.name }));
+    if (updated.length === 0) throw new CheckoutError(t("Stok {name} tidak cukup.", { name: line.displayName }));
   }
 
   const totals = computeTotals(subtotal, discountAmount, getShippingFlatRate());
@@ -198,6 +200,15 @@ export async function getOrderByCode(code: string): Promise<OrderWithItems | nul
   const db = getDb();
   const [order] = await db.select().from(orders).where(eq(orders.code, code)).limit(1);
   if (!order) return null;
-  const items = await db.select().from(orderItems).where(eq(orderItems.orderId, order.id));
+  // Nama saat pembelian disimpan dalam bahasa Indonesia; versi Inggrisnya diambil dari produk.
+  const items = await db
+    .select({
+      ...getTableColumns(orderItems),
+      productName:
+        getLocale() === "en" ? sql<string>`coalesce(${products.nameEn}, ${orderItems.productName})` : orderItems.productName,
+    })
+    .from(orderItems)
+    .leftJoin(products, eq(products.id, orderItems.productId))
+    .where(eq(orderItems.orderId, order.id));
   return { order, items };
 }

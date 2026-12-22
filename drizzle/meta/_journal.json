@@ -43,6 +43,13 @@
       "when": 1797948627180,
       "tag": "0005_crop_top_category",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797960805786,
+      "tag": "0006_product_english_text",
+      "breakpoints": true
     }
   ]
 }

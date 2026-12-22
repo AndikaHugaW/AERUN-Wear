@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, count, desc, eq, exists, gte, ilike, inArray, lte, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, exists, gte, ilike, inArray, lte, or, sql, type SQL } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { correlated } from "@/lib/db/correlated";
 import {
@@ -16,6 +16,11 @@ import {
   type ProductImage,
   type ProductVariant,
 } from "@/lib/db/schema";
+import { getLocale } from "@/lib/i18n/server";
+
+/** Nama produk dalam bahasa yang dipilih pengunjung. */
+export const productName = () =>
+  getLocale() === "en" ? sql<string>`coalesce(${products.nameEn}, ${products.name})` : products.name;
 
 export const PLACEHOLDER_IMAGE = "/images/placeholder-product.svg";
 
@@ -151,9 +156,9 @@ function toCard(row: {
   };
 }
 
-const cardColumns = {
+const cardColumns = () => ({
   id: products.id,
-  name: products.name,
+  name: productName(),
   slug: products.slug,
   categoryName: categories.name,
   price: products.price,
@@ -161,7 +166,7 @@ const cardColumns = {
   availability: products.availability,
   imageUrl: firstImageUrl,
   totalStock,
-};
+});
 
 export async function listProducts(filters: ProductFilters): Promise<ProductCardData[]> {
   const where: SQL[] = [eq(products.isActive, true)];
@@ -181,7 +186,10 @@ export async function listProducts(filters: ProductFilters): Promise<ProductCard
   if (filters.availability) where.push(eq(products.availability, filters.availability));
   if (filters.minPrice !== undefined) where.push(gte(products.price, filters.minPrice));
   if (filters.maxPrice !== undefined) where.push(lte(products.price, filters.maxPrice));
-  if (filters.q) where.push(ilike(products.name, `%${filters.q.replace(/[%_\\]/g, "\\$&")}%`));
+  if (filters.q) {
+    const pattern = `%${filters.q.replace(/[%_\\]/g, "\\$&")}%`;
+    where.push(or(ilike(products.name, pattern), ilike(products.nameEn, pattern))!);
+  }
 
   if (filters.sizes.length || filters.colors.length) {
     const variantWhere: SQL[] = [eq(productVariants.productId, products.id)];
@@ -205,7 +213,7 @@ export async function listProducts(filters: ProductFilters): Promise<ProductCard
         : [desc(products.createdAt), asc(products.name)];
 
   const rows = await getDb()
-    .select(cardColumns)
+    .select(cardColumns())
     .from(products)
     .innerJoin(categories, eq(categories.id, products.categoryId))
     .where(and(...where))
@@ -216,7 +224,7 @@ export async function listProducts(filters: ProductFilters): Promise<ProductCard
 
 export async function getFeaturedProducts(limit = 6): Promise<ProductCardData[]> {
   const rows = await getDb()
-    .select(cardColumns)
+    .select(cardColumns())
     .from(products)
     .innerJoin(categories, eq(categories.id, products.categoryId))
     .where(and(eq(products.isActive, true), eq(products.isFeatured, true)))
@@ -227,7 +235,7 @@ export async function getFeaturedProducts(limit = 6): Promise<ProductCardData[]>
 
 export async function getWishlistProducts(customerId: string): Promise<ProductCardData[]> {
   const rows = await getDb()
-    .select(cardColumns)
+    .select(cardColumns())
     .from(wishlistItems)
     .innerJoin(products, eq(products.id, wishlistItems.productId))
     .innerJoin(categories, eq(categories.id, products.categoryId))
@@ -307,7 +315,15 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
     .where(and(eq(products.slug, slug), eq(products.isActive, true)))
     .limit(1);
   if (!row) return null;
-  const { product, category } = row;
+  const { category } = row;
+  const product =
+    getLocale() === "en"
+      ? {
+          ...row.product,
+          name: row.product.nameEn ?? row.product.name,
+          description: row.product.descriptionEn ?? row.product.description,
+        }
+      : row.product;
 
   const [variants, images] = await Promise.all([
     db.select().from(productVariants).where(eq(productVariants.productId, product.id)),

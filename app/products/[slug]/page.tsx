@@ -36,7 +36,7 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
       : 0;
   const galleryImages =
     images.length > 0
-      ? images.map((image) => ({ url: image.url, alt: image.alt ?? product.name }))
+      ? images.map((image) => ({ url: image.url, alt: product.name }))
       : [{ url: PLACEHOLDER_IMAGE, alt: product.name }];
   const description = product.description === SEED_DESCRIPTION ? "" : product.description;
   const terms = (product.preOrderTerms ?? DEFAULT_PRE_ORDER_TERMS).split("\n").filter(Boolean);

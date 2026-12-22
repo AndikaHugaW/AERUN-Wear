@@ -67,8 +67,11 @@ export const products = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     name: text("name").notNull(),
+    /** Versi Inggris; kosong = toko memakai teks Indonesianya. */
+    nameEn: text("name_en"),
     slug: text("slug").notNull().unique(),
     description: text("description").notNull().default(""),
+    descriptionEn: text("description_en"),
     categoryId: uuid("category_id")
       .notNull()
       .references(() => categories.id, { onDelete: "restrict" }),

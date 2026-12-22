@@ -28,8 +28,10 @@ type VariantRow = {
 
 export type ProductFormValues = {
   name: string;
+  nameEn: string;
   slug: string;
   description: string;
+  descriptionEn: string;
   categoryId: string;
   styleIds: string[];
   gender: string;
@@ -46,8 +48,10 @@ export type ProductFormValues = {
 
 const EMPTY: ProductFormValues = {
   name: "",
+  nameEn: "",
   slug: "",
   description: "",
+  descriptionEn: "",
   categoryId: "",
   styleIds: [],
   gender: "unisex",
@@ -162,7 +166,7 @@ export default function ProductForm({
 
   return (
     <form onSubmit={handleSubmit} className="bg-white border border-gray-200 rounded-lg p-6 space-y-6">
-      <Field label="Product Name *">
+      <Field label="Product Name (Indonesian) *">
         {(id) => (
           <input
             id={id}
@@ -173,6 +177,19 @@ export default function ProductForm({
             onChange={(e) => set("name", e.target.value)}
             className={inputClass}
             placeholder="Enter product name"
+          />
+        )}
+      </Field>
+
+      <Field label="Product Name (English)" hint="Shown when visitors choose English. Leave empty to use the Indonesian text.">
+        {(id) => (
+          <input
+            id={id}
+            type="text"
+            maxLength={120}
+            value={form.nameEn}
+            onChange={(e) => set("nameEn", e.target.value)}
+            className={inputClass}
           />
         )}
       </Field>
@@ -269,7 +286,7 @@ export default function ProductForm({
         <p className="mt-1 text-xs text-gray-600">Optional. A product can have several styles.</p>
       </fieldset>
 
-      <Field label="Description">
+      <Field label="Description (Indonesian)">
         {(id) => (
           <textarea
             id={id}
@@ -279,6 +296,19 @@ export default function ProductForm({
             onChange={(e) => set("description", e.target.value)}
             className={`${inputClass} resize-y`}
             placeholder="Enter product description..."
+          />
+        )}
+      </Field>
+
+      <Field label="Description (English)" hint="Shown when visitors choose English. Leave empty to use the Indonesian text.">
+        {(id) => (
+          <textarea
+            id={id}
+            rows={6}
+            maxLength={5000}
+            value={form.descriptionEn}
+            onChange={(e) => set("descriptionEn", e.target.value)}
+            className={`${inputClass} resize-y`}
           />
         )}
       </Field>

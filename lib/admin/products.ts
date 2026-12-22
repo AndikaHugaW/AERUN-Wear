@@ -109,8 +109,10 @@ export async function saveProductTx(tx: Tx, id: string | null, data: ProductData
   const isPreOrder = data.availability === "pre_order";
   const values = {
     name: data.name,
+    nameEn: data.nameEn,
     slug,
     description: data.description,
+    descriptionEn: data.descriptionEn,
     categoryId: data.categoryId,
     gender: data.gender,
     price: data.price,
