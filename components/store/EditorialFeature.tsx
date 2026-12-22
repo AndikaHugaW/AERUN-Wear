@@ -72,16 +72,17 @@ export default function EditorialFeature({ title, description, href, price, imag
         </div>
       </Link>
 
-      <div className="flex flex-col gap-12 lg:gap-[50px] px-6 sm:px-8 pt-3 lg:p-0">
-        <ul className="grid grid-cols-2 gap-3 lg:gap-[26px]">
+      <div className="flex flex-col gap-10 md:gap-12 lg:gap-[50px] md:px-8 md:pt-3 lg:p-0">
+        <ul className="grid grid-cols-2 md:gap-3 lg:gap-[26px]">
           {products.map((product, index) => (
-            <li key={`${product.slug}-${index}`} className={rise} style={delay(index + 1)}>
+            <li key={`${product.slug}-${index}`} className={`${rise} max-md:translate-y-0`} style={delay(index + 1)}>
               <Link
                 href={`/products/${product.slug}`}
                 aria-label={`${product.name}, ${formatRupiah(product.price)}`}
-                className={`group block ${FOCUS}`}
+                className={`group block ${FOCUS} max-md:focus-visible:outline-none`}
               >
-                <div className="relative aspect-[5/8] lg:aspect-auto lg:h-[405px] w-full overflow-hidden">
+                {/* Foto mobile menempel ke tepi layar, jadi garis fokus digambar di dalam foto. */}
+                <div className="relative aspect-[5/8] lg:aspect-auto lg:h-[405px] w-full overflow-hidden max-md:group-focus-visible:after:absolute max-md:group-focus-visible:after:inset-1 max-md:group-focus-visible:after:border-2 max-md:group-focus-visible:after:border-white">
                   <div
                     className={`absolute inset-0 transition-transform duration-[600ms] ${EASE} motion-safe:group-hover:scale-[1.04]`}
                   >
@@ -93,16 +94,20 @@ export default function EditorialFeature({ title, description, href, price, imag
           ))}
         </ul>
 
-        <div className="lg:grid lg:grid-cols-2 lg:gap-[26px]">
+        <div className="px-6 md:px-0 lg:grid lg:grid-cols-2 lg:gap-[26px]">
           <div className={`max-w-[44ch] lg:max-w-none lg:col-start-2 lg:pl-[13px] ${rise}`} style={delay(3)}>
             <h2 className="font-medium text-base uppercase tracking-[0.2em]">{title}</h2>
             {price !== null && <p className="mt-2 text-sm font-medium">{formatRupiah(price)}</p>}
             {description && <p className="mt-4 lg:mt-8 text-sm leading-relaxed">{t(description)}</p>}
+            {/* Efek 3D sama dengan tombol Daftar di navbar: bingkai diam, muka tombol bergeser. */}
             <Link
               href={href}
-              className={`mt-6 lg:mt-10 inline-flex items-center justify-center min-h-11 px-7 rounded-full border border-white bg-white text-black text-sm lg:text-xs font-semibold uppercase tracking-wider hover:bg-black hover:text-white transition-colors duration-200 ${FOCUS}`}
+              className={`group relative mt-6 lg:mt-10 inline-block text-sm lg:text-xs font-semibold uppercase tracking-wider ${FOCUS}`}
             >
-              {t("Belanja Sekarang")}
+              <span className="absolute inset-0 border border-current"></span>
+              <span className="flex min-h-12 items-center justify-center border border-white bg-white px-7 text-black transition-transform group-hover:-translate-x-1 group-hover:-translate-y-1 group-active:translate-x-0.5 group-active:translate-y-0.5 group-active:bg-gray-200 motion-reduce:transition-none">
+                {t("Belanja Sekarang")}
+              </span>
             </Link>
           </div>
         </div>
