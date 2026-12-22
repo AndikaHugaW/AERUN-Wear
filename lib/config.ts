@@ -71,9 +71,6 @@ export const HERO = {
 /** Slug produk di section "Produk Terbaru" beranda, sesuai urutan tampil. */
 export const NEWEST_PRODUCT_SLUGS = ["2", "1", "3"];
 
-/** Slug produk yang foto pertamanya tampil di kartu "Jaket Pre-Order" pada menu Produk. */
-export const PRE_ORDER_TILE_PRODUCT_SLUG = "3";
-
 /** Teks bawaan seed lama yang masih tersimpan di database; dianggap kosong di toko. */
 export const SEED_DESCRIPTION = "Deskripsi produk belum diisi. Ubah lewat halaman admin.";
 

@@ -251,12 +251,10 @@ export default function Navigation({
   customerName,
   wishlistCount,
   categories,
-  preOrderImage,
 }: {
   customerName: string | null;
   wishlistCount: number;
   categories: Taxonomy[];
-  preOrderImage: string | null;
 }) {
   const pathname = usePathname() ?? "/";
   const onHome = pathname === "/";
@@ -429,21 +427,26 @@ export default function Navigation({
                               </div>
                             </div>
                             <div className="flex-1 py-10 px-12">
-                              <div className="grid grid-cols-2 gap-8">
+                              <div className="grid grid-cols-2 gap-8 max-w-[752px]">
                                 {[
                                   { href: `/products?gender=${gender}`, label: "Koleksi Terbaru", image: null },
                                   {
                                     href: `/products?gender=${gender}&category=jaket`,
                                     label: "Jaket Pre-Order",
-                                    image: preOrderImage,
+                                    image: "/images/nav/jaket-pre-order.jpg",
                                   },
                                 ].map((tile) => (
                                   <Link
                                     key={tile.label}
                                     href={tile.href}
-                                    className="relative flex items-end aspect-[4/3] overflow-hidden p-6 bg-gradient-to-br from-gray-900 to-black text-2xl lg:text-3xl uppercase text-white hover:text-gray-300 transition-colors"
+                                    className="relative flex items-end aspect-[3/4] overflow-hidden p-6 bg-gradient-to-br from-gray-900 to-black text-2xl lg:text-3xl uppercase text-white hover:text-gray-300 transition-colors"
                                   >
-                                    {tile.image && <Image src={tile.image} alt="" fill sizes="33vw" className="object-cover" />}
+                                    {tile.image && (
+                                      <>
+                                        <Image src={tile.image} alt="" fill sizes="360px" className="object-cover" />
+                                        <span className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/80 to-transparent" />
+                                      </>
+                                    )}
                                     <span className="relative">{t(tile.label)}</span>
                                   </Link>
                                 ))}
