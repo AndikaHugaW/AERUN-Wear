@@ -52,19 +52,19 @@ export default function EditorialFeature({ title, description, href, image, prod
   return (
     <section
       ref={ref}
-      className="bg-black text-white pb-16 lg:pt-[190px] lg:pb-[110px] lg:grid lg:grid-cols-[calc(50%-24px)_minmax(0,1fr)] lg:items-start lg:gap-x-12 lg:pr-4"
+      className="bg-black text-white pb-16 lg:pt-[190px] lg:pb-[110px] lg:grid lg:grid-cols-[38%_minmax(0,1fr)] lg:items-start lg:gap-x-12 lg:pr-4"
     >
       <Link
         href={href}
         aria-label={`Lihat koleksi ${title}`}
-        className="relative block aspect-[4/5] overflow-hidden lg:aspect-auto lg:h-[900px] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
+        className="relative block aspect-[4/5] overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
       >
         <div
           className={`absolute inset-0 transition-[opacity,transform] duration-[900ms] ${EASE} motion-reduce:opacity-100 motion-reduce:scale-100 ${
             shown ? "opacity-100 scale-100" : "opacity-0 scale-[1.06]"
           }`}
         >
-          <Photo src={image} sizes="(min-width: 1024px) 50vw, 100vw" />
+          <Photo src={image} sizes="(min-width: 1024px) 38vw, 100vw" />
         </div>
       </Link>
 
@@ -77,11 +77,11 @@ export default function EditorialFeature({ title, description, href, image, prod
                 aria-label={`${product.name}, ${formatRupiah(product.price)}`}
                 className={`group block ${FOCUS}`}
               >
-                <div className="relative aspect-[5/8] lg:aspect-auto lg:h-[405px] w-full overflow-hidden">
+                <div className="relative aspect-[5/8] lg:aspect-[4/5] w-full overflow-hidden">
                   <div
                     className={`absolute inset-0 transition-transform duration-[600ms] ${EASE} motion-safe:group-hover:scale-[1.04]`}
                   >
-                    <Photo src={product.image} sizes="(min-width: 1024px) 24vw, 50vw" />
+                    <Photo src={product.image} sizes="(min-width: 1024px) 29vw, 50vw" />
                   </div>
                 </div>
               </Link>
