@@ -143,7 +143,17 @@ export default function HeroSection({ products }: { products: HeroProduct[] }) {
 
   return (
     <section ref={sectionRef} aria-label="Sorotan" className={`relative ${HERO_HEIGHT} overflow-hidden bg-black text-white`}>
-      <LiquidGlass {...lens} radius={GLASS_RADIUS} strength={0.06} depth={16} blur={6} edgeHighlight={0.4} shadow={false}>
+      {/* Library memasang will-change: filter, yang membuat filter dihitung ulang tiap frame dan halaman jadi berat. */}
+      <LiquidGlass
+        {...lens}
+        radius={GLASS_RADIUS}
+        strength={0.06}
+        depth={16}
+        blur={6}
+        edgeHighlight={0.4}
+        shadow={false}
+        className="[&>div]:!will-change-auto"
+      >
         <div className={`relative ${HERO_HEIGHT}`}>
           <HeroMedia image={HERO.image} imageMobile={HERO.imageMobile} video={HERO.video} />
         </div>
