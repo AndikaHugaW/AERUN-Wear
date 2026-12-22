@@ -11,6 +11,7 @@ type EditorialFeatureProps = {
   title: string;
   description: string;
   href: string;
+  price: number | null;
   image: string | null;
   products: EditorialProduct[];
 };
@@ -26,7 +27,7 @@ function Photo({ src, sizes }: { src: string | null; sizes: string }) {
 }
 
 /** Section editorial hitam: foto besar di kiri, dua produk di kanan atas, teks dan tombol di bawah produk kedua. */
-export default function EditorialFeature({ title, description, href, image, products }: EditorialFeatureProps) {
+export default function EditorialFeature({ title, description, href, price, image, products }: EditorialFeatureProps) {
   const ref = useRef<HTMLElement>(null);
   const [shown, setShown] = useState(false);
 
@@ -57,7 +58,7 @@ export default function EditorialFeature({ title, description, href, image, prod
       {/* Lebar 76% kolom + 18px = 38% lebar section, jadi foto 4:5 tidak terpotong; diletakkan di tengah kolom kiri. */}
       <Link
         href={href}
-        aria-label={`Lihat koleksi ${title}`}
+        aria-label={`Lihat ${title}`}
         className="relative block aspect-[4/5] overflow-hidden lg:w-[calc(76%+18px)] lg:justify-self-center focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
       >
         <div
@@ -93,7 +94,8 @@ export default function EditorialFeature({ title, description, href, image, prod
         <div className="lg:grid lg:grid-cols-2 lg:gap-[26px]">
           <div className={`max-w-[44ch] lg:max-w-none lg:col-start-2 lg:pl-[13px] ${rise}`} style={delay(3)}>
             <h2 className="font-medium text-base uppercase tracking-[0.2em]">{title}</h2>
-            <p className="mt-4 lg:mt-8 text-sm leading-relaxed">{description}</p>
+            {price !== null && <p className="mt-2 text-sm font-medium">{formatRupiah(price)}</p>}
+            {description && <p className="mt-4 lg:mt-8 text-sm leading-relaxed">{description}</p>}
             <Link
               href={href}
               className={`mt-6 lg:mt-10 inline-flex items-center justify-center min-h-11 px-7 rounded-full border border-white bg-white text-black text-sm lg:text-xs font-semibold uppercase tracking-wider hover:bg-black hover:text-white transition-colors duration-200 ${FOCUS}`}

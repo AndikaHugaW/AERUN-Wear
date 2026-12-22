@@ -37,9 +37,9 @@ export const MAX_IMAGE_MB = 5;
 export const CATEGORY_COVERS: Record<string, string> = {};
 
 /**
- * Isi section editorial di beranda. Foto diambil dari produk `productSlug` (urutan gambar di admin):
- * foto besar = gambar ke-3, dua kartu di kanan = gambar ke-1 dan ke-2.
- * Jika produk tidak ditemukan, kartu memakai produk unggulan dan foto besar tampil sebagai blok netral.
+ * Section editorial di beranda menampilkan produk `productSlug`: nama, harga, dan paragraf pertama deskripsinya,
+ * dengan foto besar = gambar ke-3 dan dua kartu di kanan = gambar ke-1 dan ke-2 (urutan gambar di admin).
+ * title, description, dan href hanya dipakai jika produk itu tidak ditemukan.
  */
 export const EDITORIAL_FEATURE = {
   title: "Jersey",

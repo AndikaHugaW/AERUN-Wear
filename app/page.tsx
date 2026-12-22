@@ -5,7 +5,7 @@ import ScrollReveal from "@/components/ScrollReveal";
 import CategoryStrip from "@/components/store/CategoryStrip";
 import EditorialFeature from "@/components/store/EditorialFeature";
 import ProductCard from "@/components/store/ProductCard";
-import { EDITORIAL_FEATURE } from "@/lib/config";
+import { EDITORIAL_FEATURE, SEED_DESCRIPTION } from "@/lib/config";
 import { getLatestPosts } from "@/lib/store/blog";
 import {
   getFeaturedProducts,
@@ -46,6 +46,16 @@ export default async function Home() {
   ]);
   const newest = products.filter((product) => !featured.some((f) => f.id === product.id)).slice(0, 3);
   const editorialImages = editorialDetail?.images.map((image) => image.url) ?? [];
+  const product = editorialDetail?.product;
+  const editorialText = product
+    ? {
+        title: product.name,
+        // Hanya paragraf pembuka; daftar fitur dan detail tetap di halaman produk.
+        description: product.description === SEED_DESCRIPTION ? "" : product.description.split(/\n\s*\n/)[0].trim(),
+        href: `/products/${product.slug}`,
+        price: product.price,
+      }
+    : { ...editorial, price: null };
   const editorialProducts = editorialDetail
     ? editorialImages.slice(0, 2).map((image) => ({
         slug: editorialDetail.product.slug,
@@ -90,7 +100,7 @@ export default async function Home() {
 
       {/* Editorial Section */}
       <div className="pt-16 md:pt-24 bg-white">
-        <EditorialFeature {...editorial} image={editorialImages[2] ?? null} products={editorialProducts} />
+        <EditorialFeature {...editorialText} image={editorialImages[2] ?? null} products={editorialProducts} />
       </div>
 
       {/* Newest Products Section */}
