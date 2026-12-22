@@ -55,6 +55,7 @@ export const EDITORIAL_FEATURE = {
  * - imageMobile: foto potret (±1080×1920) untuk layar kecil; null = pakai image.
  * - video: MP4 tanpa audio (≤8MB), mis. "/videos/hero.mp4"; null = hanya gambar.
  * Semua null = latar gradien gelap.
+ * productSlugs: produk di kartu kaca, bergantian sesuai urutan.
  */
 export const HERO = {
   image: "/images/hero/background hero 1.png" as string | null,
@@ -63,6 +64,7 @@ export const HERO = {
   eyebrow: "PRE-ORDER DIBUKA",
   title: "Koleksi Jaket AERUN",
   cta: { label: "Belanja Sekarang", href: "/products?availability=pre_order" },
+  productSlugs: ["1", "3"],
   ticker: ["PRE-ORDER JAKET DIBUKA", "JERSEY, CELANA & KAOS KAKI READY STOCK"],
 };
 

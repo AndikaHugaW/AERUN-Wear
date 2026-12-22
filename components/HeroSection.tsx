@@ -1,28 +1,35 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import { LiquidGlass } from "liquid-glass-web-react";
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import HeroMedia from "@/components/HeroMedia";
-import { HERO } from "@/lib/config";
+import { formatRupiah, HERO } from "@/lib/config";
 
-export type HeroProduct = { slug: string; name: string; image: string | null; preOrder: boolean };
+export type HeroProduct = { slug: string; name: string; price: number; image: string | null; preOrder: boolean };
 
 const FOCUS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
 
 const WORD_START_MS = 200;
 const WORD_STEP_MS = 70;
+const SLIDE_MS = 3000;
+const GLASS_RADIUS = 24;
+const HERO_HEIGHT = "h-[100svh] min-h-[560px]";
 
 const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
 
-/** Kartu produk kecil: ringkas satu baris di layar kecil, kartu bergambar di kanan bawah pada desktop. */
-function FeaturedCard({ product }: { product: HeroProduct }) {
+/** Isi kartu untuk satu produk: satu baris di layar kecil, bergambar besar pada desktop. */
+function ProductSlide({ product, active }: { product: HeroProduct; active: boolean }) {
   return (
     <Link
       href={`/products/${product.slug}`}
-      className={`hero-rise group flex items-center gap-3 self-start bg-[#1e1e1e]/85 p-2 pr-4 backdrop-blur-sm lg:block lg:w-[245px] lg:shrink-0 lg:self-end lg:pr-2 ${FOCUS}`}
-      style={delay(1000)}
+      className={`group flex items-center gap-3 rounded-2xl transition-[opacity,visibility] duration-500 [grid-area:1/1] motion-reduce:transition-none lg:block ${
+        active ? "opacity-100" : "invisible opacity-0"
+      } ${FOCUS}`}
     >
-      <div className="relative size-16 shrink-0 overflow-hidden bg-gray-200 lg:aspect-square lg:size-auto lg:w-full">
+      <div className="relative size-16 shrink-0 overflow-hidden rounded-2xl bg-gray-200 lg:aspect-square lg:size-auto lg:w-full">
         <div className="absolute inset-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.04]">
           {product.image ? (
             <Image src={product.image} alt={product.name} fill sizes="(min-width: 1024px) 229px, 64px" className="object-cover" />
@@ -34,15 +41,44 @@ function FeaturedCard({ product }: { product: HeroProduct }) {
           )}
         </div>
       </div>
-      <div className="min-w-0 lg:px-0.5 lg:pb-0.5 lg:pt-2.5">
-        <p className="text-[10px] font-bold uppercase tracking-[0.06em]">
-          {product.preOrder ? "Pre-Order" : "Tersedia Sekarang"}
+      <div className="min-w-0 flex-1 lg:px-1.5 lg:pb-1.5 lg:pt-3">
+        <p className="flex justify-between gap-3 text-[11px] font-bold">
+          <span className="uppercase tracking-[0.06em]">{product.preOrder ? "Pre-Order" : "Tersedia Sekarang"}</span>
+          <span className="whitespace-nowrap">{formatRupiah(product.price)}</span>
         </p>
-        <p className="mt-0.5 truncate text-[15px] font-medium leading-snug lg:line-clamp-2 lg:whitespace-normal">
-          {product.name}
-        </p>
+        <p className="mt-0.5 line-clamp-2 text-[15px] font-medium leading-snug">{product.name}</p>
       </div>
     </Link>
+  );
+}
+
+/** Kartu kaca yang berganti produk tiap 3 detik; berhenti saat disentuh kursor atau fokus keyboard. */
+function ProductCard({ products, cardRef }: { products: HeroProduct[]; cardRef: RefObject<HTMLDivElement> }) {
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused || products.length < 2) return;
+    const timer = setInterval(() => setActive((index) => (index + 1) % products.length), SLIDE_MS);
+    return () => clearInterval(timer);
+  }, [paused, products.length]);
+
+  return (
+    <div
+      ref={cardRef}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+      style={{ borderRadius: GLASS_RADIUS }}
+      className="w-full max-w-[340px] border border-white/30 bg-black/40 p-2 shadow-[0_8px_32px_rgba(0,0,0,0.25),inset_0_1px_1px_rgba(255,255,255,0.55),inset_0_0_14px_rgba(255,255,255,0.18)] lg:w-[260px] lg:shrink-0"
+    >
+      <div className="hero-rise grid" style={delay(400)}>
+        {products.map((product, index) => (
+          <ProductSlide key={product.slug} product={product} active={index === active} />
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -78,20 +114,46 @@ function Ticker({ items }: { items: string[] }) {
   );
 }
 
-export default function HeroSection({ product }: { product: HeroProduct | null }) {
+export default function HeroSection({ products }: { products: HeroProduct[] }) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [lens, setLens] = useState({ x: 0.5, y: 0.5, width: 1, height: 1 });
+
+  // Lensa kaca membiaskan foto hero, jadi posisinya harus selalu tepat di belakang kartu.
+  useEffect(() => {
+    const section = sectionRef.current;
+    const card = cardRef.current;
+    if (!section || !card) return;
+    const observer = new ResizeObserver(() => {
+      const outer = section.getBoundingClientRect();
+      const inner = card.getBoundingClientRect();
+      setLens({
+        x: (inner.left - outer.left + inner.width / 2) / outer.width,
+        y: (inner.top - outer.top + inner.height / 2) / outer.height,
+        width: inner.width,
+        height: inner.height,
+      });
+    });
+    [section, card, card.parentElement!].forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, []);
+
   const words = HERO.title.split(" ");
   const afterTitle = WORD_START_MS + words.length * WORD_STEP_MS;
 
   return (
-    <section aria-label="Sorotan" className="relative h-[100svh] min-h-[560px] overflow-hidden bg-black text-white">
-      <HeroMedia image={HERO.image} imageMobile={HERO.imageMobile} video={HERO.video} />
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-black/35 via-black/10 to-black/55" />
+    <section ref={sectionRef} aria-label="Sorotan" className={`relative ${HERO_HEIGHT} overflow-hidden bg-black text-white`}>
+      <LiquidGlass {...lens} radius={GLASS_RADIUS} strength={0.06} depth={16} blur={6} edgeHighlight={0.4} shadow={false}>
+        <div className={`relative ${HERO_HEIGHT}`}>
+          <HeroMedia image={HERO.image} imageMobile={HERO.imageMobile} video={HERO.video} />
+        </div>
+      </LiquidGlass>
 
       {/* Desktop: teks kiri dan kartu kanan rata bawah, 24px di atas ticker. */}
       <div className="absolute inset-x-0 bottom-10 z-10 flex flex-col gap-6 px-5 pb-6 lg:flex-row-reverse lg:items-end lg:justify-between lg:px-10">
-        {product && <FeaturedCard product={product} />}
+        {products.length > 0 && <ProductCard products={products} cardRef={cardRef} />}
 
-        <div className="max-w-3xl">
+        <div className="max-w-3xl [text-shadow:0_1px_14px_rgba(0,0,0,0.55)]">
           <p className="hero-rise text-[13px] font-bold uppercase tracking-[0.08em]" style={delay(afterTitle)}>
             {HERO.eyebrow}
           </p>
@@ -110,7 +172,7 @@ export default function HeroSection({ product }: { product: HeroProduct | null }
           </h1>
           <Link
             href={HERO.cta.href}
-            className={`hero-rise mt-5 inline-flex h-11 items-center justify-center border border-white bg-white px-5 text-xs font-bold uppercase tracking-[0.08em] text-black transition-colors duration-200 hover:bg-transparent hover:text-white lg:h-10 ${FOCUS}`}
+            className={`hero-rise mt-5 inline-flex h-11 items-center justify-center border border-white bg-white px-5 [text-shadow:none] text-xs font-bold uppercase tracking-[0.08em] text-black transition-colors duration-200 hover:bg-transparent hover:text-white lg:h-10 ${FOCUS}`}
             style={delay(afterTitle + 120)}
           >
             {HERO.cta.label}

@@ -5,7 +5,7 @@ import ScrollReveal from "@/components/ScrollReveal";
 import CategoryStrip from "@/components/store/CategoryStrip";
 import EditorialFeature from "@/components/store/EditorialFeature";
 import ProductCard from "@/components/store/ProductCard";
-import { EDITORIAL_FEATURE, SEED_DESCRIPTION } from "@/lib/config";
+import { EDITORIAL_FEATURE, HERO, SEED_DESCRIPTION } from "@/lib/config";
 import { getLatestPosts } from "@/lib/store/blog";
 import {
   getFeaturedProducts,
@@ -69,21 +69,21 @@ export default async function Home() {
         price,
         image: imageUrl === PLACEHOLDER_IMAGE ? null : imageUrl,
       }));
-  // Produk unggulan bergambar lebih dulu, lalu produk terbaru bergambar, lalu produk pertama yang ada.
-  const candidates = [...featured, ...products];
-  const spotlight = candidates.find((product) => product.imageUrl !== PLACEHOLDER_IMAGE) ?? candidates[0];
-  const heroProduct = spotlight
-    ? {
-        slug: spotlight.slug,
-        name: spotlight.name,
-        image: spotlight.imageUrl === PLACEHOLDER_IMAGE ? null : spotlight.imageUrl,
-        preOrder: spotlight.availability === "pre_order",
-      }
-    : null;
+  const heroProducts = HERO.productSlugs.flatMap((slug) => {
+    const item = products.find((p) => p.slug === slug);
+    if (!item) return [];
+    return {
+      slug,
+      name: item.name,
+      price: item.price,
+      image: item.imageUrl === PLACEHOLDER_IMAGE ? null : item.imageUrl,
+      preOrder: item.availability === "pre_order",
+    };
+  });
 
   return (
     <main className="min-h-screen overflow-x-clip">
-      <HeroSection product={heroProduct} />
+      <HeroSection products={heroProducts} />
 
       {/* Product Strip Section */}
       <section className="pt-16 md:pt-24 bg-white">
