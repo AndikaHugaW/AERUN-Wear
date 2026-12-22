@@ -36,11 +36,13 @@ export const MAX_IMAGE_MB = 5;
  */
 export const CATEGORY_COVERS: Record<string, string> = {};
 
-/** Foto kartu di section Style beranda per slug style. Path di public/; slug tanpa foto tampil sebagai blok netral. */
+/** Foto kartu di section Style beranda per slug style. Path di public/, rasio 4:5; slug tanpa foto tampil sebagai blok netral. */
 export const STYLE_COVERS: Record<string, string> = {
   "new-arrivals": "/images/nav/koleksi-terbaru.jpg",
   sports: "/images/styles/sports.jpg",
   lifestyle: "/images/styles/lifestyle.jpg",
+  // Style ini tampil dengan nama "Limited Edition".
+  "best-seller": "/images/nav/jaket-pre-order.jpg",
 };
 
 /**

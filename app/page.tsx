@@ -148,19 +148,19 @@ export default async function Home() {
               <div className="w-full h-px bg-gray-300 mb-8 md:mb-12"></div>
             </ScrollReveal>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 md:gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
               {styles.map((style, index) => (
                 <ScrollReveal key={style.slug} direction="up" delay={0.1 * (index + 1)} duration={0.5}>
                   <Link href={`/products?style=${style.slug}`} className="group block">
-                    <div className="aspect-[4/3] rounded-lg overflow-hidden">
+                    <div className="aspect-[4/5] rounded-lg overflow-hidden">
                       <div className="relative h-full bg-gradient-to-br from-gray-100 to-gray-200 group-hover:scale-105 transition-transform duration-300">
                         {STYLE_COVERS[style.slug] && (
                           <Image
                             src={STYLE_COVERS[style.slug]}
                             alt=""
                             fill
-                            sizes="(min-width: 640px) 50vw, 100vw"
-                            className="object-cover object-top"
+                            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                            className="object-cover"
                           />
                         )}
                       </div>
