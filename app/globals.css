@@ -35,6 +35,13 @@ body:has(dialog[open]) {
   overflow: hidden;
 }
 
+/* Di bawah lg menu navbar menutup satu layar penuh. */
+@media (max-width: 1023px) {
+  body:has(#mobile-menu) {
+    overflow: hidden;
+  }
+}
+
 /* Hide scrollbar for Chrome, Safari and Opera */
 .scrollbar-hide::-webkit-scrollbar {
   display: none;

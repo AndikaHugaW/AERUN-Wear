@@ -135,10 +135,12 @@ function AccountButtons({
   customerName,
   plain = false,
   light = false,
+  onOpenAuth,
 }: {
   customerName: string | null;
   plain?: boolean;
   light?: boolean;
+  onOpenAuth?: () => void;
 }) {
   const router = useRouter();
   const t = useT();
@@ -166,8 +168,10 @@ function AccountButtons({
     );
   }
 
-  const openAuth = (mode: AuthMode) =>
+  const openAuth = (mode: AuthMode) => {
     router.push(authHref(window.location.pathname + window.location.search, mode), { scroll: false });
+    onOpenAuth?.();
+  };
 
   if (plain) {
     return (
@@ -264,6 +268,7 @@ export default function Navigation({
   const [searchOpen, setSearchOpen] = useState(false);
   const [overDark, setOverDark] = useState(onHome);
   const headerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [gender, setGender] = useState<GenderTab>("men");
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -318,6 +323,15 @@ export default function Navigation({
   return (
     <header
       ref={headerRef}
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || !mobileOpen) return;
+        setMobileOpen(false);
+        menuButtonRef.current?.focus();
+      }}
+      onBlur={(e) => {
+        // Fokus keyboard tidak boleh pindah ke halaman yang tertutup menu.
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setMobileOpen(false);
+      }}
       className={`${onHome ? "fixed inset-x-0" : "sticky"} top-0 z-50 transition-colors duration-[250ms] motion-reduce:transition-none ${
         panelOpen ? "bg-white text-gray-900" : light ? "text-white" : "text-gray-900"
       }`}
@@ -506,6 +520,7 @@ export default function Navigation({
               </div>
             )}
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() => setMobileOpen((open) => !open)}
               className={`${onHome ? "lg:hidden" : "xl:hidden"} ${iconClass(light)}`}
@@ -537,25 +552,32 @@ export default function Navigation({
       )}
 
       {mobileOpen && (
-        <div id="mobile-menu" className={`${onHome ? "lg:hidden" : "xl:hidden"} border-t border-gray-200 bg-white text-gray-900`}>
-          <div className="px-6 py-4 space-y-4">
+        <div
+          id="mobile-menu"
+          className={`${onHome ? "lg:hidden max-lg:top-20" : "xl:hidden max-lg:top-16"} max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:overflow-y-auto border-t border-gray-200 bg-white text-gray-900`}
+        >
+          <div className={`flex min-h-full flex-col gap-8 py-6 ${onHome ? "px-5" : "px-6 sm:px-8"}`}>
             <SearchForm onDone={() => setMobileOpen(false)} />
-            <div className="flex items-center justify-between lg:hidden">
-              <AccountButtons customerName={customerName} />
+            <nav aria-label="Menu" className="lg:hidden">
+              <ul>
+                {NAV_ITEMS.map((item) => (
+                  <li key={item.href} className="border-b border-gray-200">
+                    <Link
+                      href={item.href}
+                      onClick={() => setMobileOpen(false)}
+                      aria-current={pathname === item.href ? "page" : undefined}
+                      className={`block py-4 text-2xl uppercase ${isActive(item.href) ? "font-bold" : "font-light"}`}
+                    >
+                      {t(item.label)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <div className="mt-auto flex items-center justify-between lg:hidden">
+              <AccountButtons customerName={customerName} onOpenAuth={() => setMobileOpen(false)} />
               <LanguageSwitch />
             </div>
-            <ul className={`space-y-1 ${onHome ? "" : "md:hidden"}`}>
-              {NAV_ITEMS.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className={`block py-2 text-sm ${isActive(item.href) ? "font-bold" : "font-light"}`}
-                  >
-                    {t(item.label)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
           </div>
         </div>
       )}
