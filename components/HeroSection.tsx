@@ -44,7 +44,7 @@ function ProductSlide({ product, active }: { product: HeroProduct; active: boole
         </div>
       </div>
       <div className="px-1.5 pb-1.5 pt-3">
-        <p className="flex flex-wrap justify-between gap-x-3 text-[11px]">
+        <p className="flex flex-col text-[11px] lg:flex-row lg:justify-between lg:gap-3">
           <span className="uppercase tracking-[0.06em]">{product.preOrder ? "Pre-Order" : t("Tersedia Sekarang")}</span>
           <span className="whitespace-nowrap">{formatRupiah(product.price)}</span>
         </p>
@@ -73,7 +73,7 @@ function ProductCard({ products, cardRef }: { products: HeroProduct[]; cardRef: 
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
       style={{ borderRadius: GLASS_RADIUS }}
-      className="w-[clamp(160px,28svh,260px)] border border-white/30 bg-black/40 p-2 shadow-[0_8px_32px_rgba(0,0,0,0.25),inset_0_1px_1px_rgba(255,255,255,0.55),inset_0_0_14px_rgba(255,255,255,0.18)] lg:w-[260px] lg:shrink-0"
+      className="mr-2.5 w-[clamp(140px,22svh,190px)] self-end border border-white/30 bg-black/40 p-2 shadow-[0_8px_32px_rgba(0,0,0,0.25),inset_0_1px_1px_rgba(255,255,255,0.55),inset_0_0_14px_rgba(255,255,255,0.18)] lg:mr-0 lg:w-[260px] lg:shrink-0"
     >
       <div className="hero-rise grid" style={delay(400)}>
         {products.map((product, index) => (
