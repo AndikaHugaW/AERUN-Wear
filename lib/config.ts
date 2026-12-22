@@ -36,13 +36,17 @@ export const MAX_IMAGE_MB = 5;
  */
 export const CATEGORY_COVERS: Record<string, string> = {};
 
-/** Isi section editorial di beranda. Foto: path di public/, mis. "/images/editorial/sport.jpg". Null = blok netral. */
-export const EDITORIAL_FEATURE: { title: string; description: string; href: string; image: string | null } = {
+/**
+ * Isi section editorial di beranda. Foto diambil dari produk `productSlug` (urutan gambar di admin):
+ * foto besar = gambar ke-3, dua kartu di kanan = gambar ke-1 dan ke-2.
+ * Jika produk tidak ditemukan, kartu memakai produk unggulan dan foto besar tampil sebagai blok netral.
+ */
+export const EDITORIAL_FEATURE = {
   title: "Jersey",
   description:
     "Jersey lari untuk latihan harian sampai hari lomba. Semuanya ready stock, jadi kamu tinggal pilih warna dan ukuran. Temukan yang pas untuk lari berikutnya.",
   href: "/products?category=jersey",
-  image: null,
+  productSlug: "4",
 };
 
 /**

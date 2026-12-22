@@ -9,6 +9,7 @@ import { EDITORIAL_FEATURE } from "@/lib/config";
 import { getLatestPosts } from "@/lib/store/blog";
 import {
   getFeaturedProducts,
+  getProductBySlug,
   listCategories,
   listProducts,
   listStyles,
@@ -31,20 +32,33 @@ async function orEmpty<T>(query: Promise<T[]>): Promise<T[]> {
 }
 
 export default async function Home() {
-  const [featured, products, articles, categories, styles] = await Promise.all([
+  const { productSlug, ...editorial } = EDITORIAL_FEATURE;
+  const [featured, products, articles, categories, styles, editorialDetail] = await Promise.all([
     orEmpty(getFeaturedProducts(6)),
     orEmpty(listProducts(parseProductFilters({ sort: "newest" }))),
     orEmpty(getLatestPosts(3)),
     orEmpty(listCategories()),
     orEmpty(listStyles()),
+    getProductBySlug(productSlug).catch((error) => {
+      console.error("Home query failed:", error);
+      return null;
+    }),
   ]);
   const newest = products.filter((product) => !featured.some((f) => f.id === product.id)).slice(0, 3);
-  const editorialProducts = featured.slice(0, 2).map(({ slug, name, price, imageUrl }) => ({
-    slug,
-    name,
-    price,
-    image: imageUrl === PLACEHOLDER_IMAGE ? null : imageUrl,
-  }));
+  const editorialImages = editorialDetail?.images.map((image) => image.url) ?? [];
+  const editorialProducts = editorialDetail
+    ? editorialImages.slice(0, 2).map((image) => ({
+        slug: editorialDetail.product.slug,
+        name: editorialDetail.product.name,
+        price: editorialDetail.product.price,
+        image,
+      }))
+    : featured.slice(0, 2).map(({ slug, name, price, imageUrl }) => ({
+        slug,
+        name,
+        price,
+        image: imageUrl === PLACEHOLDER_IMAGE ? null : imageUrl,
+      }));
   // Produk unggulan bergambar lebih dulu, lalu produk terbaru bergambar, lalu produk pertama yang ada.
   const candidates = [...featured, ...products];
   const spotlight = candidates.find((product) => product.imageUrl !== PLACEHOLDER_IMAGE) ?? candidates[0];
@@ -76,7 +90,7 @@ export default async function Home() {
 
       {/* Editorial Section */}
       <div className="pt-16 md:pt-24 bg-white">
-        <EditorialFeature {...EDITORIAL_FEATURE} products={editorialProducts} />
+        <EditorialFeature {...editorial} image={editorialImages[2] ?? null} products={editorialProducts} />
       </div>
 
       {/* Newest Products Section */}

@@ -71,7 +71,7 @@ export default function EditorialFeature({ title, description, href, image, prod
       <div className="flex flex-col gap-12 lg:gap-[50px] px-6 sm:px-8 pt-3 lg:p-0">
         <ul className="grid grid-cols-2 gap-3 lg:gap-[26px]">
           {products.map((product, index) => (
-            <li key={product.slug} className={rise} style={delay(index + 1)}>
+            <li key={`${product.slug}-${index}`} className={rise} style={delay(index + 1)}>
               <Link
                 href={`/products/${product.slug}`}
                 aria-label={`${product.name}, ${formatRupiah(product.price)}`}
