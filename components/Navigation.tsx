@@ -427,13 +427,13 @@ export default function Navigation({
                               </div>
                             </div>
                             <div className="flex-1 py-10 px-12">
-                              {/* Kolom 16:15 membuat foto 4:5 dan 3:4 sama tinggi tanpa terpotong. Foto wanita belum ada: tampil blok gelap. */}
+                              {/* Kolom 16:15 membuat foto 4:5 dan 3:4 sama tinggi tanpa terpotong. Kartu tanpa foto tampil sebagai blok gelap. */}
                               <div className="grid grid-cols-[16fr_15fr] gap-8 max-w-[776px]">
                                 {[
                                   {
                                     href: `/products?gender=${gender}`,
                                     label: "Koleksi Terbaru",
-                                    image: gender === "men" ? "/images/nav/koleksi-terbaru.jpg" : null,
+                                    image: gender === "men" ? "/images/nav/koleksi-terbaru.jpg" : "/images/nav/koleksi-terbaru-wanita.jpg",
                                     aspect: "aspect-[4/5]",
                                   },
                                   {
