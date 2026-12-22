@@ -57,7 +57,7 @@ export const EDITORIAL_FEATURE = {
  * Semua null = latar gradien gelap.
  */
 export const HERO = {
-  image: null as string | null,
+  image: "/images/hero/background hero 1.png" as string | null,
   imageMobile: null as string | null,
   video: null as string | null,
   eyebrow: "PRE-ORDER DIBUKA",
