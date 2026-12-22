@@ -261,7 +261,7 @@ function SearchForm({ onDone, autoFocus = false }: { onDone?: () => void; autoFo
         router.push(q ? `/products?q=${encodeURIComponent(q)}` : "/products");
         onDone?.();
       }}
-      className="flex items-center bg-gray-100 rounded-full p-1 pl-4 max-lg:has-[input:focus]:ring-2 max-lg:has-[input:focus]:ring-black"
+      className="flex items-center bg-gray-100 rounded-full p-1 pl-4 max-lg:rounded-none max-lg:border max-lg:border-gray-900 max-lg:bg-transparent max-lg:p-0 max-lg:pl-4 max-lg:has-[input:focus]:ring-2 max-lg:has-[input:focus]:ring-black"
     >
       <input
         type="search"
@@ -272,7 +272,7 @@ function SearchForm({ onDone, autoFocus = false }: { onDone?: () => void; autoFo
         autoFocus={autoFocus}
         className="bg-transparent border-none outline-none text-sm w-full text-gray-600 placeholder-gray-400 max-lg:self-stretch max-lg:text-base max-lg:placeholder-gray-600"
       />
-      <button type="submit" className="bg-black hover:bg-gray-800 text-white p-2 max-lg:p-3.5 rounded-full transition-colors" aria-label={t("Cari")}>
+      <button type="submit" className="bg-black hover:bg-gray-800 text-white p-2 max-lg:p-3.5 max-lg:bg-transparent max-lg:text-gray-900 rounded-full transition-colors" aria-label={t("Cari")}>
         <SearchIcon className="w-4 h-4" />
       </button>
     </form>
