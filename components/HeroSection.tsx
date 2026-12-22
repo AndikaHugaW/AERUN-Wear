@@ -16,39 +16,39 @@ const FOCUS =
 const WORD_START_MS = 200;
 const WORD_STEP_MS = 70;
 const SLIDE_MS = 3000;
-const GLASS_RADIUS = 24;
+const GLASS_RADIUS = 12;
 const HERO_HEIGHT = "h-[100svh] min-h-[560px]";
 
 const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
 
-/** Isi kartu untuk satu produk: satu baris di layar kecil, bergambar besar pada desktop. */
+/** Isi kartu untuk satu produk: foto di atas, keterangan di bawahnya. */
 function ProductSlide({ product, active }: { product: HeroProduct; active: boolean }) {
   const t = useT();
   return (
     <Link
       href={`/products/${product.slug}`}
-      className={`group flex items-center gap-3 rounded-2xl transition-[opacity,visibility] duration-500 [grid-area:1/1] motion-reduce:transition-none lg:block ${
+      className={`group block rounded transition-[opacity,visibility] duration-500 [grid-area:1/1] motion-reduce:transition-none ${
         active ? "opacity-100" : "invisible opacity-0"
       } ${FOCUS}`}
     >
-      <div className="relative size-16 shrink-0 overflow-hidden rounded-2xl bg-gray-200 lg:aspect-square lg:size-auto lg:w-full">
+      <div className="relative aspect-square overflow-hidden rounded bg-gray-200">
         <div className="absolute inset-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.04]">
           {product.image ? (
-            <Image src={product.image} alt={product.name} fill sizes="(min-width: 1024px) 229px, 64px" className="object-cover" />
+            <Image src={product.image} alt={product.name} fill sizes="242px" className="object-cover" />
           ) : (
             // Foto produk belum diunggah: blok netral sampai ada foto.
-            <span className="flex h-full items-center justify-center text-[10px] font-bold tracking-[0.2em] text-gray-400 lg:text-base">
+            <span className="flex h-full items-center justify-center text-base tracking-[0.2em] text-gray-400">
               AERUN
             </span>
           )}
         </div>
       </div>
-      <div className="min-w-0 flex-1 lg:px-1.5 lg:pb-1.5 lg:pt-3">
-        <p className="flex justify-between gap-3 text-[11px] font-bold">
+      <div className="px-1.5 pb-1.5 pt-3">
+        <p className="flex flex-wrap justify-between gap-x-3 text-[11px]">
           <span className="uppercase tracking-[0.06em]">{product.preOrder ? "Pre-Order" : t("Tersedia Sekarang")}</span>
           <span className="whitespace-nowrap">{formatRupiah(product.price)}</span>
         </p>
-        <p className="mt-0.5 line-clamp-2 text-[15px] font-medium leading-snug">{product.name}</p>
+        <p className="mt-0.5 line-clamp-2 text-[15px] leading-snug">{product.name}</p>
       </div>
     </Link>
   );
@@ -73,7 +73,7 @@ function ProductCard({ products, cardRef }: { products: HeroProduct[]; cardRef: 
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
       style={{ borderRadius: GLASS_RADIUS }}
-      className="w-full max-w-[340px] border border-white/30 bg-black/40 p-2 shadow-[0_8px_32px_rgba(0,0,0,0.25),inset_0_1px_1px_rgba(255,255,255,0.55),inset_0_0_14px_rgba(255,255,255,0.18)] lg:w-[260px] lg:shrink-0"
+      className="w-[clamp(160px,28svh,260px)] border border-white/30 bg-black/40 p-2 shadow-[0_8px_32px_rgba(0,0,0,0.25),inset_0_1px_1px_rgba(255,255,255,0.55),inset_0_0_14px_rgba(255,255,255,0.18)] lg:w-[260px] lg:shrink-0"
     >
       <div className="hero-rise grid" style={delay(400)}>
         {products.map((product, index) => (
