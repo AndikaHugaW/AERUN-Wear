@@ -68,6 +68,9 @@ export const HERO = {
   ticker: ["PRE-ORDER JAKET DIBUKA", "JERSEY, CELANA & KAOS KAKI READY STOCK"],
 };
 
+/** Slug produk di section "Produk Terbaru" beranda, sesuai urutan tampil. */
+export const NEWEST_PRODUCT_SLUGS = ["2", "1", "3"];
+
 /** Teks bawaan seed lama yang masih tersimpan di database; dianggap kosong di toko. */
 export const SEED_DESCRIPTION = "Deskripsi produk belum diisi. Ubah lewat halaman admin.";
 

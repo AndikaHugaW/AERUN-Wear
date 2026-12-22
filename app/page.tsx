@@ -5,7 +5,7 @@ import ScrollReveal from "@/components/ScrollReveal";
 import CategoryStrip from "@/components/store/CategoryStrip";
 import EditorialFeature from "@/components/store/EditorialFeature";
 import ProductCard from "@/components/store/ProductCard";
-import { EDITORIAL_FEATURE, HERO, SEED_DESCRIPTION } from "@/lib/config";
+import { EDITORIAL_FEATURE, HERO, NEWEST_PRODUCT_SLUGS, SEED_DESCRIPTION } from "@/lib/config";
 import { getDateFormatter, getT } from "@/lib/i18n/server";
 import { getLatestPosts } from "@/lib/store/blog";
 import {
@@ -45,7 +45,7 @@ export default async function Home() {
       return null;
     }),
   ]);
-  const newest = products.filter((product) => !featured.some((f) => f.id === product.id)).slice(0, 3);
+  const newest = NEWEST_PRODUCT_SLUGS.flatMap((slug) => products.find((product) => product.slug === slug) ?? []);
   const editorialImages = editorialDetail?.images.map((image) => image.url) ?? [];
   const product = editorialDetail?.product;
   const editorialText = product
