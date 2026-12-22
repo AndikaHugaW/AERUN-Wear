@@ -31,6 +31,7 @@ const pavelt = localFont({
 export const generateMetadata = (): Metadata => ({
   title: STORE_NAME,
   description: getT()("Pakaian lari: jersey, celana, dan kaos kaki ready stock, serta jaket pre-order."),
+  icons: { icon: "/favicon/favicon.svg" },
 });
 
 export default async function RootLayout({
