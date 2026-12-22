@@ -427,7 +427,7 @@ export default function Navigation({
                               </div>
                             </div>
                             <div className="flex-1 py-10 px-12">
-                              {/* Kolom 16:15 membuat foto 4:5 dan 3:4 sama tinggi tanpa terpotong. Kartu tanpa foto tampil sebagai blok gelap. */}
+                              {/* Kolom 16:15 membuat foto 4:5 dan 3:4 sama tinggi tanpa terpotong. */}
                               <div className="grid grid-cols-[16fr_15fr] gap-8 max-w-[776px]">
                                 {[
                                   {
@@ -436,24 +436,27 @@ export default function Navigation({
                                     image: gender === "men" ? "/images/nav/koleksi-terbaru.jpg" : "/images/nav/koleksi-terbaru-wanita.jpg",
                                     aspect: "aspect-[4/5]",
                                   },
-                                  {
-                                    href: `/products?gender=${gender}&category=jaket`,
-                                    label: "Jaket Pre-Order",
-                                    image: gender === "men" ? "/images/nav/jaket-pre-order.jpg" : null,
-                                    aspect: "aspect-[3/4]",
-                                  },
+                                  gender === "men"
+                                    ? {
+                                        href: "/products?gender=men&category=jaket",
+                                        label: "Jaket Pre-Order",
+                                        image: "/images/nav/jaket-pre-order.jpg",
+                                        aspect: "aspect-[3/4]",
+                                      }
+                                    : {
+                                        href: "/products?gender=women&category=jersey",
+                                        label: "Best Seller",
+                                        image: "/images/nav/best-seller-wanita.jpg",
+                                        aspect: "aspect-[3/4]",
+                                      },
                                 ].map((tile) => (
                                   <Link
                                     key={tile.label}
                                     href={tile.href}
-                                    className={`relative flex items-end ${tile.aspect} overflow-hidden p-6 bg-gradient-to-br from-gray-900 to-black text-2xl lg:text-3xl uppercase text-white hover:text-gray-300 transition-colors`}
+                                    className={`relative flex items-end ${tile.aspect} overflow-hidden p-6 text-2xl lg:text-3xl uppercase text-white hover:text-gray-300 transition-colors`}
                                   >
-                                    {tile.image && (
-                                      <>
-                                        <Image src={tile.image} alt="" fill sizes="384px" className="object-cover" />
-                                        <span className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/80 to-transparent" />
-                                      </>
-                                    )}
+                                    <Image src={tile.image} alt="" fill sizes="384px" className="object-cover" />
+                                    <span className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/80 to-transparent" />
                                     <span className="relative">{t(tile.label)}</span>
                                   </Link>
                                 ))}
