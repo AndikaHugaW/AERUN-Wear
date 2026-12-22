@@ -5,7 +5,7 @@ import ScrollReveal from "@/components/ScrollReveal";
 import CategoryStrip from "@/components/store/CategoryStrip";
 import EditorialFeature from "@/components/store/EditorialFeature";
 import ProductCard from "@/components/store/ProductCard";
-import { EDITORIAL_FEATURE, HERO, NEWEST_PRODUCT_SLUGS, SEED_DESCRIPTION } from "@/lib/config";
+import { EDITORIAL_FEATURE, HERO, NEWEST_PRODUCT_SLUGS, SEED_DESCRIPTION, STYLE_COVERS } from "@/lib/config";
 import { getDateFormatter, getT } from "@/lib/i18n/server";
 import { getLatestPosts } from "@/lib/store/blog";
 import {
@@ -153,7 +153,17 @@ export default async function Home() {
                 <ScrollReveal key={style.slug} direction="up" delay={0.1 * (index + 1)} duration={0.5}>
                   <Link href={`/products?style=${style.slug}`} className="group block">
                     <div className="aspect-[4/3] rounded-lg overflow-hidden">
-                      <div className="h-full bg-gradient-to-br from-gray-100 to-gray-200 group-hover:scale-105 transition-transform duration-300" />
+                      <div className="relative h-full bg-gradient-to-br from-gray-100 to-gray-200 group-hover:scale-105 transition-transform duration-300">
+                        {STYLE_COVERS[style.slug] && (
+                          <Image
+                            src={STYLE_COVERS[style.slug]}
+                            alt=""
+                            fill
+                            sizes="(min-width: 640px) 50vw, 100vw"
+                            className="object-cover object-top"
+                          />
+                        )}
+                      </div>
                     </div>
                     <div className="mt-4">
                       <p className="text-xs text-gray-400 mb-2">{String(index + 1).padStart(2, "0")}</p>

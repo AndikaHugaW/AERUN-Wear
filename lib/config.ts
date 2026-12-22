@@ -36,6 +36,11 @@ export const MAX_IMAGE_MB = 5;
  */
 export const CATEGORY_COVERS: Record<string, string> = {};
 
+/** Foto kartu di section Style beranda per slug style. Path di public/; slug tanpa foto tampil sebagai blok netral. */
+export const STYLE_COVERS: Record<string, string> = {
+  "new-arrivals": "/images/nav/koleksi-terbaru.jpg",
+};
+
 /**
  * Section editorial di beranda menampilkan produk `productSlug`: nama, harga, dan paragraf pertama deskripsinya,
  * dengan foto besar = gambar ke-3 dan dua kartu di kanan = gambar ke-1 dan ke-2 (urutan gambar di admin).
