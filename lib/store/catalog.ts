@@ -233,6 +233,15 @@ export async function getFeaturedProducts(limit = 6): Promise<ProductCardData[]>
   return rows.map(toCard);
 }
 
+/** Foto pertama produk, atau null jika produk tidak aktif atau belum punya foto. */
+export async function getProductImage(slug: string): Promise<string | null> {
+  const [row] = await getDb()
+    .select({ imageUrl: firstImageUrl })
+    .from(products)
+    .where(and(eq(products.slug, slug), eq(products.isActive, true)));
+  return row?.imageUrl ?? null;
+}
+
 export async function getWishlistProducts(customerId: string): Promise<ProductCardData[]> {
   const rows = await getDb()
     .select(cardColumns())

@@ -251,10 +251,12 @@ export default function Navigation({
   customerName,
   wishlistCount,
   categories,
+  preOrderImage,
 }: {
   customerName: string | null;
   wishlistCount: number;
   categories: Taxonomy[];
+  preOrderImage: string | null;
 }) {
   const pathname = usePathname() ?? "/";
   const onHome = pathname === "/";
@@ -429,15 +431,20 @@ export default function Navigation({
                             <div className="flex-1 py-10 px-12">
                               <div className="grid grid-cols-2 gap-8">
                                 {[
-                                  { href: `/products?gender=${gender}`, label: "Koleksi Terbaru" },
-                                  { href: `/products?gender=${gender}&category=jaket`, label: "Jaket Pre-Order" },
+                                  { href: `/products?gender=${gender}`, label: "Koleksi Terbaru", image: null },
+                                  {
+                                    href: `/products?gender=${gender}&category=jaket`,
+                                    label: "Jaket Pre-Order",
+                                    image: preOrderImage,
+                                  },
                                 ].map((tile) => (
                                   <Link
                                     key={tile.label}
                                     href={tile.href}
-                                    className="flex items-end aspect-[4/3] p-6 bg-gradient-to-br from-gray-900 to-black text-2xl lg:text-3xl uppercase text-white hover:text-gray-300 transition-colors"
+                                    className="relative flex items-end aspect-[4/3] overflow-hidden p-6 bg-gradient-to-br from-gray-900 to-black text-2xl lg:text-3xl uppercase text-white hover:text-gray-300 transition-colors"
                                   >
-                                    {t(tile.label)}
+                                    {tile.image && <Image src={tile.image} alt="" fill sizes="33vw" className="object-cover" />}
+                                    <span className="relative">{t(tile.label)}</span>
                                   </Link>
                                 ))}
                               </div>

@@ -6,9 +6,9 @@ import Footer from "@/components/Footer";
 import { LocaleProvider } from "@/components/LocaleProvider";
 import AuthModal from "@/components/store/AuthModal";
 import { getCurrentCustomer } from "@/lib/auth/customer-session";
-import { STORE_NAME } from "@/lib/config";
+import { PRE_ORDER_TILE_PRODUCT_SLUG, STORE_NAME } from "@/lib/config";
 import { getLocale, getT } from "@/lib/i18n/server";
-import { countWishlist, listCategories } from "@/lib/store/catalog";
+import { countWishlist, getProductImage, listCategories } from "@/lib/store/catalog";
 import localFont from "next/font/local";
 
 const satoshi = localFont({
@@ -39,7 +39,11 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [customer, categories] = await Promise.all([getCurrentCustomer(), listCategories()]);
+  const [customer, categories, preOrderImage] = await Promise.all([
+    getCurrentCustomer(),
+    listCategories(),
+    getProductImage(PRE_ORDER_TILE_PRODUCT_SLUG),
+  ]);
   const wishlistCount = customer ? await countWishlist(customer.id) : 0;
   const locale = getLocale();
   return (
@@ -51,6 +55,7 @@ export default async function RootLayout({
             customerName={customer?.name ?? null}
             wishlistCount={wishlistCount}
             categories={categories}
+            preOrderImage={preOrderImage}
           />
           <div id="konten">{children}</div>
           <Footer categories={categories} />
