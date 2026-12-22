@@ -1,16 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLocale } from "@/components/LocaleProvider";
 import { removeFromCart, setVoucherCode, useCartItems, useHydrated, type StoredCartItem } from "@/lib/cart/store";
 import { getCartSummary } from "@/lib/store/actions";
 import type { CartSummary } from "@/lib/store/cart";
 
 /**
- * Mengambil ringkasan keranjang dari server setiap kali isi keranjang atau voucher berubah.
+ * Mengambil ringkasan keranjang dari server setiap kali isi keranjang, voucher, atau bahasa berubah.
  * Varian yang sudah tidak dijual dan voucher yang tidak berlaku lagi dibuang dari browser.
  */
 export function useCartSummary(voucher: string) {
   const hydrated = useHydrated();
+  const { locale } = useLocale();
   const items = useCartItems();
   const [summary, setSummary] = useState<CartSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +44,7 @@ export function useCartSummary(voucher: string) {
       .finally(() => {
         if (id === requestId.current) setLoading(false);
       });
-  }, [hydrated, key, voucher]);
+  }, [hydrated, key, voucher, locale]);
 
   return { hydrated, items, summary, error, loading: !hydrated || loading };
 }

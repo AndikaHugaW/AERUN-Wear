@@ -18,6 +18,7 @@ import {
 import { getDb } from "@/lib/db";
 import { isUniqueViolation } from "@/lib/db/errors";
 import { customers, wishlistItems } from "@/lib/db/schema";
+import { getT } from "@/lib/i18n/server";
 
 export type AuthState = { error?: string; name?: string; email?: string };
 
@@ -40,7 +41,7 @@ const signUpSchema = z.object({
 });
 
 const tooManyAttempts = (seconds: number) =>
-  `Terlalu banyak percobaan. Coba lagi dalam ${Math.ceil(seconds / 60)} menit.`;
+  getT()("Terlalu banyak percobaan. Coba lagi dalam {n} menit.", { n: Math.ceil(seconds / 60) });
 
 export async function signIn(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const typed = { email: String(formData.get("email") ?? "") };

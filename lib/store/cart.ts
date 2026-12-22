@@ -3,6 +3,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { DEFAULT_PRE_ORDER_TERMS, getShippingFlatRate } from "@/lib/config";
 import { getDb } from "@/lib/db";
 import { discounts, productImages, products, productVariants } from "@/lib/db/schema";
+import { getT } from "@/lib/i18n/server";
 import { PLACEHOLDER_IMAGE } from "./catalog";
 import { computeTotals, evaluateDiscount, normalizeCartItems, type Totals } from "./pricing";
 import type { CartItemInput } from "./validation";
@@ -46,6 +47,7 @@ export async function resolveCart(items: CartItemInput[], discountCode?: string)
   const normalized = normalizeCartItems(items);
   const ids = normalized.map((i) => i.variantId);
   const db = getDb();
+  const t = getT();
 
   const rows = ids.length
     ? await db
@@ -82,7 +84,7 @@ export async function resolveCart(items: CartItemInput[], discountCode?: string)
     const isReady = row.availability === "ready";
     let problem: string | null = null;
     if (isReady && row.stock <= 0) problem = "Stok habis.";
-    else if (isReady && row.stock < item.quantity) problem = `Stok tersisa ${row.stock}.`;
+    else if (isReady && row.stock < item.quantity) problem = t("Stok tersisa {n}.", { n: row.stock });
     if (!isReady) terms.add(row.preOrderTerms?.trim() || DEFAULT_PRE_ORDER_TERMS);
 
     lines.push({
@@ -114,7 +116,7 @@ export async function resolveCart(items: CartItemInput[], discountCode?: string)
     if (!rule) {
       discountError = "Kode voucher tidak ditemukan.";
     } else {
-      const result = evaluateDiscount(rule, subtotal);
+      const result = evaluateDiscount(rule, subtotal, t);
       if (result.ok) {
         discountAmount = result.amount;
         appliedCode = rule.code;

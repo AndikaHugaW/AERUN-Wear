@@ -6,6 +6,7 @@ import CategoryStrip from "@/components/store/CategoryStrip";
 import EditorialFeature from "@/components/store/EditorialFeature";
 import ProductCard from "@/components/store/ProductCard";
 import { EDITORIAL_FEATURE, HERO, SEED_DESCRIPTION } from "@/lib/config";
+import { getDateFormatter, getT } from "@/lib/i18n/server";
 import { getLatestPosts } from "@/lib/store/blog";
 import {
   getFeaturedProducts,
@@ -19,8 +20,6 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const dateFormatter = new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeZone: "Asia/Jakarta" });
-
 /** Beranda tetap tampil tanpa bagian yang datanya gagal dimuat. */
 async function orEmpty<T>(query: Promise<T[]>): Promise<T[]> {
   try {
@@ -32,6 +31,8 @@ async function orEmpty<T>(query: Promise<T[]>): Promise<T[]> {
 }
 
 export default async function Home() {
+  const t = getT();
+  const dateFormatter = getDateFormatter({ dateStyle: "long" });
   const { productSlug, ...editorial } = EDITORIAL_FEATURE;
   const [featured, products, articles, categories, styles, editorialDetail] = await Promise.all([
     orEmpty(getFeaturedProducts(6)),
@@ -89,9 +90,9 @@ export default async function Home() {
       <section className="pt-16 md:pt-24 bg-white">
         <div className="w-full lg:px-12 xl:px-16 2xl:px-24">
           <div className="flex items-center justify-between px-6 sm:px-8 lg:px-0 mb-8 md:mb-12">
-            <h2 className="text-2xl md:text-3xl lg:text-4xl font-medium text-black uppercase tracking-tight">Product</h2>
+            <h2 className="text-2xl md:text-3xl lg:text-4xl font-medium text-black uppercase tracking-tight">{t("Produk")}</h2>
             <Link href="/products" className="text-sm md:text-base text-gray-600 hover:text-black transition-colors">
-              Semua produk
+              {t("Semua produk")}
             </Link>
           </div>
           <CategoryStrip categories={categories} />
@@ -110,10 +111,10 @@ export default async function Home() {
             <div className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
               <div className="flex items-center justify-between mb-8 md:mb-12">
                 <h2 className="text-2xl md:text-3xl lg:text-4xl font-medium text-black uppercase tracking-tight">
-                  Produk Terbaru
+                  {t("Produk Terbaru")}
                 </h2>
                 <Link href="/products" className="text-sm md:text-base text-gray-600 hover:text-black transition-colors">
-                  Semua produk
+                  {t("Semua produk")}
                 </Link>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -138,7 +139,7 @@ export default async function Home() {
                   Style
                 </h2>
                 <Link href="/products" className="text-sm md:text-base text-gray-600 hover:text-black transition-colors">
-                  Semua produk
+                  {t("Semua produk")}
                 </Link>
               </div>
             </ScrollReveal>
@@ -160,7 +161,7 @@ export default async function Home() {
                       <div className="flex items-center justify-between">
                         <h3 className="text-base md:text-lg font-medium text-black">{style.name}</h3>
                         <span className="flex items-center gap-1 text-sm text-gray-500 group-hover:text-black transition-colors">
-                          Lihat
+                          {t("Lihat")}
                           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 17L17 7M17 7H7M17 7V17" />
                           </svg>
@@ -181,9 +182,9 @@ export default async function Home() {
           <section className="py-16 bg-white">
             <div className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
               <div className="flex items-center justify-between mb-12">
-                <h2 className="text-3xl md:text-4xl font-medium text-black">Artikel</h2>
+                <h2 className="text-3xl md:text-4xl font-medium text-black">{t("Artikel")}</h2>
                 <Link href="/blog" className="text-black hover:text-gray-600 transition-colors font-medium">
-                  Semua artikel
+                  {t("Semua artikel")}
                 </Link>
               </div>
               <div className="grid md:grid-cols-3 gap-8">

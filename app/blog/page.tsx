@@ -1,16 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import CategoryStrip from "@/components/store/CategoryStrip";
+import { getDateFormatter, getT } from "@/lib/i18n/server";
 import { getLatestPosts } from "@/lib/store/blog";
 import { listCategories, PLACEHOLDER_IMAGE } from "@/lib/store/catalog";
 
 export const dynamic = "force-dynamic";
 
-const dateFormatter = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeZone: "Asia/Jakarta" });
-
 export const metadata = { title: "Blog | AERUN Wear" };
 
 export default async function Blog() {
+  const t = getT();
+  const dateFormatter = getDateFormatter({ dateStyle: "medium" });
   // Artikel terbaru jadi sorotan utama, 6 berikutnya di samping, sisanya di bagian detail.
   const [[mainArticle, ...others], categories] = await Promise.all([getLatestPosts(11), listCategories()]);
   const featuredPosts = others.slice(0, 6);
@@ -21,8 +22,8 @@ export default async function Blog() {
       {/* Hero Section */}
       {!mainArticle ? (
       <section className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24 py-24 text-center">
-        <h1 className="text-3xl md:text-4xl font-medium text-black mb-4">Blog AERUN</h1>
-        <p className="text-gray-600">Belum ada artikel. Nantikan cerita pertama kami.</p>
+        <h1 className="text-3xl md:text-4xl font-medium text-black mb-4">{t("Blog AERUN")}</h1>
+        <p className="text-gray-600">{t("Belum ada artikel. Nantikan cerita pertama kami.")}</p>
       </section>
       ) : (
       <section className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24 py-8 md:py-12">
@@ -67,7 +68,7 @@ export default async function Blog() {
 
           {/* Sidebar - Right Side (1/3 width) */}
           <div className="lg:col-span-1">
-            <h2 className="text-2xl md:text-3xl font-medium text-black mb-6">Artikel lainnya</h2>
+            <h2 className="text-2xl md:text-3xl font-medium text-black mb-6">{t("Artikel lainnya")}</h2>
             <div className="space-y-6">
               {featuredPosts.map((post) => (
                 <Link
@@ -112,7 +113,7 @@ export default async function Blog() {
 
       {/* Kategori produk */}
       <section className="w-full lg:px-12 xl:px-16 2xl:px-24 py-12">
-        <h2 className="px-6 sm:px-8 lg:px-0 text-2xl md:text-3xl font-medium text-black mb-6">Belanja per kategori</h2>
+        <h2 className="px-6 sm:px-8 lg:px-0 text-2xl md:text-3xl font-medium text-black mb-6">{t("Belanja per kategori")}</h2>
         <CategoryStrip categories={categories} />
       </section>
 

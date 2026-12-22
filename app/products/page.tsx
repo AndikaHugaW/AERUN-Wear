@@ -2,6 +2,7 @@ import Link from "next/link";
 import ProductCard from "@/components/store/ProductCard";
 import ProductFilters from "@/components/store/ProductFilters";
 import { GENDER_LABELS } from "@/lib/config";
+import { getT } from "@/lib/i18n/server";
 import {
   getFilterOptions,
   listCategories,
@@ -13,7 +14,7 @@ import {
 } from "@/lib/store/catalog";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Produk | AERUN Wear" };
+export const generateMetadata = () => ({ title: `${getT()("Produk")} | AERUN Wear` });
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -60,9 +61,10 @@ function TaxonomyNav({
   current: string | undefined;
   searchParams: SearchParams;
 }) {
+  const t = getT();
   return (
-    <nav aria-label={label} className="border-b border-gray-200 pb-6">
-      <h3 className="mb-3 text-xs uppercase tracking-[0.12em] text-gray-400">{label}</h3>
+    <nav aria-label={t(label)} className="border-b border-gray-200 pb-6">
+      <h3 className="mb-3 text-xs uppercase tracking-[0.12em] text-gray-400">{t(label)}</h3>
       <ul className="flex gap-6 overflow-x-auto scrollbar-hide lg:flex-col lg:gap-2 lg:overflow-visible">
         {tabsOf(list).map((tab) => {
           const active = (current ?? null) === tab.value;
@@ -73,7 +75,7 @@ function TaxonomyNav({
                 aria-current={active ? "page" : undefined}
                 className={tabClass(active)}
               >
-                {tab.label}
+                {t(tab.label)}
               </Link>
             </li>
           );
@@ -84,6 +86,7 @@ function TaxonomyNav({
 }
 
 export default async function ProductsPage({ searchParams }: { searchParams: SearchParams }) {
+  const t = getT();
   const parsed = parseProductFilters(searchParams);
   const [categories, styles, options] = await Promise.all([listCategories(), listStyles(), getFilterOptions()]);
   // Slug yang tidak dikenal diabaikan, sama seperti filter lain.
@@ -92,8 +95,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
   const filters = { ...parsed, category: category?.slug, style: style?.slug };
   const items = await listProducts(filters);
 
-  const categoryLabel = [style?.name, category?.name].filter(Boolean).join(" ") || "Semua Produk";
-  const genderLabel = filters.gender ? GENDER_LABELS[filters.gender] : null;
+  const categoryLabel = [style?.name, category && t(category.name)].filter(Boolean).join(" ") || t("Semua Produk");
+  const genderLabel = filters.gender ? t(GENDER_LABELS[filters.gender]) : null;
 
   return (
     <main className="min-h-screen bg-white">
@@ -112,7 +115,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                     active ? "font-bold text-gray-900" : "font-light text-gray-600 hover:text-gray-900"
                   }`}
                 >
-                  {tab.label}
+                  {t(tab.label)}
                   {active && <span className="absolute left-0 -bottom-4 h-0.5 bg-black w-full"></span>}
                 </Link>
               );
@@ -149,10 +152,10 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
               <div className="space-y-6">
                 <div>
                   <p className="text-sm text-gray-600 mb-2">
-                    {genderLabel ?? "Semua"} / {categoryLabel}
+                    {genderLabel ?? t("Semua")} / {categoryLabel}
                   </p>
                   <h2 className="text-3xl font-medium text-gray-900">{categoryLabel}</h2>
-                  <p className="mt-1 text-sm text-gray-500">{items.length} produk</p>
+                  <p className="mt-1 text-sm text-gray-500">{t("{n} produk", { n: items.length })}</p>
                 </div>
                 <TaxonomyNav
                   label="Kategori"
@@ -181,9 +184,9 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
             <div className="flex-1">
               {items.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-20 text-center">
-                  <p className="text-gray-600 mb-3">Tidak ada produk yang cocok dengan filter ini.</p>
+                  <p className="text-gray-600 mb-3">{t("Tidak ada produk yang cocok dengan filter ini.")}</p>
                   <Link href="/products" className="text-sm text-gray-600 hover:text-gray-900 underline">
-                    Lihat semua produk
+                    {t("Lihat semua produk")}
                   </Link>
                 </div>
               ) : (

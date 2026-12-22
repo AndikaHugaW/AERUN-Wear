@@ -14,6 +14,7 @@ import {
   type OrderItem,
 } from "@/lib/db/schema";
 import { isUniqueViolation } from "@/lib/db/errors";
+import { getT } from "@/lib/i18n/server";
 import { computeTotals, evaluateDiscount, normalizeCartItems } from "./pricing";
 import type { CheckoutData } from "./validation";
 
@@ -35,6 +36,7 @@ export function generateOrderCode(now = new Date()): string {
 }
 
 async function placeOrderTx(tx: Tx, data: CheckoutData, code: string, customerId: string): Promise<string> {
+  const t = getT();
   const items = normalizeCartItems(data.items);
   const ids = items.map((i) => i.variantId);
 
@@ -70,10 +72,9 @@ async function placeOrderTx(tx: Tx, data: CheckoutData, code: string, customerId
       throw new CheckoutError("Ada produk di keranjang yang sudah tidak tersedia. Muat ulang keranjang.");
     }
     if (row.availability === "ready" && row.stock < item.quantity) {
+      const name = `${row.name} (${row.size}, ${row.color})`;
       throw new CheckoutError(
-        row.stock > 0
-          ? `Stok ${row.name} (${row.size}, ${row.color}) tinggal ${row.stock}.`
-          : `${row.name} (${row.size}, ${row.color}) sudah habis.`,
+        row.stock > 0 ? t("Stok {name} tinggal {n}.", { name, n: row.stock }) : t("{name} sudah habis.", { name }),
       );
     }
     return { ...row, quantity: item.quantity };
@@ -96,7 +97,7 @@ async function placeOrderTx(tx: Tx, data: CheckoutData, code: string, customerId
       .where(eq(discounts.code, data.discountCode))
       .for("update");
     if (!rule) throw new CheckoutError("Kode voucher tidak ditemukan.");
-    const result = evaluateDiscount(rule, subtotal);
+    const result = evaluateDiscount(rule, subtotal, t);
     if (!result.ok) throw new CheckoutError(result.reason);
     discountId = rule.id;
     discountCode = rule.code;
@@ -115,7 +116,7 @@ async function placeOrderTx(tx: Tx, data: CheckoutData, code: string, customerId
       .set({ stock: sql`${productVariants.stock} - ${line.quantity}` })
       .where(and(eq(productVariants.id, line.variantId), gte(productVariants.stock, line.quantity)))
       .returning({ id: productVariants.id });
-    if (updated.length === 0) throw new CheckoutError(`Stok ${line.name} tidak cukup.`);
+    if (updated.length === 0) throw new CheckoutError(t("Stok {name} tidak cukup.", { name: line.name }));
   }
 
   const totals = computeTotals(subtotal, discountAmount, getShippingFlatRate());

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import { useT } from "@/components/LocaleProvider";
 import { authHref } from "@/lib/auth/constants";
 import { addToCart } from "@/lib/cart/store";
 import { MAX_QTY_PER_LINE } from "@/lib/store/pricing";
@@ -26,6 +27,7 @@ export default function ProductPurchase({
   variants: VariantOption[];
 }) {
   const router = useRouter();
+  const t = useT();
   const isPreOrder = availability === "pre_order";
   const colors = useMemo(() => Array.from(new Set(variants.map((v) => v.color))), [variants]);
 
@@ -43,7 +45,7 @@ export default function ProductPurchase({
   const maxQty = selected ? (isPreOrder ? MAX_QTY_PER_LINE : Math.min(MAX_QTY_PER_LINE, selected.stock)) : 1;
 
   if (variants.length === 0) {
-    return <p className="text-sm text-gray-600">Produk ini belum memiliki varian yang bisa dibeli.</p>;
+    return <p className="text-sm text-gray-600">{t("Produk ini belum memiliki varian yang bisa dibeli.")}</p>;
   }
 
   const chooseColor = (next: string) => {
@@ -79,7 +81,7 @@ export default function ProductPurchase({
       {/* Color */}
       <div>
         <p className="text-sm font-medium text-gray-900 mb-3">
-          Warna: <span className="font-normal text-gray-600">{color}</span>
+          {t("Warna")}: <span className="font-normal text-gray-600">{color}</span>
         </p>
         <div className="flex flex-wrap gap-2">
           {colors.map((option) => (
@@ -102,7 +104,7 @@ export default function ProductPurchase({
 
       {/* Size */}
       <div>
-        <p className="text-sm font-medium text-gray-900 mb-3">Ukuran</p>
+        <p className="text-sm font-medium text-gray-900 mb-3">{t("Ukuran")}</p>
         <div className="flex flex-wrap gap-2">
           {sizesForColor.map((variant) => {
             const available = isAvailable(variant);
@@ -132,20 +134,20 @@ export default function ProductPurchase({
         </div>
         {selected && !isPreOrder && (
           <p className="mt-2 text-xs text-gray-600">
-            {selected.stock <= 5 ? `Sisa ${selected.stock} pcs.` : "Stok tersedia."}
+            {selected.stock <= 5 ? t("Sisa {n} pcs.", { n: selected.stock }) : t("Stok tersedia.")}
           </p>
         )}
       </div>
 
       {/* Quantity */}
       <div>
-        <p className="text-sm font-medium text-gray-900 mb-3">Jumlah</p>
+        <p className="text-sm font-medium text-gray-900 mb-3">{t("Jumlah")}</p>
         <div className="inline-flex items-center border border-gray-300 rounded-lg">
           <button
             type="button"
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
             className="px-4 py-2 text-gray-900 hover:bg-gray-100 rounded-l-lg"
-            aria-label="Kurangi jumlah"
+            aria-label={t("Kurangi jumlah")}
           >
             −
           </button>
@@ -156,7 +158,7 @@ export default function ProductPurchase({
             type="button"
             onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
             className="px-4 py-2 text-gray-900 hover:bg-gray-100 rounded-r-lg"
-            aria-label="Tambah jumlah"
+            aria-label={t("Tambah jumlah")}
           >
             +
           </button>
@@ -169,21 +171,21 @@ export default function ProductPurchase({
           onClick={() => submit(false)}
           className="w-full bg-black text-white py-3 px-6 rounded-lg font-semibold hover:bg-gray-800 transition-colors"
         >
-          {isPreOrder ? "Pre-Order ke Keranjang" : "Tambah ke Keranjang"}
+          {t(isPreOrder ? "Pre-Order ke Keranjang" : "Tambah ke Keranjang")}
         </button>
         <button
           type="button"
           onClick={() => submit(true)}
           className="w-full bg-white text-black py-3 px-6 rounded-lg font-semibold border-2 border-black hover:bg-gray-50 transition-colors"
         >
-          Beli Sekarang
+          {t("Beli Sekarang")}
         </button>
         {message && (
           <p role="status" className="text-sm text-gray-900">
-            {message}{" "}
+            {t(message)}{" "}
             {message === "Ditambahkan ke keranjang." && (
               <Link href="/cart" className="underline">
-                Lihat keranjang
+                {t("Lihat keranjang")}
               </Link>
             )}
           </p>

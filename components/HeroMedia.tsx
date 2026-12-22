@@ -2,6 +2,7 @@
 
 import { getImageProps } from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/components/LocaleProvider";
 
 type HeroMediaProps = { image: string | null; imageMobile: string | null; video: string | null };
 
@@ -30,6 +31,7 @@ function HeroImage({ image, imageMobile }: { image: string; imageMobile: string 
 
 /** Latar hero: video, gambar, atau gradien gelap bila belum ada aset. */
 export default function HeroMedia({ image, imageMobile, video }: HeroMediaProps) {
+  const t = useT();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [showVideo, setShowVideo] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -69,7 +71,7 @@ export default function HeroMedia({ image, imageMobile, video }: HeroMediaProps)
             onClick={togglePlay}
             className="absolute right-5 top-24 z-20 rounded-full border border-white/60 bg-black/40 px-4 py-2 text-xs uppercase tracking-[0.12em] text-white hover:bg-black/60 transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:right-10"
           >
-            {paused ? "Putar" : "Jeda"}
+            {t(paused ? "Putar" : "Jeda")}
           </button>
         </>
       )}

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useT } from "@/components/LocaleProvider";
 import { formatRupiah } from "@/lib/config";
 
 export type EditorialProduct = { slug: string; name: string; price: number; image: string | null };
@@ -28,6 +29,7 @@ function Photo({ src, sizes }: { src: string | null; sizes: string }) {
 
 /** Section editorial hitam: foto besar di kiri, dua produk di kanan atas, teks dan tombol di bawah produk kedua. */
 export default function EditorialFeature({ title, description, href, price, image, products }: EditorialFeatureProps) {
+  const t = useT();
   const ref = useRef<HTMLElement>(null);
   const [shown, setShown] = useState(false);
 
@@ -58,7 +60,7 @@ export default function EditorialFeature({ title, description, href, price, imag
       {/* Lebar 76% kolom + 18px = 38% lebar section, jadi foto 4:5 tidak terpotong; diletakkan di tengah kolom kiri. */}
       <Link
         href={href}
-        aria-label={`Lihat ${title}`}
+        aria-label={t("Lihat {name}", { name: title })}
         className="relative block aspect-[4/5] overflow-hidden lg:w-[calc(76%+18px)] lg:justify-self-center focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
       >
         <div
@@ -95,12 +97,12 @@ export default function EditorialFeature({ title, description, href, price, imag
           <div className={`max-w-[44ch] lg:max-w-none lg:col-start-2 lg:pl-[13px] ${rise}`} style={delay(3)}>
             <h2 className="font-medium text-base uppercase tracking-[0.2em]">{title}</h2>
             {price !== null && <p className="mt-2 text-sm font-medium">{formatRupiah(price)}</p>}
-            {description && <p className="mt-4 lg:mt-8 text-sm leading-relaxed">{description}</p>}
+            {description && <p className="mt-4 lg:mt-8 text-sm leading-relaxed">{t(description)}</p>}
             <Link
               href={href}
               className={`mt-6 lg:mt-10 inline-flex items-center justify-center min-h-11 px-7 rounded-full border border-white bg-white text-black text-sm lg:text-xs font-semibold uppercase tracking-wider hover:bg-black hover:text-white transition-colors duration-200 ${FOCUS}`}
             >
-              Belanja Sekarang
+              {t("Belanja Sekarang")}
             </Link>
           </div>
         </div>

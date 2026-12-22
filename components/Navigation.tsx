@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useLocale, useT } from "@/components/LocaleProvider";
 import { authHref, type AuthMode } from "@/lib/auth/constants";
 import { clearCart, setVoucherCode, useCartCount } from "@/lib/cart/store";
 import { STORE_NAME } from "@/lib/config";
@@ -78,11 +79,12 @@ const iconClass = (light: boolean) =>
 /** `plain`: ikon dengan jumlah dalam kurung, untuk header beranda. */
 function CartLink({ light = false, plain = false }: { light?: boolean; plain?: boolean }) {
   const count = useCartCount();
+  const t = useT();
   return (
     <Link
       href="/cart"
       className={plain ? `flex items-center gap-1.5 ${TEXT_LINK}` : iconClass(light)}
-      aria-label={count > 0 ? `Keranjang, ${count} item` : "Keranjang"}
+      aria-label={count > 0 ? t("Keranjang, {n} item", { n: count }) : t("Keranjang")}
     >
       <BagIcon />
       {plain ? <span aria-hidden="true">({count})</span> : <CountBadge count={count} />}
@@ -91,15 +93,40 @@ function CartLink({ light = false, plain = false }: { light?: boolean; plain?: b
 }
 
 function WishlistLink({ count, light = false, plain = false }: { count: number; light?: boolean; plain?: boolean }) {
+  const t = useT();
   return (
     <Link
       href="/wishlist"
       className={plain ? `flex items-center gap-1.5 ${TEXT_LINK}` : iconClass(light)}
-      aria-label={count > 0 ? `Wishlist, ${count} produk` : "Wishlist"}
+      aria-label={count > 0 ? t("Wishlist, {n} produk", { n: count }) : "Wishlist"}
     >
       <BookmarkIcon />
       {plain ? count > 0 && <span aria-hidden="true">({count})</span> : <CountBadge count={count} />}
     </Link>
+  );
+}
+
+/** Pilihan bahasa. Seluruh teks toko langsung berganti saat diklik. */
+function LanguageSwitch() {
+  const { locale, setLocale, t } = useLocale();
+  return (
+    <div role="group" aria-label={t("Bahasa")} className="flex items-center text-xs font-medium tracking-[0.12em]">
+      {(["id", "en"] as const).map((code) => (
+        <button
+          key={code}
+          type="button"
+          lang={code}
+          aria-label={code === "id" ? "Bahasa Indonesia" : "English"}
+          aria-pressed={locale === code}
+          onClick={() => setLocale(code)}
+          className={`p-2 uppercase ${
+            locale === code ? "font-bold underline decoration-2 underline-offset-4" : `opacity-70 ${TEXT_LINK}`
+          }`}
+        >
+          {code}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -114,6 +141,7 @@ function AccountButtons({
   light?: boolean;
 }) {
   const router = useRouter();
+  const t = useT();
 
   if (customerName) {
     // Keranjang ada di browser ini; dikosongkan supaya tidak terlihat oleh pengguna berikutnya.
@@ -131,7 +159,7 @@ function AccountButtons({
             type="submit"
             className={plain ? `uppercase ${TEXT_LINK}` : "font-light underline hover:text-gray-600 transition-colors"}
           >
-            Keluar
+            {t("Keluar")}
           </button>
         </form>
       </div>
@@ -145,10 +173,10 @@ function AccountButtons({
     return (
       <div className="flex items-center gap-4">
         <button type="button" onClick={() => openAuth("sign-in")} className={`uppercase ${TEXT_LINK}`}>
-          Masuk
+          {t("Masuk")}
         </button>
         <button type="button" onClick={() => openAuth("sign-up")} className={`uppercase ${TEXT_LINK}`}>
-          Daftar
+          {t("Daftar")}
         </button>
       </div>
     );
@@ -167,7 +195,7 @@ function AccountButtons({
             light ? "bg-black" : "bg-white"
           }`}
         >
-          Masuk
+          {t("Masuk")}
         </span>
       </button>
       <button
@@ -181,7 +209,7 @@ function AccountButtons({
             light ? "border-white bg-white text-black" : "border-black bg-black text-white"
           }`}
         >
-          Daftar
+          {t("Daftar")}
         </span>
       </button>
     </div>
@@ -190,6 +218,7 @@ function AccountButtons({
 
 function SearchForm({ onDone, autoFocus = false }: { onDone?: () => void; autoFocus?: boolean }) {
   const router = useRouter();
+  const t = useT();
   const [query, setQuery] = useState("");
   return (
     <form
@@ -206,12 +235,12 @@ function SearchForm({ onDone, autoFocus = false }: { onDone?: () => void; autoFo
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Cari produk"
-        aria-label="Cari produk"
+        placeholder={t("Cari produk")}
+        aria-label={t("Cari produk")}
         autoFocus={autoFocus}
         className="bg-transparent border-none outline-none text-sm w-full text-gray-600 placeholder-gray-400"
       />
-      <button type="submit" className="bg-black hover:bg-gray-800 text-white p-2 rounded-full transition-colors" aria-label="Cari">
+      <button type="submit" className="bg-black hover:bg-gray-800 text-white p-2 rounded-full transition-colors" aria-label={t("Cari")}>
         <SearchIcon className="w-4 h-4" />
       </button>
     </form>
@@ -229,6 +258,7 @@ export default function Navigation({
 }) {
   const pathname = usePathname() ?? "/";
   const onHome = pathname === "/";
+  const t = useT();
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -296,13 +326,13 @@ export default function Navigation({
         href="#konten"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:text-black focus:shadow-md"
       >
-        Lewati ke konten
+        {t("Lewati ke konten")}
       </a>
       <div className={`w-full ${onHome ? "px-5 lg:px-10" : "px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24"}`}>
         <div
           className={
             onHome
-              ? "flex items-center justify-between h-20 lg:grid lg:grid-cols-[1fr_auto_1fr]"
+              ? "flex items-center justify-between h-20 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-x-6"
               : "flex items-center h-16"
           }
         >
@@ -318,8 +348,8 @@ export default function Navigation({
             />
           </Link>
 
-          <nav aria-label="Menu utama" className={onHome ? "hidden lg:block" : "hidden md:block"}>
-            <div className="flex items-baseline space-x-8">
+          <nav aria-label={t("Menu utama")} className={onHome ? "hidden lg:block" : "hidden md:block"}>
+            <div className="flex items-baseline space-x-5 xl:space-x-8 whitespace-nowrap">
               {navItems.map((item) => {
                 const active = isActive(item.href);
                 const link = (
@@ -329,7 +359,7 @@ export default function Navigation({
                       onHome ? "text-xs uppercase tracking-[0.12em] font-medium" : `text-sm ${active ? "font-bold" : "font-light"}`
                     }`}
                   >
-                    {item.label}
+                    {t(item.label)}
                     <span
                       className={`absolute left-0 -bottom-1 h-0.5 bg-current transition-all duration-300 ${
                         active || (item.hasDropdown && menuOpen) ? "w-full" : "w-0 group-hover:w-full"
@@ -367,7 +397,7 @@ export default function Navigation({
                                         : "text-gray-600 hover:text-black"
                                     }`}
                                   >
-                                    {tab === "men" ? "Pria" : "Wanita"}
+                                    {t(tab === "men" ? "Pria" : "Wanita")}
                                   </button>
                                 ))}
                               </div>
@@ -377,7 +407,7 @@ export default function Navigation({
                                   href={`/products?gender=${gender}`}
                                   className="text-sm font-light tracking-wide uppercase text-black hover:text-gray-600 transition-colors py-1"
                                 >
-                                  Semua Produk
+                                  {t("Semua Produk")}
                                 </Link>
                                 {categories.map((category) => (
                                   <Link
@@ -385,7 +415,7 @@ export default function Navigation({
                                     href={`/products?gender=${gender}&category=${category.slug}`}
                                     className="text-sm font-light tracking-wide uppercase text-gray-700 hover:text-black hover:pl-6 transition-all duration-200 pl-4 py-1"
                                   >
-                                    {category.name}
+                                    {t(category.name)}
                                   </Link>
                                 ))}
                                 <Link
@@ -407,7 +437,7 @@ export default function Navigation({
                                     href={tile.href}
                                     className="flex items-end aspect-[4/3] p-6 bg-gradient-to-br from-gray-900 to-black text-2xl lg:text-3xl uppercase text-white hover:text-gray-300 transition-colors"
                                   >
-                                    {tile.label}
+                                    {t(tile.label)}
                                   </Link>
                                 ))}
                               </div>
@@ -424,14 +454,15 @@ export default function Navigation({
 
           <div className={`flex items-center gap-3 ${onHome ? "justify-self-end" : "ml-auto"}`}>
             {onHome ? (
-              <div className="hidden lg:flex items-center gap-6 text-xs font-medium uppercase tracking-[0.12em]">
+              <div className="hidden lg:flex items-center gap-3 xl:gap-6 text-xs font-medium uppercase tracking-[0.12em]">
+                <LanguageSwitch />
                 <AccountButtons customerName={customerName} plain />
                 <button
                   type="button"
                   onClick={() => setSearchOpen((open) => !open)}
                   aria-expanded={searchOpen}
                   aria-controls="search-panel"
-                  aria-label="Cari"
+                  aria-label={t("Cari")}
                   className={TEXT_LINK}
                 >
                   <SearchIcon />
@@ -440,7 +471,7 @@ export default function Navigation({
                 <CartLink plain />
               </div>
             ) : (
-              <div className="hidden xl:block w-64">
+              <div className="hidden xl:block w-48 min-[1440px]:w-64">
                 <SearchForm />
               </div>
             )}
@@ -449,7 +480,8 @@ export default function Navigation({
               <CartLink light={light} />
             </div>
             {!onHome && (
-              <div className="hidden lg:block">
+              <div className="hidden lg:flex items-center gap-3">
+                <LanguageSwitch />
                 <AccountButtons customerName={customerName} light={light} />
               </div>
             )}
@@ -488,8 +520,9 @@ export default function Navigation({
         <div id="mobile-menu" className={`${onHome ? "lg:hidden" : "xl:hidden"} border-t border-gray-200 bg-white text-gray-900`}>
           <div className="px-6 py-4 space-y-4">
             <SearchForm onDone={() => setMobileOpen(false)} />
-            <div className="lg:hidden">
+            <div className="flex items-center justify-between lg:hidden">
               <AccountButtons customerName={customerName} />
+              <LanguageSwitch />
             </div>
             <ul className={`space-y-1 ${onHome ? "" : "md:hidden"}`}>
               {NAV_ITEMS.map((item) => (
@@ -498,7 +531,7 @@ export default function Navigation({
                     href={item.href}
                     className={`block py-2 text-sm ${isActive(item.href) ? "font-bold" : "font-light"}`}
                   >
-                    {item.label}
+                    {t(item.label)}
                   </Link>
                 </li>
               ))}

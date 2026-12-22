@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { useT } from "@/components/LocaleProvider";
 import CartTotals from "@/components/store/CartTotals";
 import { useCartSummary } from "@/components/store/useCartSummary";
 import { clearCart, setVoucherCode, useVoucherCode } from "@/lib/cart/store";
@@ -38,6 +39,7 @@ const EMPTY_FORM: Record<TextField, string> = {
 
 export default function CheckoutForm({ name, email }: { name: string; email: string }) {
   const router = useRouter();
+  const t = useT();
   const voucher = useVoucherCode();
   const { items, summary, error, loading } = useCartSummary(voucher);
   const [form, setForm] = useState({ ...EMPTY_FORM, customerName: name, customerEmail: email });
@@ -45,6 +47,7 @@ export default function CheckoutForm({ name, email }: { name: string; email: str
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, startSubmit] = useTransition();
   const [placed, setPlaced] = useState(false);
+  const formError = error ?? errors.form ?? errors.items;
 
   const update = (field: TextField) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((prev) => ({ ...prev, [field]: e.target.value }));
@@ -52,7 +55,7 @@ export default function CheckoutForm({ name, email }: { name: string; email: str
   const field = (name: TextField, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <div>
       <label htmlFor={name} className={labelClass}>
-        {label}
+        {t(label)}
       </label>
       <input
         id={name}
@@ -66,7 +69,7 @@ export default function CheckoutForm({ name, email }: { name: string; email: str
       />
       {errors[name] && (
         <p id={`${name}-error`} className="mt-1 text-sm text-red-600">
-          {errors[name]}
+          {t(errors[name])}
         </p>
       )}
     </div>
@@ -100,7 +103,7 @@ export default function CheckoutForm({ name, email }: { name: string; email: str
     return (
       <main className="min-h-screen bg-white">
         <p className="py-24 text-center text-gray-600" role="status">
-          Pesanan dibuat. Membuka halaman pesanan…
+          {t("Pesanan dibuat. Membuka halaman pesanan…")}
         </p>
       </main>
     );
@@ -111,35 +114,35 @@ export default function CheckoutForm({ name, email }: { name: string; email: str
       <div className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24 py-8">
         <div className="max-w-7xl mx-auto">
           <Link href="/cart" className="inline-block text-sm text-gray-600 hover:text-gray-900 mb-4">
-            ← Kembali ke Keranjang
+            {t("← Kembali ke Keranjang")}
           </Link>
           <h1 className="text-3xl font-medium text-gray-900 mb-8">Checkout</h1>
 
-          {(error || errors.form || errors.items) && (
+          {formError && (
             <p role="alert" className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-              {error ?? errors.form ?? errors.items}
+              {t(formError)}
             </p>
           )}
 
           {loading && !summary ? (
             <p className="text-gray-600" aria-busy="true">
-              Memuat keranjang…
+              {t("Memuat keranjang…")}
             </p>
           ) : !summary || items.length === 0 ? (
             <div className="text-center py-16">
-              <p className="text-gray-600 font-normal mb-4">Keranjang kamu masih kosong.</p>
+              <p className="text-gray-600 font-normal mb-4">{t("Keranjang kamu masih kosong.")}</p>
               <Link
                 href="/products"
                 className="inline-block bg-black text-white py-3 px-6 rounded-lg font-medium hover:bg-gray-800 transition-colors"
               >
-                Lihat Produk
+                {t("Lihat Produk")}
               </Link>
             </div>
           ) : (
             <form onSubmit={submit} noValidate className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               <div className="lg:col-span-2 space-y-6">
                 <section className="border border-gray-200 rounded-lg p-6">
-                  <h2 className="text-lg font-medium text-gray-900 mb-4">Data Pembeli</h2>
+                  <h2 className="text-lg font-medium text-gray-900 mb-4">{t("Data Pembeli")}</h2>
                   <div className="space-y-4">
                     {field("customerName", "Nama lengkap", { autoComplete: "name", required: true })}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -153,17 +156,19 @@ export default function CheckoutForm({ name, email }: { name: string; email: str
                       })}
                     </div>
                     <p className="text-xs text-gray-600">
-                      Setelah checkout kamu mendapat kode order. Untuk melacak pesanan, kamu perlu kode order dan email ini.
+                      {t(
+                        "Setelah checkout kamu mendapat kode order. Untuk melacak pesanan, kamu perlu kode order dan email ini.",
+                      )}
                     </p>
                   </div>
                 </section>
 
                 <section className="border border-gray-200 rounded-lg p-6">
-                  <h2 className="text-lg font-medium text-gray-900 mb-4">Alamat Pengiriman</h2>
+                  <h2 className="text-lg font-medium text-gray-900 mb-4">{t("Alamat Pengiriman")}</h2>
                   <div className="space-y-4">
                     <div>
                       <label htmlFor="shippingAddress" className={labelClass}>
-                        Alamat lengkap
+                        {t("Alamat lengkap")}
                       </label>
                       <textarea
                         id="shippingAddress"
@@ -175,11 +180,11 @@ export default function CheckoutForm({ name, email }: { name: string; email: str
                         aria-invalid={errors.shippingAddress ? true : undefined}
                         aria-describedby={errors.shippingAddress ? "shippingAddress-error" : undefined}
                         className={inputClass}
-                        placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan"
+                        placeholder={t("Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan")}
                       />
                       {errors.shippingAddress && (
                         <p id="shippingAddress-error" className="mt-1 text-sm text-red-600">
-                          {errors.shippingAddress}
+                          {t(errors.shippingAddress)}
                         </p>
                       )}
                     </div>
@@ -194,7 +199,7 @@ export default function CheckoutForm({ name, email }: { name: string; email: str
                     </div>
                     <div>
                       <label htmlFor="notes" className={labelClass}>
-                        Catatan (opsional)
+                        {t("Catatan (opsional)")}
                       </label>
                       <textarea
                         id="notes"
@@ -204,14 +209,14 @@ export default function CheckoutForm({ name, email }: { name: string; email: str
                         onChange={update("notes")}
                         className={inputClass}
                       />
-                      {errors.notes && <p className="mt-1 text-sm text-red-600">{errors.notes}</p>}
+                      {errors.notes && <p className="mt-1 text-sm text-red-600">{t(errors.notes)}</p>}
                     </div>
                   </div>
                 </section>
 
                 {summary.hasPreOrder && (
                   <section className="border border-gray-900 rounded-lg p-6">
-                    <h2 className="text-lg font-medium text-gray-900 mb-4">Syarat Pre-Order</h2>
+                    <h2 className="text-lg font-medium text-gray-900 mb-4">{t("Syarat Pre-Order")}</h2>
                     <div className="space-y-3 text-sm text-gray-600 mb-4">
                       {summary.preOrderTerms.map((terms) => (
                         <ul key={terms} className="list-disc pl-5 space-y-1">
@@ -219,7 +224,7 @@ export default function CheckoutForm({ name, email }: { name: string; email: str
                             .split("\n")
                             .filter(Boolean)
                             .map((term) => (
-                              <li key={term}>{term}</li>
+                              <li key={term}>{t(term)}</li>
                             ))}
                         </ul>
                       ))}
@@ -232,21 +237,22 @@ export default function CheckoutForm({ name, email }: { name: string; email: str
                         aria-describedby={errors.preOrderTermsAccepted ? "terms-error" : undefined}
                         className="mt-0.5 h-4 w-4 accent-black"
                       />
-                      <span>Saya sudah membaca dan menyetujui syarat pre-order di atas.</span>
+                      <span>{t("Saya sudah membaca dan menyetujui syarat pre-order di atas.")}</span>
                     </label>
                     {errors.preOrderTermsAccepted && (
                       <p id="terms-error" className="mt-2 text-sm text-red-600">
-                        {errors.preOrderTermsAccepted}
+                        {t(errors.preOrderTermsAccepted)}
                       </p>
                     )}
                   </section>
                 )}
 
                 <section className="border border-gray-200 rounded-lg p-6">
-                  <h2 className="text-lg font-medium text-gray-900 mb-2">Pembayaran</h2>
+                  <h2 className="text-lg font-medium text-gray-900 mb-2">{t("Pembayaran")}</h2>
                   <p className="text-sm text-gray-600">
-                    Setelah pesanan dibuat, kamu akan mendapat kode order dan instruksi pembayaran. Pembayaran
-                    dibayar penuh, termasuk untuk produk pre-order. Bayar dalam 24 jam agar pesanan tidak dibatalkan.
+                    {t(
+                      "Setelah pesanan dibuat, kamu akan mendapat kode order dan instruksi pembayaran. Pembayaran dibayar penuh, termasuk untuk produk pre-order. Bayar dalam 24 jam agar pesanan tidak dibatalkan.",
+                    )}
                   </p>
                 </section>
               </div>
@@ -254,7 +260,7 @@ export default function CheckoutForm({ name, email }: { name: string; email: str
               {/* Summary */}
               <div className="lg:col-span-1">
                 <div className="border border-gray-200 rounded-lg p-6 sticky top-4">
-                  <h2 className="text-lg font-medium text-gray-900 mb-4">Ringkasan Pesanan</h2>
+                  <h2 className="text-lg font-medium text-gray-900 mb-4">{t("Ringkasan Pesanan")}</h2>
                   <ul className="space-y-4 mb-6">
                     {summary.lines.map((line) => (
                       <li key={line.variantId} className="flex gap-3">
@@ -269,27 +275,31 @@ export default function CheckoutForm({ name, email }: { name: string; email: str
                           {line.availability === "pre_order" && (
                             <p className="text-xs text-gray-900 font-semibold">Pre-Order</p>
                           )}
-                          {line.problem && <p className="text-red-600">{line.problem}</p>}
+                          {line.problem && <p className="text-red-600">{t(line.problem)}</p>}
                         </div>
                         <p className="text-sm font-medium text-gray-900">{formatRupiah(line.lineTotal)}</p>
                       </li>
                     ))}
                   </ul>
-                  <CartTotals totals={summary} discountCode={summary.discountCode} />
+                  <CartTotals totals={summary} discountCode={summary.discountCode} t={t} />
                   <button
                     type="submit"
                     disabled={submitting || !summary.canCheckout || (summary.hasPreOrder && !termsAccepted)}
                     className="mt-6 w-full bg-black text-white py-3 px-6 rounded-lg font-semibold hover:bg-gray-800 transition-colors disabled:bg-gray-300 disabled:text-gray-600 disabled:cursor-not-allowed"
                   >
-                    {submitting ? "Membuat pesanan…" : "Buat Pesanan"}
+                    {t(submitting ? "Membuat pesanan…" : "Buat Pesanan")}
                   </button>
                   {!summary.canCheckout && (
                     <p className="mt-3 text-sm text-red-600">
-                      Ada item yang stoknya kurang. <Link href="/cart" className="underline">Perbaiki di keranjang</Link>.
+                      {t("Ada item yang stoknya kurang.")}{" "}
+                      <Link href="/cart" className="underline">
+                        {t("Perbaiki di keranjang")}
+                      </Link>
+                      .
                     </p>
                   )}
                   {summary.hasPreOrder && !termsAccepted && summary.canCheckout && (
-                    <p className="mt-3 text-xs text-gray-600">Centang persetujuan syarat pre-order untuk lanjut.</p>
+                    <p className="mt-3 text-xs text-gray-600">{t("Centang persetujuan syarat pre-order untuk lanjut.")}</p>
                   )}
                 </div>
               </div>

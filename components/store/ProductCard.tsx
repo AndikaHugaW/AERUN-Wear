@@ -1,9 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { formatRupiah } from "@/lib/config";
+import { getT } from "@/lib/i18n/server";
 import type { ProductCardData } from "@/lib/store/catalog";
 
 export default function ProductCard({ product }: { product: ProductCardData }) {
+  const t = getT();
   const discount =
     product.compareAtPrice && product.compareAtPrice > product.price
       ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)
@@ -43,7 +45,7 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
         ) : product.soldOut ? (
           <div className="absolute top-3 right-3 z-10">
             <span className="bg-gray-700 text-white text-xs font-bold px-2 py-1 rounded uppercase tracking-wide">
-              Habis
+              {t("Habis")}
             </span>
           </div>
         ) : null}
@@ -52,7 +54,7 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
       {/* Product Info */}
       <div className="p-4 space-y-2">
         <p className="text-xs font-bold text-gray-600 uppercase tracking-wider">
-          {product.categoryName}
+          {t(product.categoryName)}
         </p>
         <h3 className="text-base font-medium text-gray-900 line-clamp-2 min-h-12">{product.name}</h3>
         <div className="flex items-center gap-2">
@@ -69,7 +71,7 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
             </svg>
-            {product.soldOut ? "Lihat Produk" : "Pilih Ukuran"}
+            {t(product.soldOut ? "Lihat Produk" : "Pilih Ukuran")}
           </span>
         </span>
       </div>

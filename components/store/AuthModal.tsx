@@ -2,12 +2,14 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { useT } from "@/components/LocaleProvider";
 import AuthForm from "@/components/store/AuthForm";
 import { authHref, safeCustomerRedirect } from "@/lib/auth/constants";
 
 /** Modal masuk/daftar. Terbuka saat URL berisi `?auth=sign-in` atau `?auth=sign-up` (lihat authHref). */
 export default function AuthModal({ signedIn }: { signedIn: boolean }) {
   const router = useRouter();
+  const t = useT();
   const pathname = usePathname() ?? "/";
   const searchParams = useSearchParams();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -33,7 +35,7 @@ export default function AuthModal({ signedIn }: { signedIn: boolean }) {
   const close = () => router.replace(pageUrl, { scroll: false });
   const notice =
     mode === "sign-in" && searchParams.get("reason") === "cart"
-      ? "Masuk dulu untuk menambahkan produk ke keranjang. Setelah masuk, kamu kembali ke halaman produk tadi."
+      ? t("Masuk dulu untuk menambahkan produk ke keranjang. Setelah masuk, kamu kembali ke halaman produk tadi.")
       : undefined;
 
   return (
@@ -61,7 +63,7 @@ export default function AuthModal({ signedIn }: { signedIn: boolean }) {
         <button
           type="button"
           onClick={close}
-          aria-label="Tutup"
+          aria-label={t("Tutup")}
           className="absolute right-3 top-3 p-2 rounded-lg hover:bg-gray-100 transition-colors"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true">

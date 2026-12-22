@@ -5,6 +5,7 @@ import Link from "next/link";
 import { LiquidGlass } from "liquid-glass-web-react";
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import HeroMedia from "@/components/HeroMedia";
+import { useT } from "@/components/LocaleProvider";
 import { formatRupiah, HERO } from "@/lib/config";
 
 export type HeroProduct = { slug: string; name: string; price: number; image: string | null; preOrder: boolean };
@@ -22,6 +23,7 @@ const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
 
 /** Isi kartu untuk satu produk: satu baris di layar kecil, bergambar besar pada desktop. */
 function ProductSlide({ product, active }: { product: HeroProduct; active: boolean }) {
+  const t = useT();
   return (
     <Link
       href={`/products/${product.slug}`}
@@ -43,7 +45,7 @@ function ProductSlide({ product, active }: { product: HeroProduct; active: boole
       </div>
       <div className="min-w-0 flex-1 lg:px-1.5 lg:pb-1.5 lg:pt-3">
         <p className="flex justify-between gap-3 text-[11px] font-bold">
-          <span className="uppercase tracking-[0.06em]">{product.preOrder ? "Pre-Order" : "Tersedia Sekarang"}</span>
+          <span className="uppercase tracking-[0.06em]">{product.preOrder ? "Pre-Order" : t("Tersedia Sekarang")}</span>
           <span className="whitespace-nowrap">{formatRupiah(product.price)}</span>
         </p>
         <p className="mt-0.5 line-clamp-2 text-[15px] font-medium leading-snug">{product.name}</p>
@@ -115,6 +117,7 @@ function Ticker({ items }: { items: string[] }) {
 }
 
 export default function HeroSection({ products }: { products: HeroProduct[] }) {
+  const t = useT();
   const sectionRef = useRef<HTMLElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const [lens, setLens] = useState({ x: 0.5, y: 0.5, width: 1, height: 1 });
@@ -138,11 +141,12 @@ export default function HeroSection({ products }: { products: HeroProduct[] }) {
     return () => observer.disconnect();
   }, []);
 
-  const words = HERO.title.split(" ");
+  const title = t(HERO.title);
+  const words = title.split(" ");
   const afterTitle = WORD_START_MS + words.length * WORD_STEP_MS;
 
   return (
-    <section ref={sectionRef} aria-label="Sorotan" className={`relative ${HERO_HEIGHT} overflow-hidden bg-black text-white`}>
+    <section ref={sectionRef} aria-label={t("Sorotan")} className={`relative ${HERO_HEIGHT} overflow-hidden bg-black text-white`}>
       {/* Library memasang will-change: filter, yang membuat filter dihitung ulang tiap frame dan halaman jadi berat. */}
       <LiquidGlass
         {...lens}
@@ -165,10 +169,10 @@ export default function HeroSection({ products }: { products: HeroProduct[] }) {
 
         <div className="max-w-3xl [text-shadow:0_1px_14px_rgba(0,0,0,0.55)]">
           <p className="hero-rise text-[13px] font-bold uppercase tracking-[0.08em]" style={delay(afterTitle)}>
-            {HERO.eyebrow}
+            {t(HERO.eyebrow)}
           </p>
           <h1
-            aria-label={HERO.title}
+            aria-label={title}
             className="mt-2 text-[clamp(1.75rem,1rem+2vw,2.75rem)] font-medium leading-tight"
           >
             {words.map((word, index) => (
@@ -185,12 +189,12 @@ export default function HeroSection({ products }: { products: HeroProduct[] }) {
             className={`hero-rise mt-5 inline-flex h-11 items-center justify-center border border-white bg-white px-5 [text-shadow:none] text-xs font-bold uppercase tracking-[0.08em] text-black transition-colors duration-200 hover:bg-transparent hover:text-white lg:h-10 ${FOCUS}`}
             style={delay(afterTitle + 120)}
           >
-            {HERO.cta.label}
+            {t(HERO.cta.label)}
           </Link>
         </div>
       </div>
 
-      <Ticker items={HERO.ticker} />
+      <Ticker items={HERO.ticker.map((item) => t(item))} />
     </section>
   );
 }

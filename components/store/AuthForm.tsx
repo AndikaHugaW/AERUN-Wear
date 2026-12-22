@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useFormState, useFormStatus } from "react-dom";
+import { useT } from "@/components/LocaleProvider";
 import { MIN_CUSTOMER_PASSWORD_LENGTH, type AuthMode } from "@/lib/auth/constants";
 import { signIn, signUp, type AuthState } from "@/lib/store/account";
 
@@ -11,13 +12,14 @@ const labelClass = "block text-sm font-medium text-gray-900 mb-2";
 
 function SubmitButton({ label }: { label: string }) {
   const { pending } = useFormStatus();
+  const t = useT();
   return (
     <button
       type="submit"
       disabled={pending}
       className="w-full bg-black text-white py-3 px-6 rounded-lg font-semibold hover:bg-gray-800 transition-colors disabled:bg-gray-300 disabled:text-gray-600"
     >
-      {pending ? "Memproses…" : label}
+      {pending ? t("Memproses…") : label}
     </button>
   );
 }
@@ -33,16 +35,21 @@ export default function AuthForm({
   notice?: string;
   switchHref: string;
 }) {
+  const t = useT();
   const isSignUp = mode === "sign-up";
   const [state, action] = useFormState<AuthState, FormData>(isSignUp ? signUp : signIn, {});
 
   return (
     <>
       <h2 id="auth-title" className="text-3xl font-medium text-gray-900 mb-2">
-        {isSignUp ? "Daftar" : "Masuk"}
+        {t(isSignUp ? "Daftar" : "Masuk")}
       </h2>
       <p className="text-sm text-gray-600 mb-6">
-        {isSignUp ? "Buat akun" : "Masuk"} untuk memakai keranjang, wishlist, dan checkout.
+        {t(
+          isSignUp
+            ? "Buat akun untuk memakai keranjang, wishlist, dan checkout."
+            : "Masuk untuk memakai keranjang, wishlist, dan checkout.",
+        )}
       </p>
       {notice && (
         <p role="status" className="mb-6 rounded-lg border border-gray-900 p-4 text-sm text-gray-900">
@@ -53,7 +60,7 @@ export default function AuthForm({
         {isSignUp && (
           <div>
             <label htmlFor="auth-name" className={labelClass}>
-              Nama lengkap
+              {t("Nama lengkap")}
             </label>
             <input
               id="auth-name"
@@ -96,22 +103,22 @@ export default function AuthForm({
           />
           {isSignUp && (
             <p id="auth-password-hint" className="mt-1 text-xs text-gray-600">
-              Minimal {MIN_CUSTOMER_PASSWORD_LENGTH} karakter.
+              {t("Minimal {n} karakter.", { n: MIN_CUSTOMER_PASSWORD_LENGTH })}
             </p>
           )}
         </div>
         {state.error && (
           <p role="alert" className="text-sm text-red-600">
-            {state.error}
+            {t(state.error)}
           </p>
         )}
-        <SubmitButton label={isSignUp ? "Daftar" : "Masuk"} />
+        <SubmitButton label={t(isSignUp ? "Daftar" : "Masuk")} />
         <input type="hidden" name="next" value={next} />
       </form>
       <p className="mt-6 text-sm text-gray-600">
-        {isSignUp ? "Sudah punya akun?" : "Belum punya akun?"}{" "}
+        {t(isSignUp ? "Sudah punya akun?" : "Belum punya akun?")}{" "}
         <Link href={switchHref} replace scroll={false} className="font-medium text-black underline">
-          {isSignUp ? "Masuk" : "Daftar"}
+          {t(isSignUp ? "Masuk" : "Daftar")}
         </Link>
       </p>
     </>

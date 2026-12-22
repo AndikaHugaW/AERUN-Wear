@@ -1,6 +1,8 @@
 // Perhitungan harga murni (tanpa database), dipakai keranjang, checkout, dan pembuatan order.
 // Semua nominal dalam integer rupiah.
 
+import type { Translate } from "@/lib/i18n";
+
 export const MAX_QTY_PER_LINE = 20;
 export const MAX_CART_LINES = 30;
 
@@ -22,7 +24,12 @@ export type DiscountResult =
   | { ok: false; reason: string };
 
 /** Menilai apakah voucher berlaku untuk subtotal ini, dan berapa potongannya. */
-export function evaluateDiscount(rule: DiscountRule, subtotal: number, now = new Date()): DiscountResult {
+export function evaluateDiscount(
+  rule: DiscountRule,
+  subtotal: number,
+  t: Translate,
+  now = new Date(),
+): DiscountResult {
   if (!rule.isActive) return { ok: false, reason: "Kode voucher tidak aktif." };
   if (now < rule.startsAt) return { ok: false, reason: "Kode voucher belum berlaku." };
   if (now > rule.endsAt) return { ok: false, reason: "Kode voucher sudah kedaluwarsa." };
@@ -32,7 +39,9 @@ export function evaluateDiscount(rule: DiscountRule, subtotal: number, now = new
   if (subtotal < rule.minPurchase) {
     return {
       ok: false,
-      reason: `Minimal belanja ${new Intl.NumberFormat("id-ID").format(rule.minPurchase)} rupiah untuk voucher ini.`,
+      reason: t("Minimal belanja {amount} rupiah untuk voucher ini.", {
+        amount: new Intl.NumberFormat("id-ID").format(rule.minPurchase),
+      }),
     };
   }
 

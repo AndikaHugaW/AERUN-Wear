@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { useT } from "@/components/LocaleProvider";
 
 export interface GalleryImage {
   url: string;
@@ -9,6 +10,7 @@ export interface GalleryImage {
 }
 
 export default function ProductGallery({ images }: { images: GalleryImage[] }) {
+  const t = useT();
   const [active, setActive] = useState(0);
   const current = images[active] ?? images[0];
 
@@ -31,7 +33,7 @@ export default function ProductGallery({ images }: { images: GalleryImage[] }) {
               key={`${image.url}-${index}`}
               type="button"
               onClick={() => setActive(index)}
-              aria-label={`Lihat gambar ${index + 1}`}
+              aria-label={t("Lihat gambar {n}", { n: index + 1 })}
               aria-pressed={index === active}
               className={`relative aspect-square bg-gray-100 rounded-lg overflow-hidden border-2 transition-colors ${
                 index === active ? "border-black" : "border-transparent hover:border-gray-300"

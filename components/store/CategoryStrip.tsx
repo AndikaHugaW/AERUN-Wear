@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useT } from "@/components/LocaleProvider";
 import { CATEGORY_COVERS } from "@/lib/config";
 
 export type StripCategory = { slug: string; name: string };
@@ -16,6 +17,7 @@ const MOTION = "duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduc
  * Desktop: aktif saat hover atau fokus. Di bawah 1024px: aktif saat berada di tengah strip yang digeser.
  */
 export default function CategoryStrip({ categories }: { categories: StripCategory[] }) {
+  const t = useT();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const [active, setActive] = useState(0);
@@ -126,7 +128,7 @@ export default function CategoryStrip({ categories }: { categories: StripCategor
                       aria-hidden="true"
                       className="absolute inset-0 flex items-center justify-center text-xl lg:text-3xl uppercase whitespace-nowrap text-white"
                     >
-                      {category.name}
+                      {t(category.name)}
                     </span>
                   )}
                 </div>
@@ -136,7 +138,7 @@ export default function CategoryStrip({ categories }: { categories: StripCategor
                     isActive ? "scale-100 text-black" : "scale-[0.55] text-gray-600"
                   }`}
                 >
-                  {category.name}
+                  {t(category.name)}
                 </h3>
                 <span
                   aria-hidden="true"
@@ -144,7 +146,7 @@ export default function CategoryStrip({ categories }: { categories: StripCategor
                     isActive ? "opacity-100" : "opacity-0"
                   }`}
                 >
-                  Lihat
+                  {t("Lihat")}
                 </span>
               </Link>
             </li>

@@ -9,6 +9,7 @@ import {
   recordFailedAttempt,
   trackKeys,
 } from "@/lib/auth/rate-limit";
+import { getT } from "@/lib/i18n/server";
 import { resolveCart, type CartSummary } from "./cart";
 import { grantOrderAccess } from "./order-access";
 import { CheckoutError, createOrder, getOrderByCode } from "./orders";
@@ -71,7 +72,8 @@ export async function lookupOrder(_prev: LookupState, formData: FormData): Promi
   const keys = trackKeys(getClientIp());
   const retryAfter = await getRetryAfterSeconds(keys);
   if (retryAfter > 0) {
-    return { ...typed, error: `Terlalu banyak percobaan. Coba lagi dalam ${Math.ceil(retryAfter / 60)} menit.` };
+    const error = getT()("Terlalu banyak percobaan. Coba lagi dalam {n} menit.", { n: Math.ceil(retryAfter / 60) });
+    return { ...typed, error };
   }
 
   const found = await getOrderByCode(parsed.data.code);

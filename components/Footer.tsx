@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/components/LocaleProvider";
 import { SOCIAL_LINKS, STORE_NAME } from "@/lib/config";
 import type { Taxonomy } from "@/lib/store/catalog";
 
@@ -72,6 +73,7 @@ function Wordmark() {
 
 export default function Footer({ categories }: { categories: Taxonomy[] }) {
   const pathname = usePathname();
+  const t = useT();
   // Halaman admin punya layout sendiri.
   if (pathname.startsWith("/admin")) return null;
   const compact = COMPACT_PATHS.some((path) => pathname.startsWith(path));
@@ -86,12 +88,12 @@ export default function Footer({ categories }: { categories: Taxonomy[] }) {
           >
             {columnsFor(categories).map((column) => (
               <div key={column.title} className="first:row-span-2 lg:first:row-span-1">
-                <h2 className="font-medium mb-2 lg:mb-4 text-xs uppercase tracking-[0.25em] text-gray-400">{column.title}</h2>
+                <h2 className="font-medium mb-2 lg:mb-4 text-xs uppercase tracking-[0.25em] text-gray-400">{t(column.title)}</h2>
                 <ul>
                   {column.links.map((link) => (
                     <li key={link.href}>
                       <Link href={link.href} className={`${linkClass} text-xs tracking-[0.08em] text-gray-300`}>
-                        {link.label}
+                        {t(link.label)}
                       </Link>
                     </li>
                   ))}
@@ -99,7 +101,7 @@ export default function Footer({ categories }: { categories: Taxonomy[] }) {
               </div>
             ))}
             <div>
-              <h2 className="font-medium mb-2 lg:mb-4 text-xs uppercase tracking-[0.25em] text-gray-400">Ikuti Kami</h2>
+              <h2 className="font-medium mb-2 lg:mb-4 text-xs uppercase tracking-[0.25em] text-gray-400">{t("Ikuti Kami")}</h2>
               <ul>
                 {SOCIAL_LINKS.map((link) => (
                   <li key={link.label}>
@@ -132,7 +134,7 @@ export default function Footer({ categories }: { categories: Taxonomy[] }) {
             rel="noopener noreferrer"
             className={`${linkClass} lg:justify-self-end`}
           >
-            Dikembangkan oleh Huga Studio
+            {t("Dikembangkan oleh Huga Studio")}
           </a>
         </div>
       </div>

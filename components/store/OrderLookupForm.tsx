@@ -1,6 +1,7 @@
 "use client";
 
 import { useFormState, useFormStatus } from "react-dom";
+import { useT } from "@/components/LocaleProvider";
 import { lookupOrder, type LookupState } from "@/lib/store/actions";
 
 const inputClass =
@@ -8,25 +9,27 @@ const inputClass =
 
 function SubmitButton() {
   const { pending } = useFormStatus();
+  const t = useT();
   return (
     <button
       type="submit"
       disabled={pending}
       className="w-full bg-black text-white py-3 px-6 rounded-lg font-semibold hover:bg-gray-800 transition-colors disabled:bg-gray-300 disabled:text-gray-600"
     >
-      {pending ? "Mencari…" : "Lacak Pesanan"}
+      {t(pending ? "Mencari…" : "Lacak Pesanan")}
     </button>
   );
 }
 
 export default function OrderLookupForm({ defaultCode = "" }: { defaultCode?: string }) {
+  const t = useT();
   const [state, action] = useFormState<LookupState, FormData>(lookupOrder, { code: defaultCode });
 
   return (
     <form action={action} className="space-y-4" noValidate>
       <div>
         <label htmlFor="code" className="block text-sm font-medium text-gray-900 mb-2">
-          Kode order
+          {t("Kode order")}
         </label>
         <input
           id="code"
@@ -40,7 +43,7 @@ export default function OrderLookupForm({ defaultCode = "" }: { defaultCode?: st
       </div>
       <div>
         <label htmlFor="email" className="block text-sm font-medium text-gray-900 mb-2">
-          Email saat checkout
+          {t("Email saat checkout")}
         </label>
         <input
           id="email"
@@ -54,7 +57,7 @@ export default function OrderLookupForm({ defaultCode = "" }: { defaultCode?: st
       </div>
       {state.error && (
         <p role="alert" className="text-sm text-red-600">
-          {state.error}
+          {t(state.error)}
         </p>
       )}
       <SubmitButton />

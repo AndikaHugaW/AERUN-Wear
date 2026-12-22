@@ -11,19 +11,21 @@ import {
   GENDER_LABELS,
   SEED_DESCRIPTION,
 } from "@/lib/config";
+import { getT } from "@/lib/i18n/server";
 import { getProductBySlug, isInWishlist, PLACEHOLDER_IMAGE } from "@/lib/store/catalog";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: { slug: string } }) {
   const detail = await getProductBySlug(params.slug);
-  return { title: detail ? `${detail.product.name} | AERUN Wear` : "Produk tidak ditemukan | AERUN Wear" };
+  return { title: `${detail ? detail.product.name : getT()("Produk tidak ditemukan")} | AERUN Wear` };
 }
 
 export default async function ProductDetailPage({ params }: { params: { slug: string } }) {
   const detail = await getProductBySlug(params.slug);
   if (!detail) notFound();
   const { product, category, variants, images } = detail;
+  const t = getT();
   const customer = await getCurrentCustomer();
   const saved = customer ? await isInWishlist(customer.id, product.id) : false;
 
@@ -49,11 +51,11 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
           </Link>
           <span className="mx-2">/</span>
           <Link href="/products" className="hover:text-gray-900">
-            Produk
+            {t("Produk")}
           </Link>
           <span className="mx-2">/</span>
           <Link href={`/products?category=${category.slug}`} className="hover:text-gray-900">
-            {category.name}
+            {t(category.name)}
           </Link>
           <span className="mx-2">/</span>
           <span className="text-gray-900">{product.name}</span>
@@ -70,10 +72,10 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
                     isPreOrder ? "bg-black text-white" : "bg-gray-100 text-gray-900"
                   }`}
                 >
-                  {AVAILABILITY_LABELS[product.availability]}
+                  {t(AVAILABILITY_LABELS[product.availability])}
                 </span>
                 <span className="text-xs text-gray-600">
-                  {category.name} · {GENDER_LABELS[product.gender]}
+                  {t(category.name)} · {t(GENDER_LABELS[product.gender])}
                 </span>
               </div>
               <h1 className="text-3xl md:text-4xl font-medium text-gray-900 mb-4">{product.name}</h1>
@@ -95,14 +97,14 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
             {isPreOrder && (
               <section aria-labelledby="pre-order-heading" className="border border-gray-900 rounded-lg p-4">
                 <h2 id="pre-order-heading" className="text-sm font-medium text-gray-900 mb-1">
-                  Produk Pre-Order
+                  {t("Produk Pre-Order")}
                 </h2>
                 {product.preOrderEstimate && (
-                  <p className="text-sm text-gray-900 mb-3">{product.preOrderEstimate}</p>
+                  <p className="text-sm text-gray-900 mb-3">{t(product.preOrderEstimate)}</p>
                 )}
                 <ul className="list-disc pl-5 space-y-1 text-sm text-gray-600">
                   {terms.map((term) => (
-                    <li key={term}>{term}</li>
+                    <li key={term}>{t(term)}</li>
                   ))}
                 </ul>
               </section>
@@ -124,7 +126,7 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
 
             {description && (
               <section className="border-t border-gray-200 pt-6">
-                <h2 className="text-lg font-medium text-gray-900 mb-3">Deskripsi</h2>
+                <h2 className="text-lg font-medium text-gray-900 mb-3">{t("Deskripsi")}</h2>
                 <p className="text-gray-600 leading-relaxed whitespace-pre-line">{description}</p>
               </section>
             )}

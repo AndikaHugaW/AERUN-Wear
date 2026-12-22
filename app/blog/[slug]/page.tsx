@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { getDateFormatter, getT } from "@/lib/i18n/server";
 import { getLatestPosts, getPostBySlug } from "@/lib/store/blog";
 import { PLACEHOLDER_IMAGE } from "@/lib/store/catalog";
 
@@ -10,18 +11,18 @@ export const dynamic = "force-dynamic";
 
 const getPost = cache(getPostBySlug);
 
-const dateFormatter = new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeZone: "Asia/Jakarta" });
-
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const post = await getPost(params.slug);
   return post
     ? { title: `${post.title} | AERUN Wear`, description: post.excerpt || undefined }
-    : { title: "Artikel tidak ditemukan | AERUN Wear" };
+    : { title: `${getT()("Artikel tidak ditemukan")} | AERUN Wear` };
 }
 
 export default async function BlogDetail({ params }: { params: { slug: string } }) {
   const post = await getPost(params.slug);
   if (!post) notFound();
+  const t = getT();
+  const dateFormatter = getDateFormatter({ dateStyle: "long" });
   const related = (await getLatestPosts(4)).filter((p) => p.id !== post.id).slice(0, 3);
   const paragraphs = post.content.split(/\r?\n\s*\r?\n/).filter((p) => p.trim());
 
@@ -44,7 +45,7 @@ export default async function BlogDetail({ params }: { params: { slug: string } 
             {post.excerpt && (
               <p className="text-lg font-normal text-gray-600 leading-relaxed max-w-3xl text-center">{post.excerpt}</p>
             )}
-            <p className="text-sm text-gray-600">Oleh {post.author}</p>
+            <p className="text-sm text-gray-600">{t("Oleh {author}", { author: post.author })}</p>
           </div>
 
           {post.coverImageUrl && (
@@ -66,7 +67,7 @@ export default async function BlogDetail({ params }: { params: { slug: string } 
       {related.length > 0 && (
         <section className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24 py-8 md:py-12">
           <div className="w-full max-w-4xl 2xl:max-w-screen-2xl mx-auto">
-            <h2 className="text-2xl md:text-3xl font-medium text-black mb-8">Artikel Lainnya</h2>
+            <h2 className="text-2xl md:text-3xl font-medium text-black mb-8">{t("Artikel Lainnya")}</h2>
             <div className="grid md:grid-cols-3 gap-8">
               {related.map((article) => (
                 <Link key={article.id} href={`/blog/${article.slug}`} className="group block space-y-4">
@@ -95,7 +96,7 @@ export default async function BlogDetail({ params }: { params: { slug: string } 
       <section className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24 py-8 md:py-12">
         <div className="w-full max-w-4xl 2xl:max-w-screen-2xl mx-auto">
           <Link href="/blog" className="text-gray-600 hover:text-black transition-colors">
-            ← Kembali ke Blog
+            {t("← Kembali ke Blog")}
           </Link>
         </div>
       </section>

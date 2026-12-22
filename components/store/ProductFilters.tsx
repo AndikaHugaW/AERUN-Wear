@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useT } from "@/components/LocaleProvider";
 import { AVAILABILITY_LABELS, formatRupiah } from "@/lib/config";
 
 type Props = {
@@ -26,6 +27,7 @@ const FILTER_KEYS = ["q", "availability", "size", "color", "min", "max", "sort"]
 
 export default function ProductFilters({ sizes, colors, maxPrice, sortOptions }: Props) {
   const router = useRouter();
+  const t = useT();
   const pathname = usePathname();
   const params = useSearchParams();
   const [isPending, startTransition] = useTransition();
@@ -64,7 +66,7 @@ export default function ProductFilters({ sizes, colors, maxPrice, sortOptions }:
         aria-controls="product-filters"
         className="lg:hidden w-full border border-gray-300 text-gray-900 py-3 px-6 rounded-lg font-normal hover:bg-gray-50 transition-colors"
       >
-        {mobileOpen ? "Tutup filter" : activeCount > 0 ? `Filter (${activeCount})` : "Filter"}
+        {mobileOpen ? t("Tutup filter") : activeCount > 0 ? `Filter (${activeCount})` : "Filter"}
       </button>
       <div id="product-filters" className={`space-y-1 mt-4 lg:mt-0 lg:block ${mobileOpen ? "" : "hidden"}`}>
         {SECTIONS.map((section) => (
@@ -75,7 +77,7 @@ export default function ProductFilters({ sizes, colors, maxPrice, sortOptions }:
               aria-expanded={open === section.id}
               className="w-full flex items-center justify-between py-3 text-left group"
             >
-              <span className="text-sm font-normal text-gray-900 uppercase tracking-wide">{section.label}</span>
+              <span className="text-sm font-normal text-gray-900 uppercase tracking-wide">{t(section.label)}</span>
               <svg
                 className={`w-4 h-4 text-gray-600 transition-transform duration-200 ${open === section.id ? "rotate-90" : ""}`}
                 fill="none"
@@ -105,8 +107,8 @@ export default function ProductFilters({ sizes, colors, maxPrice, sortOptions }:
                         type="search"
                         name="q"
                         defaultValue={params.get("q") ?? ""}
-                        placeholder="Cari produk..."
-                        aria-label="Cari produk"
+                        placeholder={t("Cari produk...")}
+                        aria-label={t("Cari produk")}
                         className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black"
                       />
                     </form>
@@ -123,7 +125,7 @@ export default function ProductFilters({ sizes, colors, maxPrice, sortOptions }:
                             onChange={() => setParam("availability", value)}
                             className="mr-2"
                           />
-                          <span>{AVAILABILITY_LABELS[value]}</span>
+                          <span>{t(AVAILABILITY_LABELS[value])}</span>
                         </label>
                       ))}
                       {params.has("availability") && (
@@ -132,7 +134,7 @@ export default function ProductFilters({ sizes, colors, maxPrice, sortOptions }:
                           onClick={() => setParam("availability", null)}
                           className="text-xs text-gray-500 underline hover:text-gray-900"
                         >
-                          Semua
+                          {t("Semua")}
                         </button>
                       )}
                     </div>
@@ -157,7 +159,7 @@ export default function ProductFilters({ sizes, colors, maxPrice, sortOptions }:
                           </button>
                         ))
                       ) : (
-                        <p className="text-xs text-gray-400">Belum ada ukuran</p>
+                        <p className="text-xs text-gray-400">{t("Belum ada ukuran")}</p>
                       )}
                     </div>
                   )}
@@ -181,7 +183,7 @@ export default function ProductFilters({ sizes, colors, maxPrice, sortOptions }:
                           </button>
                         ))
                       ) : (
-                        <p className="text-xs text-gray-400">Belum ada warna</p>
+                        <p className="text-xs text-gray-400">{t("Belum ada warna")}</p>
                       )}
                     </div>
                   )}
@@ -207,7 +209,7 @@ export default function ProductFilters({ sizes, colors, maxPrice, sortOptions }:
                           inputMode="numeric"
                           defaultValue={params.get("min") ?? ""}
                           placeholder="Min"
-                          aria-label="Harga minimum"
+                          aria-label={t("Harga minimum")}
                           className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black"
                         />
                         <span>–</span>
@@ -215,15 +217,15 @@ export default function ProductFilters({ sizes, colors, maxPrice, sortOptions }:
                           name="max"
                           inputMode="numeric"
                           defaultValue={params.get("max") ?? ""}
-                          placeholder="Maks"
-                          aria-label="Harga maksimum"
+                          placeholder={t("Maks")}
+                          aria-label={t("Harga maksimum")}
                           className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black"
                         />
                       </div>
                       <div className="flex items-center justify-between text-xs text-gray-500">
-                        <span>Hingga {formatRupiah(maxPrice)}</span>
+                        <span>{t("Hingga {price}", { price: formatRupiah(maxPrice) })}</span>
                         <button type="submit" className="underline hover:text-gray-900">
-                          Terapkan
+                          {t("Terapkan")}
                         </button>
                       </div>
                     </form>
@@ -233,12 +235,12 @@ export default function ProductFilters({ sizes, colors, maxPrice, sortOptions }:
                     <select
                       value={params.get("sort") ?? "newest"}
                       onChange={(e) => setParam("sort", e.target.value === "newest" ? null : e.target.value)}
-                      aria-label="Urutkan produk"
+                      aria-label={t("Urutkan produk")}
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black"
                     >
                       {Object.entries(sortOptions).map(([value, label]) => (
                         <option key={value} value={value}>
-                          {label}
+                          {t(label)}
                         </option>
                       ))}
                     </select>
@@ -257,7 +259,7 @@ export default function ProductFilters({ sizes, colors, maxPrice, sortOptions }:
             }
             className="pt-3 text-sm text-gray-600 hover:text-gray-900 underline"
           >
-            Hapus semua filter
+            {t("Hapus semua filter")}
           </button>
         )}
       </div>

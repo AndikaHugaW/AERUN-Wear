@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useTransition } from "react";
+import { useT } from "@/components/LocaleProvider";
 import CartTotals from "@/components/store/CartTotals";
 import { useCartSummary } from "@/components/store/useCartSummary";
 import { removeFromCart, setCartQuantity, setVoucherCode, useVoucherCode } from "@/lib/cart/store";
@@ -11,6 +12,7 @@ import { getCartSummary } from "@/lib/store/actions";
 import { MAX_QTY_PER_LINE } from "@/lib/store/pricing";
 
 export default function CartPage() {
+  const t = useT();
   const voucher = useVoucherCode();
   const { items, summary, error, loading } = useCartSummary(voucher);
   const [voucherInput, setVoucherInput] = useState("");
@@ -41,8 +43,8 @@ export default function CartPage() {
       {/* Header */}
       <div className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24 py-8 border-b border-gray-200">
         <div className="max-w-7xl mx-auto">
-          <h1 className="text-3xl font-medium text-gray-900 mb-2">Keranjang</h1>
-          <p className="text-sm text-gray-600 font-normal">{itemCount} item di keranjang</p>
+          <h1 className="text-3xl font-medium text-gray-900 mb-2">{t("Keranjang")}</h1>
+          <p className="text-sm text-gray-600 font-normal">{t("{n} item di keranjang", { n: itemCount })}</p>
         </div>
       </div>
 
@@ -50,7 +52,7 @@ export default function CartPage() {
         <div className="max-w-7xl mx-auto">
           {error && (
             <p role="alert" className="mb-6 text-sm text-red-600">
-              {error}
+              {t(error)}
             </p>
           )}
 
@@ -68,12 +70,12 @@ export default function CartPage() {
             </div>
           ) : items.length === 0 || !summary ? (
             <div className="text-center py-16">
-              <p className="text-gray-600 font-normal mb-4">Keranjang kamu masih kosong.</p>
+              <p className="text-gray-600 font-normal mb-4">{t("Keranjang kamu masih kosong.")}</p>
               <Link
                 href="/products"
                 className="inline-block bg-black text-white py-3 px-6 rounded-lg font-medium hover:bg-gray-800 transition-colors"
               >
-                Lihat Produk
+                {t("Lihat Produk")}
               </Link>
             </div>
           ) : (
@@ -103,11 +105,11 @@ export default function CartPage() {
                             {line.productName}
                           </Link>
                           <div className="flex flex-wrap gap-4 text-xs text-gray-600 font-normal mt-1 mb-2">
-                            <span>Ukuran: {line.size}</span>
-                            <span>Warna: {line.color}</span>
+                            <span>{t("Ukuran")}: {line.size}</span>
+                            <span>{t("Warna")}: {line.color}</span>
                           </div>
                           {line.availability === "pre_order" && line.preOrderEstimate && (
-                            <p className="text-xs text-gray-600 mb-2">{line.preOrderEstimate}</p>
+                            <p className="text-xs text-gray-600 mb-2">{t(line.preOrderEstimate)}</p>
                           )}
                           <div className="flex items-center gap-2">
                             <span className="text-base font-bold text-gray-900">{formatRupiah(line.unitPrice)}</span>
@@ -122,7 +124,7 @@ export default function CartPage() {
                           type="button"
                           onClick={() => removeFromCart(line.variantId)}
                           className="text-gray-400 hover:text-red-600 transition-colors flex-shrink-0"
-                          aria-label={`Hapus ${line.productName} dari keranjang`}
+                          aria-label={t("Hapus {name} dari keranjang", { name: line.productName })}
                         >
                           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -136,7 +138,7 @@ export default function CartPage() {
                             type="button"
                             onClick={() => setCartQuantity(line.variantId, line.quantity - 1)}
                             className="px-3 py-1 hover:bg-gray-100 transition-colors"
-                            aria-label="Kurangi jumlah"
+                            aria-label={t("Kurangi jumlah")}
                           >
                             −
                           </button>
@@ -150,7 +152,7 @@ export default function CartPage() {
                             }
                             onClick={() => setCartQuantity(line.variantId, line.quantity + 1)}
                             className="px-3 py-1 hover:bg-gray-100 transition-colors disabled:text-gray-300 disabled:hover:bg-transparent"
-                            aria-label="Tambah jumlah"
+                            aria-label={t("Tambah jumlah")}
                           >
                             +
                           </button>
@@ -159,7 +161,7 @@ export default function CartPage() {
                       </div>
                       {line.problem && (
                         <p role="alert" className="mt-2 text-sm text-red-600">
-                          {line.problem} Kurangi jumlah atau hapus item ini untuk lanjut.
+                          {t("{problem} Kurangi jumlah atau hapus item ini untuk lanjut.", { problem: t(line.problem) })}
                         </p>
                       )}
                     </div>
@@ -170,7 +172,7 @@ export default function CartPage() {
               {/* Summary */}
               <div className="lg:col-span-1">
                 <div className="border border-gray-200 rounded-lg p-6 sticky top-4">
-                  <h2 className="text-lg font-medium text-gray-900 mb-4">Ringkasan Pesanan</h2>
+                  <h2 className="text-lg font-medium text-gray-900 mb-4">{t("Ringkasan Pesanan")}</h2>
 
                   <form
                     className="mb-4"
@@ -180,7 +182,7 @@ export default function CartPage() {
                     }}
                   >
                     <label htmlFor="voucher" className="block text-sm font-medium text-gray-900 mb-2">
-                      Kode voucher
+                      {t("Kode voucher")}
                     </label>
                     {voucher && summary.discountCode ? (
                       <div className="flex items-center justify-between border border-gray-300 rounded-lg px-4 py-2 text-sm">
@@ -193,7 +195,7 @@ export default function CartPage() {
                           }}
                           className="text-gray-600 hover:text-red-600"
                         >
-                          Hapus
+                          {t("Hapus")}
                         </button>
                       </div>
                     ) : (
@@ -207,7 +209,7 @@ export default function CartPage() {
                           }}
                           aria-invalid={voucherError ? true : undefined}
                           aria-describedby={voucherError ? "voucher-error" : undefined}
-                          placeholder="Masukkan kode"
+                          placeholder={t("Masukkan kode")}
                           autoComplete="off"
                           className="flex-1 min-w-0 px-4 py-2 border border-gray-300 rounded-lg uppercase focus:ring-2 focus:ring-black focus:border-transparent"
                         />
@@ -216,24 +218,26 @@ export default function CartPage() {
                           disabled={checkingVoucher}
                           className="border border-gray-300 text-gray-900 py-2 px-4 rounded-lg font-normal hover:bg-gray-50 transition-colors text-sm disabled:opacity-50"
                         >
-                          {checkingVoucher ? "Memeriksa…" : "Pakai"}
+                          {t(checkingVoucher ? "Memeriksa…" : "Pakai")}
                         </button>
                       </div>
                     )}
                     {voucherError && (
                       <p id="voucher-error" role="alert" className="mt-2 text-sm text-red-600">
-                        {voucherError}
+                        {t(voucherError)}
                       </p>
                     )}
                   </form>
 
-                  <CartTotals totals={summary} discountCode={summary.discountCode} />
+                  <CartTotals totals={summary} discountCode={summary.discountCode} t={t} />
 
                   {summary.hasPreOrder && (
                     <p className="mt-4 text-xs text-gray-600 border border-gray-200 rounded-lg p-3">
-                      {hasReady
-                        ? "Keranjang berisi produk ready dan pre-order. Seluruh pesanan dikirim bersamaan saat produk pre-order siap."
-                        : "Keranjang berisi produk pre-order. Pesanan dikirim sesuai estimasi produk."}
+                      {t(
+                        hasReady
+                          ? "Keranjang berisi produk ready dan pre-order. Seluruh pesanan dikirim bersamaan saat produk pre-order siap."
+                          : "Keranjang berisi produk pre-order. Pesanan dikirim sesuai estimasi produk.",
+                      )}
                     </p>
                   )}
 
@@ -243,7 +247,7 @@ export default function CartPage() {
                         href="/checkout"
                         className="w-full text-center bg-black text-white py-3 px-6 rounded-lg font-medium hover:bg-gray-800 transition-colors mb-4 inline-block"
                       >
-                        Lanjut ke Checkout
+                        {t("Lanjut ke Checkout")}
                       </Link>
                     ) : (
                       <button
@@ -251,14 +255,14 @@ export default function CartPage() {
                         disabled
                         className="w-full text-center bg-gray-300 text-gray-600 py-3 px-6 rounded-lg font-medium mb-4 cursor-not-allowed"
                       >
-                        Lanjut ke Checkout
+                        {t("Lanjut ke Checkout")}
                       </button>
                     )}
                     <Link
                       href="/products"
                       className="w-full text-center border border-gray-300 text-gray-900 py-3 px-6 rounded-lg font-normal hover:bg-gray-50 transition-colors inline-block"
                     >
-                      Lanjut Belanja
+                      {t("Lanjut Belanja")}
                     </Link>
                   </div>
                 </div>
