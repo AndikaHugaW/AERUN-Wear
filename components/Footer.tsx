@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { STORE_NAME } from "@/lib/config";
+import { SOCIAL_LINKS, STORE_NAME } from "@/lib/config";
 import type { Taxonomy } from "@/lib/store/catalog";
 
 const columnsFor = (categories: Taxonomy[]) => [
@@ -82,7 +82,7 @@ export default function Footer({ categories }: { categories: Taxonomy[] }) {
         <>
           <nav
             aria-label="Footer"
-            className="grid grid-cols-2 grid-rows-[auto_1fr] lg:grid-cols-3 lg:grid-rows-1 gap-x-6 gap-y-8 px-6 sm:px-8 lg:px-10 pt-14"
+            className="grid grid-cols-2 grid-rows-[auto_1fr] lg:grid-cols-4 lg:grid-rows-1 gap-x-6 gap-y-8 px-6 sm:px-8 lg:px-10 pt-14"
           >
             {columnsFor(categories).map((column) => (
               <div key={column.title} className="first:row-span-2 lg:first:row-span-1">
@@ -98,6 +98,23 @@ export default function Footer({ categories }: { categories: Taxonomy[] }) {
                 </ul>
               </div>
             ))}
+            <div>
+              <h2 className="font-medium mb-2 lg:mb-4 text-xs uppercase tracking-[0.25em] text-gray-400">Ikuti Kami</h2>
+              <ul>
+                {SOCIAL_LINKS.map((link) => (
+                  <li key={link.label}>
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`${linkClass} text-xs tracking-[0.08em] text-gray-300`}
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </nav>
           <Wordmark />
         </>

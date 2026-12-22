@@ -15,6 +15,18 @@ export const DEFAULT_PRE_ORDER_TERMS = [
   "Pesanan pre-order tidak dapat dibatalkan setelah pembayaran, kecuali produksi gagal; dalam hal itu dana dikembalikan penuh.",
 ].join("\n");
 
+/**
+ * Akun media sosial di footer.
+ * CONTOH SEMENTARA: ganti dengan alamat asli sebelum situs dipublikasikan.
+ * WhatsApp memakai format wa.me/62xxxxxxxxxx (tanpa 0 di depan, tanpa spasi).
+ */
+export const SOCIAL_LINKS = [
+  { label: "Instagram", href: "https://www.instagram.com/aerunwear" },
+  { label: "Facebook", href: "https://www.facebook.com/aerunwear" },
+  { label: "TikTok", href: "https://www.tiktok.com/@aerunwear" },
+  { label: "WhatsApp", href: "https://wa.me/6280000000000" },
+];
+
 export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const MAX_IMAGE_MB = 5;
 
