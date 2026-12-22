@@ -4,7 +4,12 @@ const storageUrl = process.env.AWS_ENDPOINT_URL_S3
 const nextConfig = {
   reactStrictMode: true,
   async redirects() {
-    return [{ source: '/aboutus', destination: '/blog', permanent: true }]
+    return [
+      { source: '/aboutus', destination: '/blog', permanent: true },
+      // Halaman masuk/daftar sudah diganti modal; tautan lama membuka modal di beranda.
+      { source: '/sign-in', destination: '/?auth=sign-in', permanent: false },
+      { source: '/sign-up', destination: '/?auth=sign-up', permanent: false },
+    ]
   },
   images: {
     remotePatterns: storageUrl

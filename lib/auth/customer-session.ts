@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { getDb } from "@/lib/db";
 import { customers, customerSessions } from "@/lib/db/schema";
-import { CUSTOMER_SESSION_COOKIE, CUSTOMER_SESSION_TTL_MS, signInHref } from "./constants";
+import { CUSTOMER_SESSION_COOKIE, CUSTOMER_SESSION_TTL_MS, authHref } from "./constants";
 import { hashToken } from "./session";
 
 export interface CurrentCustomer {
@@ -51,10 +51,10 @@ export const getCurrentCustomer = cache(async (): Promise<CurrentCustomer | null
   return row ?? null;
 });
 
-/** Untuk halaman yang wajib login: arahkan ke halaman masuk, lalu kembali ke `next`. */
+/** Untuk halaman yang wajib login: buka modal masuk di beranda, lalu kembali ke `next`. */
 export async function requireCustomer(next: string): Promise<CurrentCustomer> {
   const customer = await getCurrentCustomer();
-  if (!customer) redirect(signInHref(next));
+  if (!customer) redirect(authHref(next, "sign-in", "/"));
   return customer;
 }
 

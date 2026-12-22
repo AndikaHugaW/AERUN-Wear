@@ -30,6 +30,11 @@ body {
   overflow-x: hidden;
 }
 
+/* Halaman di belakang modal tidak ikut tergulir. */
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
 /* Hide scrollbar for Chrome, Safari and Opera */
 .scrollbar-hide::-webkit-scrollbar {
   display: none;

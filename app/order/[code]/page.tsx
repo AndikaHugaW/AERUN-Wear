@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import OrderLookupForm from "@/components/store/OrderLookupForm";
 import CartTotals from "@/components/store/CartTotals";
-import { signInHref } from "@/lib/auth/constants";
+import { authHref } from "@/lib/auth/constants";
 import { getCurrentCustomer } from "@/lib/auth/customer-session";
 import { formatRupiah } from "@/lib/config";
 import { PLACEHOLDER_IMAGE } from "@/lib/store/catalog";
@@ -104,7 +104,8 @@ export default async function OrderPage({ params }: { params: { code: string } }
                 </p>
               ) : (
                 <Link
-                  href={signInHref(`/order/${order.code}`)}
+                  href={authHref(`/order/${order.code}`)}
+                  scroll={false}
                   className="mt-4 inline-block bg-black text-white py-3 px-6 rounded-lg font-semibold hover:bg-gray-800 transition-colors"
                 >
                   Masuk untuk Membayar

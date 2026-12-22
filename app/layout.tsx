@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import "./globals.css";
 import ConditionalNavigation from "@/components/ConditionalNavigation";
 import Footer from "@/components/Footer";
+import AuthModal from "@/components/store/AuthModal";
 import { getCurrentCustomer } from "@/lib/auth/customer-session";
 import { STORE_NAME } from "@/lib/config";
 import { countWishlist, listCategories } from "@/lib/store/catalog";
@@ -47,6 +49,9 @@ export default async function RootLayout({
         />
         <div id="konten">{children}</div>
         <Footer categories={categories} />
+        <Suspense fallback={null}>
+          <AuthModal signedIn={customer !== null} />
+        </Suspense>
       </body>
     </html>
   );

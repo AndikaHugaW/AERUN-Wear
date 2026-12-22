@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { signInHref } from "@/lib/auth/constants";
+import { authHref } from "@/lib/auth/constants";
 import { setWishlist } from "@/lib/store/account";
 
 export default function WishlistButton({
@@ -20,18 +20,18 @@ export default function WishlistButton({
   const [saved, setSaved] = useState(initialSaved);
   const [failed, setFailed] = useState(false);
   const [pending, startTransition] = useTransition();
-  const signInUrl = signInHref(`/products/${slug}`);
+  const signInUrl = authHref(`/products/${slug}`);
 
   const toggle = () => {
     if (!signedIn) {
-      router.push(signInUrl);
+      router.push(signInUrl, { scroll: false });
       return;
     }
     setFailed(false);
     startTransition(async () => {
       try {
         if (await setWishlist(productId, !saved)) setSaved(!saved);
-        else router.push(signInUrl);
+        else router.push(signInUrl, { scroll: false });
       } catch {
         setFailed(true);
       }

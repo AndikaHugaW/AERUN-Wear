@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { SIGN_IN_PATH, SIGN_UP_PATH } from "@/lib/auth/constants";
+import { authHref, type AuthMode } from "@/lib/auth/constants";
 import { clearCart, setVoucherCode, useCartCount } from "@/lib/cart/store";
 import { STORE_NAME } from "@/lib/config";
 import { signOut } from "@/lib/store/account";
@@ -113,7 +113,7 @@ function AccountButtons({
   plain?: boolean;
   light?: boolean;
 }) {
-  const pathname = usePathname() ?? "/";
+  const router = useRouter();
 
   if (customerName) {
     // Keranjang ada di browser ini; dikosongkan supaya tidak terlihat oleh pengguna berikutnya.
@@ -138,26 +138,27 @@ function AccountButtons({
     );
   }
 
-  const onAuthPage = pathname === SIGN_IN_PATH || pathname === SIGN_UP_PATH;
-  const query = onAuthPage ? "" : `?next=${encodeURIComponent(pathname)}`;
+  const openAuth = (mode: AuthMode) =>
+    router.push(authHref(window.location.pathname + window.location.search, mode), { scroll: false });
 
   if (plain) {
     return (
       <div className="flex items-center gap-4">
-        <Link href={`${SIGN_IN_PATH}${query}`} className={TEXT_LINK}>
+        <button type="button" onClick={() => openAuth("sign-in")} className={`uppercase ${TEXT_LINK}`}>
           Masuk
-        </Link>
-        <Link href={`${SIGN_UP_PATH}${query}`} className={TEXT_LINK}>
+        </button>
+        <button type="button" onClick={() => openAuth("sign-up")} className={`uppercase ${TEXT_LINK}`}>
           Daftar
-        </Link>
+        </button>
       </div>
     );
   }
 
   return (
     <div className="flex items-center gap-3">
-      <Link
-        href={`${SIGN_IN_PATH}${query}`}
+      <button
+        type="button"
+        onClick={() => openAuth("sign-in")}
         className="group relative inline-block text-sm font-medium"
       >
         <span className="absolute inset-0 border border-current"></span>
@@ -168,9 +169,10 @@ function AccountButtons({
         >
           Masuk
         </span>
-      </Link>
-      <Link
-        href={`${SIGN_UP_PATH}${query}`}
+      </button>
+      <button
+        type="button"
+        onClick={() => openAuth("sign-up")}
         className="group relative inline-block text-sm font-medium"
       >
         <span className="absolute inset-0 border border-current"></span>
@@ -181,7 +183,7 @@ function AccountButtons({
         >
           Daftar
         </span>
-      </Link>
+      </button>
     </div>
   );
 }

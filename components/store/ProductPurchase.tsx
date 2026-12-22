@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { signInHref } from "@/lib/auth/constants";
+import { authHref } from "@/lib/auth/constants";
 import { addToCart } from "@/lib/cart/store";
 import { MAX_QTY_PER_LINE } from "@/lib/store/pricing";
 
@@ -63,7 +63,7 @@ export default function ProductPurchase({
       return;
     }
     if (!signedIn) {
-      router.push(`${signInHref(`/products/${slug}`)}&reason=cart`);
+      router.push(`${authHref(`/products/${slug}`)}&reason=cart`, { scroll: false });
       return;
     }
     addToCart(selected.id, Math.min(quantity, maxQty));
