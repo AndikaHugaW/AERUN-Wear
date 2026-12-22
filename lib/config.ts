@@ -40,6 +40,7 @@ export const CATEGORY_COVERS: Record<string, string> = {};
 export const STYLE_COVERS: Record<string, string> = {
   "new-arrivals": "/images/nav/koleksi-terbaru.jpg",
   sports: "/images/styles/sports.jpg",
+  lifestyle: "/images/styles/lifestyle.jpg",
 };
 
 /**
