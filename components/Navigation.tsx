@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocale, useT } from "@/components/LocaleProvider";
 import { authHref, type AuthMode } from "@/lib/auth/constants";
 import { clearCart, setVoucherCode, useCartCount } from "@/lib/cart/store";
-import { STORE_NAME, STYLE_COVERS } from "@/lib/config";
+import { STORE_NAME } from "@/lib/config";
 import { signOut } from "@/lib/store/account";
 import type { Taxonomy } from "@/lib/store/catalog";
 
@@ -21,10 +21,10 @@ const NAV_ITEMS = [
   { href: "/track", label: "Lacak Pesanan" },
 ];
 
-/** Kartu foto di menu mobile; tanpa `image` kartunya hitam polos. */
+/** Kartu foto di menu mobile; latar hitam tampil jika fotonya gagal dimuat. */
 const MENU_CARDS = [
-  { param: "style", value: "new-arrivals", label: "New Arrivals", image: STYLE_COVERS["new-arrivals"] },
-  { param: "availability", value: "pre_order", label: "Pre-Order Jaket", image: "/images/nav/jaket-pre-order.jpg" },
+  { gender: "men", label: "Man", image: "/images/nav/koleksi-terbaru.jpg" },
+  { gender: "women", label: "Woman", image: "/images/nav/best-seller-wanita.jpg" },
 ];
 
 const MENU_SECONDARY = [
@@ -308,7 +308,7 @@ function MobileMenu({
 
   const onProducts = pathname === "/products";
   const category = categories.find((c) => onProducts && c.slug === searchParams.get("category"));
-  const activeCard = MENU_CARDS.find((card) => onProducts && !category && searchParams.get(card.param) === card.value);
+  const activeCard = MENU_CARDS.find((card) => onProducts && !category && searchParams.get("gender") === card.gender);
   const shopLinks = [
     { href: "/products", label: "Semua Produk", active: onProducts && !category && !activeCard },
     ...categories.map((c) => ({ href: `/products?category=${c.slug}`, label: c.name, active: c === category })),
@@ -373,19 +373,23 @@ function MobileMenu({
           <div {...rise(shopLinks.length + 1)}>
             <ul className="mt-5 grid grid-cols-2 gap-3">
               {MENU_CARDS.map((card) => (
-                <li key={card.value}>
+                <li key={card.gender}>
                   <Link
-                    href={`/products?${card.param}=${card.value}`}
+                    href={`/products?gender=${card.gender}`}
                     aria-current={card === activeCard ? "page" : undefined}
                     className={`relative flex h-[120px] items-end overflow-hidden bg-black p-3 uppercase leading-5 text-white ${
                       card === activeCard ? "font-bold" : "font-medium"
                     }`}
                   >
-                    {card.image && (
-                      <Image src={card.image} alt="" fill sizes="(min-width: 640px) 480px, 50vw" className="object-cover" />
-                    )}
+                    <Image
+                      src={card.image}
+                      alt=""
+                      fill
+                      sizes="(min-width: 640px) 480px, 50vw"
+                      className="object-cover object-[50%_8%]"
+                    />
                     <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/60 to-black/20" />
-                    <span className="relative">{t(card.label)}</span>
+                    <span className="relative">{card.label}</span>
                   </Link>
                 </li>
               ))}
