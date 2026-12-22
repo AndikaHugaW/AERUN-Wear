@@ -24,6 +24,7 @@ export const EN: Record<string, string> = {
   "Semua Produk": "All Products",
   "Koleksi Terbaru": "Latest Collection",
   "Jaket Pre-Order": "Pre-Order Jackets",
+  "Pre-Order Jaket": "Pre-Order Jackets",
   Belanja: "Shop",
   "Cara Belanja": "How to Shop",
   Cerita: "Stories",

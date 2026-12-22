@@ -2,12 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useT } from "@/components/LocaleProvider";
 import { authHref, type AuthMode } from "@/lib/auth/constants";
 import { clearCart, setVoucherCode, useCartCount } from "@/lib/cart/store";
-import { STORE_NAME } from "@/lib/config";
+import { STORE_NAME, STYLE_COVERS } from "@/lib/config";
 import { signOut } from "@/lib/store/account";
 import type { Taxonomy } from "@/lib/store/catalog";
 
@@ -20,6 +20,21 @@ const NAV_ITEMS = [
   { href: "/blog", label: "Blog" },
   { href: "/track", label: "Lacak Pesanan" },
 ];
+
+/** Kartu foto di menu mobile; tanpa `image` kartunya hitam polos. */
+const MENU_CARDS = [
+  { param: "style", value: "new-arrivals", label: "New Arrivals", image: STYLE_COVERS["new-arrivals"] },
+  { param: "availability", value: "pre_order", label: "Pre-Order Jaket", image: "/images/nav/jaket-pre-order.jpg" },
+];
+
+const MENU_SECONDARY = [
+  { href: "/track", label: "Lacak Pesanan" },
+  { href: "/service", label: "Bantuan" },
+  { href: "/blog", label: "Blog" },
+];
+
+/** Mulai lebar ini navbar desktop tampil dan menu mobile tidak dipakai. */
+const DESKTOP = "(min-width: 1024px)";
 
 /** Apakah latar tepat di bawah tengah header gelap. Elemen header sendiri dilewati. */
 function isDarkBehind(header: HTMLElement) {
@@ -40,7 +55,7 @@ const TEXT_LINK = "hover:opacity-70 transition-opacity duration-200";
 function CountBadge({ count }: { count: number }) {
   if (count === 0) return null;
   return (
-    <span className="absolute -top-1 -right-1 min-w-[1rem] h-4 bg-red-500 text-white text-xs tracking-normal rounded-full flex items-center justify-center font-medium px-1">
+    <span className="absolute -top-1 -right-1 max-lg:top-0 max-lg:right-0 min-w-[1rem] h-4 bg-red-500 text-white text-xs tracking-normal rounded-full flex items-center justify-center font-medium px-1">
       {count > 99 ? "99+" : count}
     </span>
   );
@@ -72,9 +87,22 @@ function BookmarkIcon() {
   );
 }
 
+function MenuIcon({ open }: { open: boolean }) {
+  return (
+    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={1.5}
+        d={open ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"}
+      />
+    </svg>
+  );
+}
+
 /** Ikon bulat; `light` dipakai saat header transparan di atas hero. */
 const iconClass = (light: boolean) =>
-  `relative p-2 rounded-lg transition-colors ${light ? "hover:bg-white/10" : "hover:bg-gray-100"}`;
+  `relative p-2 max-lg:p-3 rounded-lg transition-colors ${light ? "hover:bg-white/10" : "hover:bg-gray-100"}`;
 
 /** `plain`: ikon dengan jumlah dalam kurung, untuk header beranda. */
 function CartLink({ light = false, plain = false }: { light?: boolean; plain?: boolean }) {
@@ -119,7 +147,7 @@ function LanguageSwitch() {
           aria-label={code === "id" ? "Bahasa Indonesia" : "English"}
           aria-pressed={locale === code}
           onClick={() => setLocale(code)}
-          className={`p-2 uppercase ${
+          className={`p-2 max-lg:min-h-11 max-lg:min-w-11 uppercase ${
             locale === code ? "font-bold underline decoration-2 underline-offset-4" : `opacity-70 ${TEXT_LINK}`
           }`}
         >
@@ -152,14 +180,14 @@ function AccountButtons({
       setVoucherCode("");
     };
     return (
-      <div className={`flex items-center ${plain ? "gap-4" : "gap-3 text-sm"}`}>
-        <span className={`max-w-[7rem] truncate ${plain ? "" : "font-medium"}`} title={customerName}>
+      <div className={`flex min-w-0 items-center ${plain ? "gap-4" : "gap-3 max-lg:gap-6 text-sm"}`}>
+        <span className={`max-w-[7rem] max-lg:max-w-none truncate ${plain ? "" : "font-medium"}`} title={customerName}>
           {customerName}
         </span>
         <form action={signOut} onSubmit={emptyCart}>
           <button
             type="submit"
-            className={plain ? `uppercase ${TEXT_LINK}` : "font-light underline hover:text-gray-600 transition-colors"}
+            className={plain ? `uppercase ${TEXT_LINK}` : "max-lg:min-h-11 max-lg:min-w-11 max-lg:whitespace-nowrap max-lg:text-gray-600 font-light underline hover:text-gray-600 transition-colors"}
           >
             {t("Keluar")}
           </button>
@@ -195,7 +223,7 @@ function AccountButtons({
       >
         <span className="absolute inset-0 border border-current"></span>
         <span
-          className={`block border border-current px-4 py-2 transition-transform group-hover:-translate-x-1 group-hover:-translate-y-1 ${
+          className={`block border border-current px-4 py-2 max-lg:py-3 transition-transform group-hover:-translate-x-1 group-hover:-translate-y-1 ${
             light ? "bg-black" : "bg-white"
           }`}
         >
@@ -209,7 +237,7 @@ function AccountButtons({
       >
         <span className="absolute inset-0 border border-current"></span>
         <span
-          className={`block border px-4 py-2 transition-transform group-hover:-translate-x-1 group-hover:-translate-y-1 ${
+          className={`block border px-4 py-2 max-lg:py-3 transition-transform group-hover:-translate-x-1 group-hover:-translate-y-1 ${
             light ? "border-white bg-white text-black" : "border-black bg-black text-white"
           }`}
         >
@@ -233,7 +261,7 @@ function SearchForm({ onDone, autoFocus = false }: { onDone?: () => void; autoFo
         router.push(q ? `/products?q=${encodeURIComponent(q)}` : "/products");
         onDone?.();
       }}
-      className="flex items-center bg-gray-100 rounded-full p-1 pl-4"
+      className="flex items-center bg-gray-100 rounded-full p-1 pl-4 max-lg:has-[input:focus]:ring-2 max-lg:has-[input:focus]:ring-black"
     >
       <input
         type="search"
@@ -242,12 +270,155 @@ function SearchForm({ onDone, autoFocus = false }: { onDone?: () => void; autoFo
         placeholder={t("Cari produk")}
         aria-label={t("Cari produk")}
         autoFocus={autoFocus}
-        className="bg-transparent border-none outline-none text-sm w-full text-gray-600 placeholder-gray-400"
+        className="bg-transparent border-none outline-none text-sm w-full text-gray-600 placeholder-gray-400 max-lg:self-stretch max-lg:text-base max-lg:placeholder-gray-600"
       />
-      <button type="submit" className="bg-black hover:bg-gray-800 text-white p-2 rounded-full transition-colors" aria-label={t("Cari")}>
+      <button type="submit" className="bg-black hover:bg-gray-800 text-white p-2 max-lg:p-3.5 rounded-full transition-colors" aria-label={t("Cari")}>
         <SearchIcon className="w-4 h-4" />
       </button>
     </form>
+  );
+}
+
+function MobileMenu({
+  open,
+  onClose,
+  onHome,
+  customerName,
+  wishlistCount,
+  categories,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onHome: boolean;
+  customerName: string | null;
+  wishlistCount: number;
+  categories: Taxonomy[];
+}) {
+  const t = useT();
+  const pathname = usePathname() ?? "/";
+  const searchParams = useSearchParams();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (!open) dialog.close();
+    else if (!dialog.open && !window.matchMedia(DESKTOP).matches) dialog.showModal();
+  }, [open]);
+
+  const onProducts = pathname === "/products";
+  const category = categories.find((c) => onProducts && c.slug === searchParams.get("category"));
+  const activeCard = MENU_CARDS.find((card) => onProducts && !category && searchParams.get(card.param) === card.value);
+  const shopLinks = [
+    { href: "/products", label: "Semua Produk", active: onProducts && !category && !activeCard },
+    ...categories.map((c) => ({ href: `/products?category=${c.slug}`, label: c.name, active: c === category })),
+  ];
+  const padding = onHome ? "px-5" : "px-6 sm:px-8";
+  const rise = (index: number) => ({ className: "menu-rise", style: { animationDelay: `${index * 20}ms` } });
+
+  return (
+    <dialog
+      ref={dialogRef}
+      id="mobile-menu"
+      aria-label="Menu"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClose={onClose}
+      onClick={(e) => {
+        if ((e.target as Element).closest("a")) onClose();
+      }}
+      className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none flex-col bg-white p-0 text-gray-900 backdrop:bg-transparent open:flex"
+    >
+      <div className={`flex shrink-0 items-center justify-between ${padding} ${onHome ? "h-20" : "h-16"}`}>
+        <Link href="/" className="flex min-h-11 items-center">
+          <Image
+            src="/logo/logo aerun.svg"
+            alt={STORE_NAME}
+            width={690}
+            height={192}
+            className={`w-auto brightness-0 ${onHome ? "h-9" : "h-8"}`}
+          />
+        </Link>
+        <div className="-mr-1 flex items-center gap-1">
+          <WishlistLink count={wishlistCount} />
+          <CartLink />
+          <button type="button" onClick={onClose} aria-label={t("Tutup")} className={iconClass(false)}>
+            <MenuIcon open />
+          </button>
+        </div>
+      </div>
+
+      <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-gray-200 pb-4 pt-6 ${padding}`}>
+        <div {...rise(0)}>
+          <SearchForm onDone={onClose} />
+        </div>
+        <nav aria-label={t("Menu utama")} className="mt-3">
+          <ul>
+            {shopLinks.map((link, index) => (
+              <li key={link.href} {...rise(index + 1)}>
+                <Link
+                  href={link.href}
+                  aria-current={link.active ? "page" : undefined}
+                  className={`flex min-h-12 items-center border-b border-gray-200 text-[22px] uppercase leading-7 ${
+                    link.active ? "font-bold" : "font-light"
+                  }`}
+                >
+                  {t(link.label)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div {...rise(shopLinks.length + 1)}>
+            <ul className="mt-5 grid grid-cols-2 gap-3">
+              {MENU_CARDS.map((card) => (
+                <li key={card.value}>
+                  <Link
+                    href={`/products?${card.param}=${card.value}`}
+                    aria-current={card === activeCard ? "page" : undefined}
+                    className={`relative flex h-[120px] items-end overflow-hidden bg-black p-3 uppercase leading-5 text-white ${
+                      card === activeCard ? "font-bold" : "font-medium"
+                    }`}
+                  >
+                    {card.image && (
+                      <Image src={card.image} alt="" fill sizes="(min-width: 640px) 480px, 50vw" className="object-cover" />
+                    )}
+                    <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/60 to-black/20" />
+                    <span className="relative">{t(card.label)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div {...rise(shopLinks.length + 2)}>
+            <ul className="mt-2 flex gap-6">
+              {MENU_SECONDARY.map((link) => {
+                const active = pathname === link.href;
+                return (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      aria-current={active ? "page" : undefined}
+                      className={`flex min-h-11 min-w-11 items-center text-sm ${active ? "font-bold text-gray-900" : "text-gray-600"}`}
+                    >
+                      {t(link.label)}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </nav>
+      </div>
+
+      <div
+        className={`flex shrink-0 items-center justify-between gap-4 border-t border-gray-200 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 ${padding}`}
+      >
+        <AccountButtons customerName={customerName} onOpenAuth={onClose} />
+        <LanguageSwitch />
+      </div>
+    </dialog>
   );
 }
 
@@ -261,6 +432,7 @@ export default function Navigation({
   categories: Taxonomy[];
 }) {
   const pathname = usePathname() ?? "/";
+  const searchParams = useSearchParams();
   const onHome = pathname === "/";
   const t = useT();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -274,9 +446,18 @@ export default function Navigation({
 
   useEffect(() => {
     setMenuOpen(false);
-    setMobileOpen(false);
     setSearchOpen(false);
   }, [pathname]);
+
+  // Pindah kategori hanya mengganti query, bukan pathname.
+  useEffect(() => setMobileOpen(false), [pathname, searchParams]);
+
+  useEffect(() => {
+    const desktop = window.matchMedia(DESKTOP);
+    const close = () => setMobileOpen(false);
+    desktop.addEventListener("change", close);
+    return () => desktop.removeEventListener("change", close);
+  }, []);
 
   useEffect(() => () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
@@ -312,6 +493,11 @@ export default function Navigation({
     closeTimer.current = setTimeout(() => setMenuOpen(false), 250);
   };
 
+  const closeMobile = () => {
+    setMobileOpen(false);
+    menuButtonRef.current?.focus();
+  };
+
   const isActive = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(href));
 
   // Header tanpa latar: teks putih di atas section gelap, hitam di atas section terang.
@@ -324,9 +510,7 @@ export default function Navigation({
     <header
       ref={headerRef}
       onKeyDown={(e) => {
-        if (e.key !== "Escape" || !mobileOpen) return;
-        setMobileOpen(false);
-        menuButtonRef.current?.focus();
+        if (e.key === "Escape" && mobileOpen) closeMobile();
       }}
       onBlur={(e) => {
         // Fokus keyboard tidak boleh pindah ke halaman yang tertutup menu.
@@ -486,7 +670,7 @@ export default function Navigation({
             </div>
           </nav>
 
-          <div className={`flex items-center gap-3 ${onHome ? "justify-self-end" : "ml-auto"}`}>
+          <div className={`flex items-center gap-3 max-lg:gap-1 max-lg:-mr-1 ${onHome ? "justify-self-end" : "ml-auto"}`}>
             {onHome ? (
               <div className="hidden lg:flex items-center gap-3 xl:gap-6 text-xs font-medium uppercase tracking-[0.12em]">
                 <LanguageSwitch />
@@ -509,7 +693,7 @@ export default function Navigation({
                 <SearchForm />
               </div>
             )}
-            <div className={onHome ? "flex items-center gap-3 lg:hidden" : "contents"}>
+            <div className={onHome ? "flex items-center gap-1 lg:hidden" : "contents"}>
               <WishlistLink count={wishlistCount} light={light} />
               <CartLink light={light} />
             </div>
@@ -525,17 +709,10 @@ export default function Navigation({
               onClick={() => setMobileOpen((open) => !open)}
               className={`${onHome ? "lg:hidden" : "xl:hidden"} ${iconClass(light)}`}
               aria-expanded={mobileOpen}
-              aria-controls="mobile-menu"
+              aria-controls="mobile-menu search-panel-lg"
               aria-label="Menu"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={1.5}
-                  d={mobileOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"}
-                />
-              </svg>
+              <MenuIcon open={mobileOpen} />
             </button>
           </div>
         </div>
@@ -551,36 +728,21 @@ export default function Navigation({
         </div>
       )}
 
-      {mobileOpen && (
-        <div
-          id="mobile-menu"
-          className={`${onHome ? "lg:hidden max-lg:top-20" : "xl:hidden max-lg:top-16"} max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:overflow-y-auto border-t border-gray-200 bg-white text-gray-900`}
-        >
-          <div className={`flex min-h-full flex-col gap-8 py-6 ${onHome ? "px-5" : "px-6 sm:px-8"}`}>
-            <SearchForm onDone={() => setMobileOpen(false)} />
-            <nav aria-label="Menu" className="lg:hidden">
-              <ul>
-                {NAV_ITEMS.map((item) => (
-                  <li key={item.href} className="border-b border-gray-200">
-                    <Link
-                      href={item.href}
-                      onClick={() => setMobileOpen(false)}
-                      aria-current={pathname === item.href ? "page" : undefined}
-                      className={`block py-4 text-2xl uppercase ${isActive(item.href) ? "font-bold" : "font-light"}`}
-                    >
-                      {t(item.label)}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-            <div className="mt-auto flex items-center justify-between lg:hidden">
-              <AccountButtons customerName={customerName} onOpenAuth={() => setMobileOpen(false)} />
-              <LanguageSwitch />
-            </div>
-          </div>
+      {/* Di 1024–1279px navbar desktop tidak memuat kolom pencarian, jadi tombol menu membuka panel ini. */}
+      {!onHome && mobileOpen && (
+        <div id="search-panel-lg" className="hidden border-t border-gray-200 bg-white px-8 py-6 text-gray-900 lg:block xl:hidden">
+          <SearchForm onDone={() => setMobileOpen(false)} />
         </div>
       )}
+
+      <MobileMenu
+        open={mobileOpen}
+        onClose={closeMobile}
+        onHome={onHome}
+        customerName={customerName}
+        wishlistCount={wishlistCount}
+        categories={categories}
+      />
     </header>
   );
 }

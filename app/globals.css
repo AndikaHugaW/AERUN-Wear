@@ -35,10 +35,39 @@ body:has(dialog[open]) {
   overflow: hidden;
 }
 
-/* Di bawah lg menu navbar menutup satu layar penuh. */
-@media (max-width: 1023px) {
-  body:has(#mobile-menu) {
-    overflow: hidden;
+/* Menu mobile. Saat tutup, display dan overlay ikut ditransisikan supaya fade 150ms sempat terlihat. */
+#mobile-menu {
+  opacity: 0;
+  transition: opacity 150ms ease-in, display 150ms allow-discrete, overlay 150ms allow-discrete;
+}
+
+#mobile-menu[open] {
+  opacity: 1;
+  animation: fadeIn 200ms ease-out;
+}
+
+#mobile-menu[open] .menu-rise {
+  animation: menuRise 220ms ease-out both;
+}
+
+#mobile-menu :focus-visible:not(input) {
+  outline: 2px solid #000;
+  outline-offset: 2px;
+}
+
+@keyframes menuRise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #mobile-menu,
+  #mobile-menu[open],
+  #mobile-menu[open] .menu-rise {
+    animation: none;
+    transition: none;
   }
 }
 
