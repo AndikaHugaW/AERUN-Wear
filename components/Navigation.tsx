@@ -474,7 +474,7 @@ export default function Navigation({
 
   useEffect(() => {
     const header = headerRef.current;
-    if (!header) return;
+    if (!header || !onHome) return;
     let frame = 0;
     const update = () => {
       frame = 0;
@@ -491,7 +491,7 @@ export default function Navigation({
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, [pathname]);
+  }, [onHome]);
 
   const openMenu = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
@@ -509,10 +509,10 @@ export default function Navigation({
 
   const isActive = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(href));
 
-  // Header tanpa latar: teks putih di atas section gelap, hitam di atas section terang.
-  // Latar putih hanya saat panel (menu, pencarian) terbuka, supaya menyatu dengan panelnya.
+  // Beranda: header tanpa latar, teks putih di atas section gelap dan hitam di atas section terang.
+  // Latar putih di halaman lain, dan di beranda saat panel (menu, pencarian) terbuka supaya menyatu dengan panelnya.
   const panelOpen = menuOpen || mobileOpen || searchOpen;
-  const light = overDark && !panelOpen;
+  const light = onHome && overDark && !panelOpen;
   const navItems = onHome ? NAV_ITEMS.filter((item) => item.href !== "/") : NAV_ITEMS;
 
   return (
@@ -526,7 +526,7 @@ export default function Navigation({
         if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setMobileOpen(false);
       }}
       className={`${onHome ? "fixed inset-x-0" : "sticky"} top-0 z-50 transition-colors duration-[250ms] motion-reduce:transition-none ${
-        panelOpen ? "bg-white text-gray-900" : light ? "text-white" : "text-gray-900"
+        panelOpen || !onHome ? "bg-white text-gray-900" : light ? "text-white" : "text-gray-900"
       }`}
     >
       <a
