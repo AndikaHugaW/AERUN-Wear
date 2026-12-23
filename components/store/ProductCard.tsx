@@ -64,8 +64,8 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
           )}
         </div>
 
-        {/* Hover CTA (variant must be chosen on the product page) */}
-        <span className="mt-3 w-full group/btn relative inline-block text-base font-bold text-white opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+        {/* Hover CTA (variant must be chosen on the product page); disembunyikan di layar sentuh supaya tidak menyisakan ruang kosong */}
+        <span className="mt-3 w-full group/btn relative hidden [@media(hover:hover)_and_(pointer:fine)]:inline-block text-base font-bold text-white opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300">
           <span className="absolute inset-0 border border-black"></span>
           <span className="w-full border border-black bg-black py-3 transition-transform group-hover/btn:-translate-x-1 group-hover/btn:-translate-y-1 flex items-center justify-center gap-2">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
