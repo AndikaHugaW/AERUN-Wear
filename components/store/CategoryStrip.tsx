@@ -13,8 +13,9 @@ const DESKTOP = "(min-width: 1024px)";
 const MOTION = "duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none";
 
 /**
- * Strip kategori: satu item aktif melebar, sisanya ringkas.
- * Desktop: aktif saat hover atau fokus. Di bawah 1024px: aktif saat berada di tengah strip yang digeser.
+ * Strip kategori.
+ * Desktop: item aktif (hover atau fokus) melebar, sisanya ringkas.
+ * Di bawah 1024px: lebar semua item sama, aktif saat berada di tengah strip yang digeser.
  */
 export default function CategoryStrip({ categories }: { categories: StripCategory[] }) {
   const t = useT();
@@ -74,9 +75,9 @@ export default function CategoryStrip({ categories }: { categories: StripCategor
     }
   };
 
-  // Lebar total tetap (satu item 70vw, sisanya 38vw), jadi pergantian item aktif tidak mengubah area geser.
+  // Di mobile tiap item tetap 70vw; lebar yang berubah saat digeser membuat snap melompati item.
   const others = categories.length - 1;
-  const mobileWidth = { "--strip-width": `calc(${70 + 38 * others}vw + ${GAP_PX * others}px)` } as CSSProperties;
+  const mobileWidth = { "--strip-width": `calc(${70 * (others + 1)}vw + ${GAP_PX * others}px)` } as CSSProperties;
 
   return (
     <div
@@ -98,8 +99,8 @@ export default function CategoryStrip({ categories }: { categories: StripCategor
           return (
             <li
               key={category.slug}
-              className={`min-w-0 basis-0 snap-center transition-[flex-grow] ${MOTION} ${
-                isActive ? "grow-[1.842] lg:grow-[2.6]" : "grow"
+              className={`min-w-0 basis-0 grow snap-center snap-always lg:transition-[flex-grow] ${MOTION} ${
+                isActive ? "lg:grow-[2.6]" : ""
               }`}
             >
               <Link
