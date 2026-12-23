@@ -62,7 +62,7 @@ export const EDITORIAL_FEATURE = {
  * Isi hero beranda. Media: path di public/.
  * slides: tampil bergantian sesuai urutan.
  * - image: foto landscape 16:9; foto slide pertama juga dipakai sebagai poster video.
- * - imageMobile: foto potret (±1080×1920) untuk layar kecil; null = pakai image.
+ * - imageMobile: potongan 3:4 dari image untuk layar kecil, dipotong di titik focus; null = pakai image.
  * - focus: object-position foto; menentukan bagian yang tetap terlihat di layar potret.
  * - topShade: bayangan gelap di atas foto, supaya menu putih terbaca bila bagian atas foto terang.
  * - productSlugs: produk di kartu kaca, bergantian selama slide tampil.
@@ -72,7 +72,7 @@ export const HERO = {
   slides: [
     {
       image: "/images/hero/background hero 1.jpg",
-      imageMobile: null as string | null,
+      imageMobile: "/images/hero/background hero 1 mobile.webp" as string | null,
       focus: "50% 50%",
       topShade: false,
       eyebrow: "PRE-ORDER DIBUKA",
@@ -82,7 +82,7 @@ export const HERO = {
     },
     {
       image: "/images/hero/background hero 2.png",
-      imageMobile: null as string | null,
+      imageMobile: "/images/hero/background hero 2 mobile.webp" as string | null,
       focus: "28% 50%",
       topShade: false,
       eyebrow: "READY STOCK",
@@ -92,7 +92,7 @@ export const HERO = {
     },
     {
       image: "/images/hero/background hero 3.png",
-      imageMobile: null as string | null,
+      imageMobile: "/images/hero/background hero 3 mobile.webp" as string | null,
       focus: "50% 50%",
       topShade: true,
       eyebrow: "PRE-ORDER DIBUKA",

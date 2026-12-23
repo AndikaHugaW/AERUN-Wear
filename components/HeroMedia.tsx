@@ -12,6 +12,8 @@ type HeroMediaProps = {
   slides: HeroSlide[];
   active: number;
   video: string | null;
+  /** Foto slide berikutnya baru dimuat setelah halaman selesai dimuat, supaya tidak berebut jaringan dengan foto pertama. */
+  loadRest: boolean;
   mediaRef: RefObject<HTMLDivElement>;
 };
 
@@ -24,7 +26,7 @@ function canPlayVideo() {
   return !connection?.saveData && !["slow-2g", "2g"].includes(connection?.effectiveType ?? "");
 }
 
-/** Gambar landscape di layar lebar, potret di layar kecil. */
+/** Gambar landscape di layar lebar, potret (3:4) di layar kecil. Potongan potret memakai titik `focus` yang sama. */
 function HeroImage({ image, imageMobile, focus, first, active }: HeroImageProps) {
   // Foto 16:9 memenuhi tinggi layar, jadi di layar potret lebarnya melebihi 100vw.
   const common = {
@@ -36,10 +38,14 @@ function HeroImage({ image, imageMobile, focus, first, active }: HeroImageProps)
     style: { objectPosition: focus },
   };
   const desktop = getImageProps({ ...common, src: image }).props;
-  const { srcSet: mobileSrcSet, ...mobile } = getImageProps({ ...common, src: imageMobile ?? image }).props;
+  const { srcSet: mobileSrcSet, ...mobile } = getImageProps({
+    ...common,
+    src: imageMobile ?? image,
+    sizes: imageMobile ? "max(100vw, 75vh)" : common.sizes,
+  }).props;
   return (
     <picture>
-      <source media="(min-width: 768px)" srcSet={desktop.srcSet} />
+      <source media="(min-width: 768px), (min-aspect-ratio: 3/4)" srcSet={desktop.srcSet} sizes={desktop.sizes} />
       {/* eslint-disable-next-line jsx-a11y/alt-text, @next/next/no-img-element -- props dari getImageProps, alt="" ada di dalamnya */}
       <img
         {...mobile}
@@ -53,7 +59,7 @@ function HeroImage({ image, imageMobile, focus, first, active }: HeroImageProps)
 }
 
 /** Latar hero: foto tiap slide dan video bila ada. */
-export default function HeroMedia({ slides, active, video, mediaRef }: HeroMediaProps) {
+export default function HeroMedia({ slides, active, video, loadRest, mediaRef }: HeroMediaProps) {
   const t = useT();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [showVideo, setShowVideo] = useState(false);
@@ -72,7 +78,7 @@ export default function HeroMedia({ slides, active, video, mediaRef }: HeroMedia
 
   return (
     <div ref={mediaRef} className="absolute inset-0 bg-gradient-to-br from-gray-900 to-black">
-      {slides.map(({ image, imageMobile, focus }, index) => (
+      {(loadRest ? slides : slides.slice(0, 1)).map(({ image, imageMobile, focus }, index) => (
         <HeroImage
           key={image}
           image={image}

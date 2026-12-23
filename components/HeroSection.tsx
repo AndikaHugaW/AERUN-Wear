@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { LiquidGlass } from "liquid-glass-web-react";
+import { LiquidGlassEngine } from "liquid-glass-web-react";
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import HeroMedia from "@/components/HeroMedia";
 import { useT } from "@/components/LocaleProvider";
@@ -18,12 +18,15 @@ const WORD_START_MS = 200;
 const WORD_STEP_MS = 70;
 const SLIDE_MS = 5000;
 const GLASS_RADIUS = 12;
+const GLASS_OPTIONS = { radius: GLASS_RADIUS, strength: 0.06, depth: 16, blur: 6, edgeHighlight: 0.4 };
+/** Kebalikan dari kelas yang mematikan filter di pembungkus foto hero. */
+const GLASS_MEDIA = "(min-width: 1024px) and (hover: hover)";
 const HERO_HEIGHT = "h-[100svh] min-h-[560px]";
 
 const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
 
 /** Isi kartu untuk satu produk: foto di atas, keterangan di bawahnya. */
-function ProductSlide({ product, active }: { product: HeroProduct; active: boolean }) {
+function ProductSlide({ product, active, first }: { product: HeroProduct; active: boolean; first: boolean }) {
   const t = useT();
   return (
     <Link
@@ -35,7 +38,15 @@ function ProductSlide({ product, active }: { product: HeroProduct; active: boole
       <div className="relative aspect-square overflow-hidden rounded bg-gray-200">
         <div className="absolute inset-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.04]">
           {product.image ? (
-            <Image src={product.image} alt={product.name} fill sizes="242px" className="object-cover" />
+            <Image
+              src={product.image}
+              alt={product.name}
+              fill
+              sizes="(min-width: 1024px) 242px, 172px"
+              priority={first}
+              fetchPriority={first ? "high" : "low"}
+              className="object-cover"
+            />
           ) : (
             // Foto produk belum diunggah: blok netral sampai ada foto.
             <span className="flex h-full items-center justify-center text-base tracking-[0.2em] text-gray-400">
@@ -73,8 +84,13 @@ function ProductCard({ products, activeSlug, cardRef, onHover }: ProductCardProp
       className="mr-2.5 w-[clamp(140px,22svh,190px)] self-end border border-white/30 bg-black/40 p-2 backdrop-blur-md lg:backdrop-blur-[6px] shadow-[0_8px_32px_rgba(0,0,0,0.25),inset_0_1px_1px_rgba(255,255,255,0.55),inset_0_0_14px_rgba(255,255,255,0.18)] lg:mr-0 lg:w-[260px] lg:shrink-0"
     >
       <div className="hero-rise grid" style={delay(400)}>
-        {products.map((product) => (
-          <ProductSlide key={product.slug} product={product} active={product.slug === activeSlug} />
+        {products.map((product, index) => (
+          <ProductSlide
+            key={product.slug}
+            product={product}
+            active={product.slug === activeSlug}
+            first={index === 0}
+          />
         ))}
       </div>
     </div>
@@ -118,37 +134,57 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
   const t = useT();
   const sectionRef = useRef<HTMLElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const glassRef = useRef<HTMLDivElement>(null);
+  const photoRef = useRef<HTMLDivElement>(null);
+  const glassDefsRef = useRef<HTMLDivElement>(null);
   const mediaRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [step, setStep] = useState({ slide: 0, product: 0 });
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const paused = hovered || focused;
-  const [lens, setLens] = useState({ x: 0.5, y: 0.5, width: 1, height: 1 });
+  const [pageLoaded, setPageLoaded] = useState(false);
+
+  useEffect(() => {
+    const onLoad = () => setPageLoaded(true);
+    if (document.readyState === "complete") onLoad();
+    else window.addEventListener("load", onLoad, { once: true });
+    return () => window.removeEventListener("load", onLoad);
+  }, []);
 
   // Lensa kaca membiaskan foto hero, jadi posisinya harus selalu tepat di belakang kartu.
   useEffect(() => {
     const section = sectionRef.current;
     const card = cardRef.current;
-    if (!section || !card) return;
+    const container = glassRef.current;
+    const filtered = photoRef.current;
+    const defsHost = glassDefsRef.current;
+    if (!section || !card || !container || !filtered || !defsHost) return;
+    let engine: LiquidGlassEngine | undefined;
     const observer = new ResizeObserver(() => {
+      // Peta lensa berat dihitung dan menahan tampilan pertama, jadi dilewati di layar yang filternya mati.
+      if (!window.matchMedia(GLASS_MEDIA).matches) return;
       const outer = section.getBoundingClientRect();
       const inner = card.getBoundingClientRect();
-      setLens({
-        x: (inner.left - outer.left + inner.width / 2) / outer.width,
-        y: (inner.top - outer.top + inner.height / 2) / outer.height,
-        width: inner.width,
-        height: inner.height,
-      });
+      const size = { width: inner.width, height: inner.height };
+      engine ??= new LiquidGlassEngine({ container, filtered, defsHost }, { ...GLASS_OPTIONS, ...size });
+      engine.setOptions(size);
+      engine.setPosition(
+        (inner.left - outer.left + inner.width / 2) / outer.width,
+        (inner.top - outer.top + inner.height / 2) / outer.height,
+      );
     });
     [section, card, card.parentElement!].forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      engine?.destroy();
+    };
   }, []);
 
   // Tiap slide tampil 5 detik, dibagi rata untuk produknya. Berhenti saat kartu disentuh kursor atau ada fokus keyboard.
   useEffect(() => {
     const media = mediaRef.current;
-    if (paused || !media) return;
+    if (paused || !pageLoaded || !media) return;
     let cancelled = false;
     const productCount = Math.max(products[step.slide].length, 1);
     const timer = setTimeout(async () => {
@@ -168,7 +204,7 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [step, paused, products]);
+  }, [step, paused, pageLoaded, products]);
 
   const slide = HERO.slides[step.slide];
   const cardProducts = products.flat();
@@ -178,23 +214,22 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
 
   return (
     <section ref={sectionRef} aria-label={t("Sorotan")} className={`relative ${HERO_HEIGHT} overflow-hidden bg-black text-white`}>
-      {/* Library memasang will-change: filter, yang membuat filter dihitung ulang tiap frame dan halaman jadi berat.
-          Di mobile dan layar sentuh filter dimatikan karena Safari iOS bisa gagal menggambarnya ulang (kotak hitam). */}
-      <LiquidGlass
-        {...lens}
-        radius={GLASS_RADIUS}
-        strength={0.06}
-        depth={16}
-        blur={6}
-        edgeHighlight={0.4}
-        shadow={false}
-        className="[&>div]:!will-change-auto max-lg:[&>div]:![filter:none] [@media(hover:none)]:[&>div]:![filter:none]"
-      >
-        <div className={`relative ${HERO_HEIGHT}`}>
-          <HeroMedia slides={HERO.slides} active={step.slide} video={HERO.video} mediaRef={mediaRef} />
+      {/* Di mobile dan layar sentuh filter dimatikan karena Safari iOS bisa gagal menggambarnya ulang (kotak hitam). */}
+      <div ref={glassRef} className="relative">
+        <div ref={photoRef} className="max-lg:![filter:none] [@media(hover:none)]:![filter:none]">
+          <div className={`relative ${HERO_HEIGHT}`}>
+            <HeroMedia
+              slides={HERO.slides}
+              active={step.slide}
+              video={HERO.video}
+              loadRest={pageLoaded}
+              mediaRef={mediaRef}
+            />
+          </div>
         </div>
-      </LiquidGlass>
-      {/* Canvas transisi di luar LiquidGlass: di dalamnya, filter dihitung ulang tiap frame dan transisi jadi patah-patah. */}
+        <div ref={glassDefsRef} aria-hidden="true" className="pointer-events-none absolute inset-0" />
+      </div>
+      {/* Canvas transisi di luar lensa kaca: di dalamnya, filter dihitung ulang tiap frame dan transisi jadi patah-patah. */}
       <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />
       <div
         aria-hidden="true"
