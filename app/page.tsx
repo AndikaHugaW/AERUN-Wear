@@ -70,17 +70,19 @@ export default async function Home() {
         price,
         image: imageUrl === PLACEHOLDER_IMAGE ? null : imageUrl,
       }));
-  const heroProducts = HERO.productSlugs.flatMap((slug) => {
-    const item = products.find((p) => p.slug === slug);
-    if (!item) return [];
-    return {
-      slug,
-      name: item.name,
-      price: item.price,
-      image: item.imageUrl === PLACEHOLDER_IMAGE ? null : item.imageUrl,
-      preOrder: item.availability === "pre_order",
-    };
-  });
+  const heroProducts = HERO.slides.map(({ productSlugs }) =>
+    productSlugs.flatMap((slug) => {
+      const item = products.find((p) => p.slug === slug);
+      if (!item) return [];
+      return {
+        slug,
+        name: item.name,
+        price: item.price,
+        image: item.imageUrl === PLACEHOLDER_IMAGE ? null : item.imageUrl,
+        preOrder: item.availability === "pre_order",
+      };
+    }),
+  );
 
   return (
     <main className="min-h-screen overflow-x-clip">

@@ -39,6 +39,8 @@ export const EN: Record<string, string> = {
   Sorotan: "Highlights",
   "PRE-ORDER DIBUKA": "PRE-ORDER NOW OPEN",
   "Koleksi Jaket AERUN": "AERUN Jacket Collection",
+  "READY STOCK": "IN STOCK",
+  "Atasan Cropped AeroBlanc": "AeroBlanc Cropped Long Sleeve",
   "Belanja Sekarang": "Shop Now",
   "PRE-ORDER JAKET DIBUKA": "JACKET PRE-ORDER NOW OPEN",
   "JERSEY, CELANA & KAOS KAKI READY STOCK": "JERSEYS, PANTS & SOCKS IN STOCK",

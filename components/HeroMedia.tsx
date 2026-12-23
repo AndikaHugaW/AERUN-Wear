@@ -1,10 +1,19 @@
 "use client";
 
 import { getImageProps } from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { useT } from "@/components/LocaleProvider";
 
-type HeroMediaProps = { image: string | null; imageMobile: string | null; video: string | null };
+type HeroSlide = { image: string; imageMobile: string | null; focus: string };
+
+type HeroImageProps = HeroSlide & { first: boolean; active: boolean };
+
+type HeroMediaProps = {
+  slides: HeroSlide[];
+  active: number;
+  video: string | null;
+  mediaRef: RefObject<HTMLDivElement>;
+};
 
 type NetworkInfo = { saveData?: boolean; effectiveType?: string };
 
@@ -16,22 +25,35 @@ function canPlayVideo() {
 }
 
 /** Gambar landscape di layar lebar, potret di layar kecil. */
-function HeroImage({ image, imageMobile }: { image: string; imageMobile: string | null }) {
+function HeroImage({ image, imageMobile, focus, first, active }: HeroImageProps) {
   // Foto 16:9 memenuhi tinggi layar, jadi di layar potret lebarnya melebihi 100vw.
-  const common = { alt: "", fill: true, sizes: "max(100vw, 178vh)", quality: 90, priority: true };
+  const common = {
+    alt: "",
+    fill: true,
+    sizes: "max(100vw, 178vh)",
+    quality: 90,
+    priority: first,
+    style: { objectPosition: focus },
+  };
   const desktop = getImageProps({ ...common, src: image }).props;
   const { srcSet: mobileSrcSet, ...mobile } = getImageProps({ ...common, src: imageMobile ?? image }).props;
   return (
     <picture>
       <source media="(min-width: 768px)" srcSet={desktop.srcSet} />
       {/* eslint-disable-next-line jsx-a11y/alt-text, @next/next/no-img-element -- props dari getImageProps, alt="" ada di dalamnya */}
-      <img {...mobile} srcSet={mobileSrcSet} className="object-cover" />
+      <img
+        {...mobile}
+        srcSet={mobileSrcSet}
+        loading="eager"
+        fetchPriority={first ? "high" : "low"}
+        className={`object-cover ${active ? "" : "opacity-0"}`}
+      />
     </picture>
   );
 }
 
-/** Latar hero: video, gambar, atau gradien gelap bila belum ada aset. */
-export default function HeroMedia({ image, imageMobile, video }: HeroMediaProps) {
+/** Latar hero: foto tiap slide dan video bila ada. */
+export default function HeroMedia({ slides, active, video, mediaRef }: HeroMediaProps) {
   const t = useT();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [showVideo, setShowVideo] = useState(false);
@@ -49,8 +71,17 @@ export default function HeroMedia({ image, imageMobile, video }: HeroMediaProps)
   };
 
   return (
-    <div className="absolute inset-0 bg-gradient-to-br from-gray-900 to-black">
-      {image && <HeroImage image={image} imageMobile={imageMobile} />}
+    <div ref={mediaRef} className="absolute inset-0 bg-gradient-to-br from-gray-900 to-black">
+      {slides.map(({ image, imageMobile, focus }, index) => (
+        <HeroImage
+          key={image}
+          image={image}
+          imageMobile={imageMobile}
+          focus={focus}
+          first={index === 0}
+          active={index === active}
+        />
+      ))}
       {video && showVideo && (
         <>
           <video
@@ -60,7 +91,7 @@ export default function HeroMedia({ image, imageMobile, video }: HeroMediaProps)
             muted
             loop
             playsInline
-            poster={image ?? undefined}
+            poster={slides[0].image}
             aria-hidden="true"
             onPlay={() => setPaused(false)}
             onPause={() => setPaused(true)}

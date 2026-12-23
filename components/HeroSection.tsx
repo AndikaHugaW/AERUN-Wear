@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 
 import HeroMedia from "@/components/HeroMedia";
 import { useT } from "@/components/LocaleProvider";
 import { formatRupiah, HERO } from "@/lib/config";
+import { pixelDissolve } from "@/lib/pixelDissolve";
 
 export type HeroProduct = { slug: string; name: string; price: number; image: string | null; preOrder: boolean };
 
@@ -15,7 +16,7 @@ const FOCUS =
 
 const WORD_START_MS = 200;
 const WORD_STEP_MS = 70;
-const SLIDE_MS = 3000;
+const SLIDE_MS = 5000;
 const GLASS_RADIUS = 12;
 const HERO_HEIGHT = "h-[100svh] min-h-[560px]";
 
@@ -54,30 +55,26 @@ function ProductSlide({ product, active }: { product: HeroProduct; active: boole
   );
 }
 
-/** Kartu kaca yang berganti produk tiap 3 detik; berhenti saat disentuh kursor atau fokus keyboard. */
-function ProductCard({ products, cardRef }: { products: HeroProduct[]; cardRef: RefObject<HTMLDivElement> }) {
-  const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
+type ProductCardProps = {
+  products: HeroProduct[];
+  activeSlug: string | undefined;
+  cardRef: RefObject<HTMLDivElement>;
+  onHover: (hovered: boolean) => void;
+};
 
-  useEffect(() => {
-    if (paused || products.length < 2) return;
-    const timer = setInterval(() => setActive((index) => (index + 1) % products.length), SLIDE_MS);
-    return () => clearInterval(timer);
-  }, [paused, products.length]);
-
+/** Kartu kaca berisi produk dari slide yang sedang tampil. */
+function ProductCard({ products, activeSlug, cardRef, onHover }: ProductCardProps) {
   return (
     <div
       ref={cardRef}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
+      onMouseEnter={() => onHover(true)}
+      onMouseLeave={() => onHover(false)}
       style={{ borderRadius: GLASS_RADIUS }}
-      className="mr-2.5 w-[clamp(140px,22svh,190px)] self-end border border-white/30 bg-black/40 p-2 max-lg:backdrop-blur-md shadow-[0_8px_32px_rgba(0,0,0,0.25),inset_0_1px_1px_rgba(255,255,255,0.55),inset_0_0_14px_rgba(255,255,255,0.18)] lg:mr-0 lg:w-[260px] lg:shrink-0"
+      className="mr-2.5 w-[clamp(140px,22svh,190px)] self-end border border-white/30 bg-black/40 p-2 backdrop-blur-md lg:backdrop-blur-[6px] shadow-[0_8px_32px_rgba(0,0,0,0.25),inset_0_1px_1px_rgba(255,255,255,0.55),inset_0_0_14px_rgba(255,255,255,0.18)] lg:mr-0 lg:w-[260px] lg:shrink-0"
     >
       <div className="hero-rise grid" style={delay(400)}>
-        {products.map((product, index) => (
-          <ProductSlide key={product.slug} product={product} active={index === active} />
+        {products.map((product) => (
+          <ProductSlide key={product.slug} product={product} active={product.slug === activeSlug} />
         ))}
       </div>
     </div>
@@ -116,10 +113,17 @@ function Ticker({ items }: { items: string[] }) {
   );
 }
 
-export default function HeroSection({ products }: { products: HeroProduct[] }) {
+/** `products[i]` adalah isi kartu kaca untuk `HERO.slides[i]`. */
+export default function HeroSection({ products }: { products: HeroProduct[][] }) {
   const t = useT();
   const sectionRef = useRef<HTMLElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const mediaRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [step, setStep] = useState({ slide: 0, product: 0 });
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const paused = hovered || focused;
   const [lens, setLens] = useState({ x: 0.5, y: 0.5, width: 1, height: 1 });
 
   // Lensa kaca membiaskan foto hero, jadi posisinya harus selalu tepat di belakang kartu.
@@ -141,7 +145,34 @@ export default function HeroSection({ products }: { products: HeroProduct[] }) {
     return () => observer.disconnect();
   }, []);
 
-  const title = t(HERO.title);
+  // Tiap slide tampil 5 detik, dibagi rata untuk produknya. Berhenti saat kartu disentuh kursor atau ada fokus keyboard.
+  useEffect(() => {
+    const media = mediaRef.current;
+    if (paused || !media) return;
+    let cancelled = false;
+    const productCount = Math.max(products[step.slide].length, 1);
+    const timer = setTimeout(async () => {
+      if (step.product + 1 < productCount) {
+        setStep({ ...step, product: step.product + 1 });
+        return;
+      }
+      const slide = (step.slide + 1) % HERO.slides.length;
+      const images = media.querySelectorAll("img");
+      // Slide baru menunggu fotonya siap, supaya teks dan foto selalu cocok di koneksi lambat.
+      await images[slide].decode().catch(() => {});
+      if (cancelled) return;
+      if (canvasRef.current && !HERO.video) pixelDissolve(canvasRef.current, images[step.slide]);
+      setStep({ slide, product: 0 });
+    }, SLIDE_MS / productCount);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [step, paused, products]);
+
+  const slide = HERO.slides[step.slide];
+  const cardProducts = products.flat();
+  const title = t(slide.title);
   const words = title.split(" ");
   const afterTitle = WORD_START_MS + words.length * WORD_STEP_MS;
 
@@ -160,17 +191,31 @@ export default function HeroSection({ products }: { products: HeroProduct[] }) {
         className="[&>div]:!will-change-auto max-lg:[&>div]:![filter:none] [@media(hover:none)]:[&>div]:![filter:none]"
       >
         <div className={`relative ${HERO_HEIGHT}`}>
-          <HeroMedia image={HERO.image} imageMobile={HERO.imageMobile} video={HERO.video} />
+          <HeroMedia slides={HERO.slides} active={step.slide} video={HERO.video} mediaRef={mediaRef} />
         </div>
       </LiquidGlass>
+      {/* Canvas transisi di luar LiquidGlass: di dalamnya, filter dihitung ulang tiap frame dan transisi jadi patah-patah. */}
+      <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />
 
       {/* Desktop: teks kiri dan kartu kanan rata bawah, 24px di atas ticker. */}
-      <div className="absolute inset-x-0 bottom-10 z-10 flex flex-col gap-6 px-5 pb-6 lg:flex-row-reverse lg:items-end lg:justify-between lg:px-10">
-        {products.length > 0 && <ProductCard products={products} cardRef={cardRef} />}
+      <div
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        className="absolute inset-x-0 bottom-10 z-10 flex flex-col gap-6 px-5 pb-6 lg:flex-row-reverse lg:items-end lg:justify-between lg:px-10"
+      >
+        {cardProducts.length > 0 && (
+          <ProductCard
+            products={cardProducts}
+            activeSlug={products[step.slide][step.product]?.slug}
+            cardRef={cardRef}
+            onHover={setHovered}
+          />
+        )}
 
-        <div className="max-w-3xl [text-shadow:0_1px_14px_rgba(0,0,0,0.55)]">
+        {/* key: teks slide baru muncul dengan animasi hero-rise dari awal. */}
+        <div key={step.slide} className="max-w-3xl [text-shadow:0_1px_14px_rgba(0,0,0,0.55)]">
           <p className="hero-rise text-[13px] font-bold uppercase tracking-[0.08em]" style={delay(afterTitle)}>
-            {t(HERO.eyebrow)}
+            {t(slide.eyebrow)}
           </p>
           <h1
             aria-label={title}
@@ -186,11 +231,11 @@ export default function HeroSection({ products }: { products: HeroProduct[] }) {
             ))}
           </h1>
           <Link
-            href={HERO.cta.href}
+            href={slide.cta.href}
             className={`hero-rise mt-5 inline-flex h-11 items-center justify-center border border-white bg-white px-5 [text-shadow:none] text-xs font-bold uppercase tracking-[0.08em] text-black transition-colors duration-200 hover:bg-transparent hover:text-white lg:h-10 ${FOCUS}`}
             style={delay(afterTitle + 120)}
           >
-            {t(HERO.cta.label)}
+            {t(slide.cta.label)}
           </Link>
         </div>
       </div>

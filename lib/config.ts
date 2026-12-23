@@ -60,20 +60,35 @@ export const EDITORIAL_FEATURE = {
 
 /**
  * Isi hero beranda. Media: path di public/.
- * - image: foto landscape (±2400×1350), juga dipakai sebagai poster video.
+ * slides: tampil bergantian sesuai urutan.
+ * - image: foto landscape 16:9; foto slide pertama juga dipakai sebagai poster video.
  * - imageMobile: foto potret (±1080×1920) untuk layar kecil; null = pakai image.
- * - video: MP4 tanpa audio (≤8MB), mis. "/videos/hero.mp4"; null = hanya gambar.
- * Semua null = latar gradien gelap.
- * productSlugs: produk di kartu kaca, bergantian sesuai urutan.
+ * - focus: object-position foto; menentukan bagian yang tetap terlihat di layar potret.
+ * - productSlugs: produk di kartu kaca, bergantian selama slide tampil.
+ * video: MP4 tanpa audio (≤8MB), mis. "/videos/hero.mp4", menutupi semua foto; null = hanya gambar.
  */
 export const HERO = {
-  image: "/images/hero/background hero 1.jpg" as string | null,
-  imageMobile: null as string | null,
+  slides: [
+    {
+      image: "/images/hero/background hero 1.jpg",
+      imageMobile: null as string | null,
+      focus: "50% 50%",
+      eyebrow: "PRE-ORDER DIBUKA",
+      title: "Koleksi Jaket AERUN",
+      cta: { label: "Belanja Sekarang", href: "/products?availability=pre_order" },
+      productSlugs: ["1", "3"],
+    },
+    {
+      image: "/images/hero/background hero 2.png",
+      imageMobile: null as string | null,
+      focus: "28% 50%",
+      eyebrow: "READY STOCK",
+      title: "Atasan Cropped AeroBlanc",
+      cta: { label: "Belanja Sekarang", href: "/products/5" },
+      productSlugs: ["5"],
+    },
+  ],
   video: null as string | null,
-  eyebrow: "PRE-ORDER DIBUKA",
-  title: "Koleksi Jaket AERUN",
-  cta: { label: "Belanja Sekarang", href: "/products?availability=pre_order" },
-  productSlugs: ["1", "3"],
   ticker: ["PRE-ORDER JAKET DIBUKA", "JERSEY, CELANA & KAOS KAKI READY STOCK"],
 };
 
