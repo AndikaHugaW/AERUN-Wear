@@ -1,7 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import * as Slider from "@radix-ui/react-slider";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { flushSync } from "react-dom";
 import { useT } from "@/components/LocaleProvider";
 import { AVAILABILITY_LABELS, formatRupiah } from "@/lib/config";
 
@@ -24,6 +26,84 @@ const SECTIONS: { id: Section; label: string }[] = [
 ];
 
 const FILTER_KEYS = ["q", "availability", "size", "color", "min", "max", "sort"];
+
+const PRICE_STEP = 10_000;
+
+type PriceRangeProps = {
+  /** Nilai `min` dan `max` dari URL; null = tidak dibatasi. */
+  min: string | null;
+  max: string | null;
+  maxPrice: number;
+  onCommit: (min: string | null, max: string | null) => void;
+};
+
+/** Slider rentang harga. Label ikut bergerak saat diseret; filter baru diterapkan saat titik dilepas. */
+function PriceRange({ min, max, maxPrice, onCommit }: PriceRangeProps) {
+  const t = useT();
+  const limit = Math.max(Math.ceil(maxPrice / PRICE_STEP), 1) * PRICE_STEP;
+  const fromUrl = (value: string | null, fallback: number) =>
+    Math.min(Math.round((parseInt(value ?? "", 10) || fallback) / PRICE_STEP) * PRICE_STEP, limit);
+  const high = Math.max(fromUrl(max, limit), PRICE_STEP);
+  const low = Math.max(Math.min(fromUrl(min, 0), high - PRICE_STEP), 0);
+  const [range, setRange] = useState([low, high]);
+  const committed = useRef(`${low}-${high}`);
+
+  // Ikuti URL saat diubah dari luar (tombol back, hapus filter), tapi jangan timpa titik yang sedang diseret.
+  useEffect(() => {
+    if (committed.current !== `${low}-${high}`) setRange([low, high]);
+    committed.current = `${low}-${high}`;
+  }, [low, high]);
+
+  const commit = ([nextLow, nextHigh]: number[]) => {
+    committed.current = `${nextLow}-${nextHigh}`;
+    onCommit(nextLow > 0 ? String(nextLow) : null, nextHigh < limit ? String(nextHigh) : null);
+  };
+  const reset = () => {
+    setRange([0, limit]);
+    commit([0, limit]);
+  };
+
+  return (
+    // Jarak samping memberi ruang untuk area sentuh 44px, yang lebih lebar dari lingkarannya.
+    <div className="px-1.5">
+      <div className="flex justify-between text-gray-900">
+        <span>{formatRupiah(range[0])}</span>
+        <span>{formatRupiah(range[1])}</span>
+      </div>
+      <Slider.Root
+        value={range}
+        // Tanpa flushSync, titik yang dilepas cepat menyimpan nilai satu langkah sebelumnya.
+        onValueChange={(next) => flushSync(() => setRange(next))}
+        onValueCommit={commit}
+        max={limit}
+        step={PRICE_STEP}
+        minStepsBetweenThumbs={1}
+        preserveThumbOrder
+        // Di ujung kanan kedua titik bertumpuk; titik minimum (anak kedua) harus di atas supaya masih bisa ditarik ke kiri.
+        className={`relative flex h-11 w-full touch-none select-none items-center ${
+          range[0] > limit / 2 ? "[&>:nth-child(2)]:z-10" : ""
+        }`}
+      >
+        <Slider.Track className="relative h-0.5 grow bg-gray-200">
+          <Slider.Range className="absolute h-full bg-black" />
+        </Slider.Track>
+        {[t("Harga minimum"), t("Harga maksimum")].map((label, index) => (
+          <Slider.Thumb
+            key={index}
+            aria-label={label}
+            aria-valuetext={formatRupiah(range[index])}
+            className="relative block size-[18px] cursor-pointer rounded-full border-[1.5px] border-black bg-white before:absolute before:left-1/2 before:top-1/2 before:size-11 before:-translate-x-1/2 before:-translate-y-1/2 focus:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+          />
+        ))}
+      </Slider.Root>
+      {(range[0] > 0 || range[1] < limit) && (
+        <button type="button" onClick={reset} className="text-xs text-gray-500 underline hover:text-gray-900">
+          Reset
+        </button>
+      )}
+    </div>
+  );
+}
 
 export default function ProductFilters({ sizes, colors, maxPrice, sortOptions }: Props) {
   const router = useRouter();
@@ -189,46 +269,19 @@ export default function ProductFilters({ sizes, colors, maxPrice, sortOptions }:
                   )}
 
                   {section.id === "price" && (
-                    <form
-                      className="space-y-2"
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        const form = new FormData(e.currentTarget);
+                    <PriceRange
+                      min={params.get("min")}
+                      max={params.get("max")}
+                      maxPrice={maxPrice}
+                      onCommit={(min, max) =>
                         update((next) => {
-                          for (const key of ["min", "max"]) {
-                            const v = form.get(key)?.toString().replace(/\D/g, "");
-                            if (v) next.set(key, v);
-                            else next.delete(key);
-                          }
-                        });
-                      }}
-                    >
-                      <div className="flex items-center gap-2">
-                        <input
-                          name="min"
-                          inputMode="numeric"
-                          defaultValue={params.get("min") ?? ""}
-                          placeholder="Min"
-                          aria-label={t("Harga minimum")}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black"
-                        />
-                        <span>–</span>
-                        <input
-                          name="max"
-                          inputMode="numeric"
-                          defaultValue={params.get("max") ?? ""}
-                          placeholder={t("Maks")}
-                          aria-label={t("Harga maksimum")}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black"
-                        />
-                      </div>
-                      <div className="flex items-center justify-between text-xs text-gray-500">
-                        <span>{t("Hingga {price}", { price: formatRupiah(maxPrice) })}</span>
-                        <button type="submit" className="underline hover:text-gray-900">
-                          {t("Terapkan")}
-                        </button>
-                      </div>
-                    </form>
+                          if (min) next.set("min", min);
+                          else next.delete("min");
+                          if (max) next.set("max", max);
+                          else next.delete("max");
+                        })
+                      }
+                    />
                   )}
 
                   {section.id === "sort" && (
