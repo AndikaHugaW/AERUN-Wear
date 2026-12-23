@@ -196,6 +196,12 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
       </LiquidGlass>
       {/* Canvas transisi di luar LiquidGlass: di dalamnya, filter dihitung ulang tiap frame dan transisi jadi patah-patah. */}
       <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/75 to-transparent transition-opacity duration-1000 motion-reduce:transition-none ${
+          slide.topShade ? "" : "opacity-0"
+        }`}
+      />
 
       {/* Desktop: teks kiri dan kartu kanan rata bawah, 24px di atas ticker. */}
       <div

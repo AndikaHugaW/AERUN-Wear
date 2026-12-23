@@ -64,6 +64,7 @@ export const EDITORIAL_FEATURE = {
  * - image: foto landscape 16:9; foto slide pertama juga dipakai sebagai poster video.
  * - imageMobile: foto potret (±1080×1920) untuk layar kecil; null = pakai image.
  * - focus: object-position foto; menentukan bagian yang tetap terlihat di layar potret.
+ * - topShade: bayangan gelap di atas foto, supaya menu putih terbaca bila bagian atas foto terang.
  * - productSlugs: produk di kartu kaca, bergantian selama slide tampil.
  * video: MP4 tanpa audio (≤8MB), mis. "/videos/hero.mp4", menutupi semua foto; null = hanya gambar.
  */
@@ -73,6 +74,7 @@ export const HERO = {
       image: "/images/hero/background hero 1.jpg",
       imageMobile: null as string | null,
       focus: "50% 50%",
+      topShade: false,
       eyebrow: "PRE-ORDER DIBUKA",
       title: "Koleksi Jaket AERUN",
       cta: { label: "Belanja Sekarang", href: "/products?availability=pre_order" },
@@ -82,10 +84,21 @@ export const HERO = {
       image: "/images/hero/background hero 2.png",
       imageMobile: null as string | null,
       focus: "28% 50%",
+      topShade: false,
       eyebrow: "READY STOCK",
       title: "Atasan Cropped AeroBlanc",
       cta: { label: "Belanja Sekarang", href: "/products/5" },
       productSlugs: ["5"],
+    },
+    {
+      image: "/images/hero/background hero 3.png",
+      imageMobile: null as string | null,
+      focus: "50% 50%",
+      topShade: true,
+      eyebrow: "PRE-ORDER DIBUKA",
+      title: "Jaket Phantom Aero",
+      cta: { label: "Belanja Sekarang", href: "/products/10" },
+      productSlugs: ["10"],
     },
   ],
   video: null as string | null,
