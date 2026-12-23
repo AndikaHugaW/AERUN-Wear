@@ -13,7 +13,8 @@ export function pixelDissolve(canvas: HTMLCanvasElement, image: HTMLImageElement
 
   canvas.width = canvas.clientWidth * window.devicePixelRatio;
   canvas.height = canvas.clientHeight * window.devicePixelRatio;
-  context.imageSmoothingQuality = "high";
+  // Jangan "high": foto yang lebih kecil dari layar lalu diperbesar dengan filter berat yang membuat GPU macet.
+  context.imageSmoothingQuality = "medium";
   const scale = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
   const width = image.naturalWidth * scale;
   const height = image.naturalHeight * scale;
