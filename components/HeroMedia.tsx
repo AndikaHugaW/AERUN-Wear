@@ -17,7 +17,8 @@ function canPlayVideo() {
 
 /** Gambar landscape di layar lebar, potret di layar kecil. */
 function HeroImage({ image, imageMobile }: { image: string; imageMobile: string | null }) {
-  const common = { alt: "", fill: true, sizes: "100vw", priority: true };
+  // Foto 16:9 memenuhi tinggi layar, jadi di layar potret lebarnya melebihi 100vw.
+  const common = { alt: "", fill: true, sizes: "max(100vw, 178vh)", quality: 90, priority: true };
   const desktop = getImageProps({ ...common, src: image }).props;
   const { srcSet: mobileSrcSet, ...mobile } = getImageProps({ ...common, src: imageMobile ?? image }).props;
   return (

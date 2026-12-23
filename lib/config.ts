@@ -67,7 +67,7 @@ export const EDITORIAL_FEATURE = {
  * productSlugs: produk di kartu kaca, bergantian sesuai urutan.
  */
 export const HERO = {
-  image: "/images/hero/background hero 1.png" as string | null,
+  image: "/images/hero/background hero 1.jpg" as string | null,
   imageMobile: null as string | null,
   video: null as string | null,
   eyebrow: "PRE-ORDER DIBUKA",
