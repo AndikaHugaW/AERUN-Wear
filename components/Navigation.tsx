@@ -303,7 +303,11 @@ function MobileMenu({
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (!open) dialog.close();
-    else if (!dialog.open && !window.matchMedia(DESKTOP).matches) dialog.showModal();
+    else if (!dialog.open && !window.matchMedia(DESKTOP).matches) {
+      dialog.showModal();
+      // Tanpa ini fokus jatuh ke link logo dan Safari menampilkan garis fokusnya.
+      dialog.focus();
+    }
   }, [open]);
 
   const onProducts = pathname === "/products";
@@ -320,6 +324,7 @@ function MobileMenu({
     <dialog
       ref={dialogRef}
       id="mobile-menu"
+      tabIndex={-1}
       aria-label="Menu"
       onCancel={(e) => {
         e.preventDefault();

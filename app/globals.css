@@ -50,6 +50,10 @@ body:has(dialog[open]) {
   animation: menuRise 220ms ease-out both;
 }
 
+#mobile-menu:focus {
+  outline: none;
+}
+
 #mobile-menu :focus-visible:not(input) {
   outline: 2px solid #000;
   outline-offset: 2px;
