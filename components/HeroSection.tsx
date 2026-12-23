@@ -73,7 +73,7 @@ function ProductCard({ products, cardRef }: { products: HeroProduct[]; cardRef: 
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
       style={{ borderRadius: GLASS_RADIUS }}
-      className="mr-2.5 w-[clamp(140px,22svh,190px)] self-end border border-white/30 bg-black/40 p-2 shadow-[0_8px_32px_rgba(0,0,0,0.25),inset_0_1px_1px_rgba(255,255,255,0.55),inset_0_0_14px_rgba(255,255,255,0.18)] lg:mr-0 lg:w-[260px] lg:shrink-0"
+      className="mr-2.5 w-[clamp(140px,22svh,190px)] self-end border border-white/30 bg-black/40 p-2 max-lg:backdrop-blur-md shadow-[0_8px_32px_rgba(0,0,0,0.25),inset_0_1px_1px_rgba(255,255,255,0.55),inset_0_0_14px_rgba(255,255,255,0.18)] lg:mr-0 lg:w-[260px] lg:shrink-0"
     >
       <div className="hero-rise grid" style={delay(400)}>
         {products.map((product, index) => (
@@ -147,7 +147,8 @@ export default function HeroSection({ products }: { products: HeroProduct[] }) {
 
   return (
     <section ref={sectionRef} aria-label={t("Sorotan")} className={`relative ${HERO_HEIGHT} overflow-hidden bg-black text-white`}>
-      {/* Library memasang will-change: filter, yang membuat filter dihitung ulang tiap frame dan halaman jadi berat. */}
+      {/* Library memasang will-change: filter, yang membuat filter dihitung ulang tiap frame dan halaman jadi berat.
+          Di mobile dan layar sentuh filter dimatikan karena Safari iOS bisa gagal menggambarnya ulang (kotak hitam). */}
       <LiquidGlass
         {...lens}
         radius={GLASS_RADIUS}
@@ -156,7 +157,7 @@ export default function HeroSection({ products }: { products: HeroProduct[] }) {
         blur={6}
         edgeHighlight={0.4}
         shadow={false}
-        className="[&>div]:!will-change-auto"
+        className="[&>div]:!will-change-auto max-lg:[&>div]:![filter:none] [@media(hover:none)]:[&>div]:![filter:none]"
       >
         <div className={`relative ${HERO_HEIGHT}`}>
           <HeroMedia image={HERO.image} imageMobile={HERO.imageMobile} video={HERO.video} />
