@@ -278,13 +278,6 @@ input[type="range"].slider-black::-moz-range-track {
   --photo-radius: 30px;
   padding: 10px;
   border-radius: 40px;
-  /* Kacanya bening, jadi teks putih butuh bayangan supaya terbaca di atas bagian foto yang terang. */
-  text-shadow:
-    0 0 2px rgb(0 0 0 / 0.9),
-    0 0 4px rgb(0 0 0 / 0.9),
-    0 0 4px rgb(0 0 0 / 0.8),
-    0 0 10px rgb(0 0 0 / 0.8),
-    0 0 20px rgb(0 0 0 / 0.7);
   background: rgb(0 0 0 / 0.35);
   /* Bukan border: border menggeser canvas kaca 1px. */
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);

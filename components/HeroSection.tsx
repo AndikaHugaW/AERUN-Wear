@@ -53,13 +53,12 @@ function ProductSlide({ product, active, first }: { product: HeroProduct; active
           )}
         </div>
       </div>
-      <div className="px-1.5 pb-0.5 pt-3 font-medium">
+      <div className="px-1.5 pb-1.5 pt-3 font-medium">
         <p className="flex flex-col text-[11px] lg:flex-row lg:justify-between lg:gap-3">
           <span className="uppercase tracking-[0.06em]">{product.preOrder ? "Pre-Order" : t("Tersedia Sekarang")}</span>
           <span className="whitespace-nowrap">{formatRupiah(product.price)}</span>
         </p>
-        {/* Padding memberi ruang untuk bayangan teks, yang kalau tidak terpotong oleh line-clamp. */}
-        <p className="-mx-3 -mt-0.5 line-clamp-2 px-3 pb-1 pt-1 text-[15px] leading-snug">{product.name}</p>
+        <p className="mt-0.5 line-clamp-2 text-[15px] leading-snug">{product.name}</p>
       </div>
     </Link>
   );
