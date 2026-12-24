@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, ilike, like, ne, notInArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, like, ne, notInArray, sql } from "drizzle-orm";
 import { getDb, runTransaction, type Tx } from "@/lib/db";
 import { correlated } from "@/lib/db/correlated";
 import { isForeignKeyViolation, isUniqueViolation } from "@/lib/db/errors";
@@ -80,9 +80,22 @@ export async function getAdminProduct(id: string): Promise<AdminProduct | null> 
     : null;
 }
 
-/** Slug dipotong dari depan supaya ukuran, warna, dan akhiran slug tidak ikut terpotong. */
-const autoSku = (slug: string, size: string, color: string) =>
-  `AER-${slugify(`${slug.slice(-40)}-${size}-${color}`)}`.toUpperCase().slice(0, 80);
+/**
+ * SKU otomatis. Diberi akhiran -2, -3, dan seterusnya kalau sudah dipakai, misalnya oleh varian yang warnanya diganti:
+ * SKU lamanya tidak ikut berubah.
+ */
+async function freeSku(tx: Tx, slug: string, size: string, color: string, variantId?: string): Promise<string> {
+  // Slug dipotong dari depan supaya ukuran, warna, dan akhiran slug tidak ikut terpotong.
+  const base = `AER-${slugify(`${slug.slice(-40)}-${size}-${color}`)}`.toUpperCase().slice(0, 76);
+  const rows = await tx
+    .select({ sku: productVariants.sku })
+    .from(productVariants)
+    .where(and(like(productVariants.sku, `${base}%`), variantId ? ne(productVariants.id, variantId) : undefined));
+  const taken = new Set(rows.map((row) => row.sku));
+  let sku = base;
+  for (let n = 2; taken.has(sku); n++) sku = `${base}-${n}`;
+  return sku;
+}
 
 /** Slug dari nama produk; kalau sudah dipakai produk lain diberi akhiran -2, -3, dan seterusnya. */
 async function freeSlug(tx: Tx, name: string, id: string | null): Promise<string> {
@@ -141,8 +154,17 @@ export async function saveProductTx(tx: Tx, id: string | null, data: ProductData
       ),
     );
 
+  // Warna dikosongkan sementara dengan id varian, supaya menukar warna (Black jadi White dan sebaliknya) tidak
+  // melanggar keunikan ukuran + warna di tengah jalan.
+  if (keptIds.length) {
+    await tx
+      .update(productVariants)
+      .set({ color: sql`${productVariants.id}::text` })
+      .where(and(eq(productVariants.productId, productId), inArray(productVariants.id, keptIds)));
+  }
+
   for (const v of data.variants) {
-    const sku = v.sku || autoSku(slug, v.size, v.color);
+    const sku = v.sku || (await freeSku(tx, slug, v.size, v.color, v.id));
     if (!v.id) {
       await tx.insert(productVariants).values({ productId, size: v.size, color: v.color, sku, stock: v.stock });
       continue;

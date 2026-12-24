@@ -52,11 +52,12 @@ export default async function EditProduct({ params }: { params: { id: string } }
             status: product.status,
             isFeatured: product.isFeatured,
             images: images.length ? images : [""],
+            colors: [...new Set(variants.map((v) => v.color))].map((name) => ({ key: name, name })),
             variants: variants.map((v) => ({
               key: v.id,
               id: v.id,
               size: v.size,
-              color: v.color,
+              colorKey: v.color,
               sku: v.sku,
               stock: String(v.stock),
               initialStock: v.stock,

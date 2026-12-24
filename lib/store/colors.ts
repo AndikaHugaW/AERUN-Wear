@@ -71,6 +71,44 @@ const COLOR_HEX = new Map(Object.entries({
   cream: "#F3E9D2",
 }));
 
+/** Pilihan di palet form produk admin. Semua namanya harus ada di COLOR_HEX. */
+export const COLOR_CHOICES = [
+  "Black",
+  "Charcoal",
+  "Dark Grey",
+  "Grey",
+  "Light Grey",
+  "Silver",
+  "White",
+  "Off White",
+  "Cream",
+  "Beige",
+  "Khaki",
+  "Brown",
+  "Maroon",
+  "Crimson",
+  "Red",
+  "Neon Pink",
+  "Pink",
+  "Lilac",
+  "Lavender",
+  "Purple",
+  "Navy",
+  "Blue",
+  "Light Blue",
+  "Teal",
+  "Tosca",
+  "Mint",
+  "Green",
+  "Olive",
+  "Army",
+  "Lime",
+  "Volt",
+  "Yellow",
+  "Gold",
+  "Orange",
+];
+
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((start) => {
     const channel = parseInt(hex.slice(start, start + 2), 16) / 255;
@@ -87,14 +125,22 @@ function contrast(a: string, b: string): number {
 
 /**
  * Gaya tombol untuk nama warna varian, tidak peka huruf besar/kecil. Warna yang tidak dikenal menjadi putih.
+ * `known`: nama warnanya ada di peta.
  * `twoTone`: dua warna seperti "Black/White"; teksnya tidak terbaca di atas tombol, jadi ditulis di bawahnya.
  */
-export function getColorStyle(name: string): { background: string; color: string; twoTone: boolean } {
+export function getColorStyle(name: string): {
+  background: string;
+  color: string;
+  known: boolean;
+  twoTone: boolean;
+} {
   const hexes = name.split("/").map((part) => COLOR_HEX.get(part.trim().toLowerCase()));
   if (hexes.length === 2 && hexes[0] && hexes[1]) {
-    return { background: `linear-gradient(90deg, ${hexes[0]} 50%, ${hexes[1]} 50%)`, color: INK, twoTone: true };
+    const background = `linear-gradient(90deg, ${hexes[0]} 50%, ${hexes[1]} 50%)`;
+    return { background, color: INK, known: true, twoTone: true };
   }
-  const background = (hexes.length === 1 && hexes[0]) || WHITE;
+  const hex = hexes.length === 1 ? hexes[0] : undefined;
+  const background = hex ?? WHITE;
   const color = contrast(background, INK) >= contrast(background, WHITE) ? INK : WHITE;
-  return { background, color, twoTone: false };
+  return { background, color, known: hex !== undefined, twoTone: false };
 }

@@ -14,13 +14,15 @@ import {
   PRODUCT_STATUS_LABELS,
 } from "@/lib/config";
 import type { Taxonomy } from "@/lib/store/catalog";
+import ColorFields, { type ColorRow } from "./ColorFields";
 import { Field, FormError, inputClass, toNumber, toNumberOrNull } from "./fields";
 
 type VariantRow = {
   key: string;
   id?: string;
   size: string;
-  color: string;
+  /** Kunci di ProductFormValues.colors. */
+  colorKey: string;
   sku: string;
   stock: string;
   initialStock: number;
@@ -43,6 +45,7 @@ export type ProductFormValues = {
   status: string;
   isFeatured: boolean;
   images: string[];
+  colors: ColorRow[];
   variants: VariantRow[];
 };
 
@@ -63,7 +66,8 @@ const EMPTY: ProductFormValues = {
   status: "active",
   isFeatured: false,
   images: [""],
-  variants: [{ key: "new-0", size: "", color: "", sku: "", stock: "0", initialStock: 0 }],
+  colors: [{ key: "new-0", name: "" }],
+  variants: [{ key: "new-0", size: "", colorKey: "new-0", sku: "", stock: "0", initialStock: 0 }],
 };
 
 const MAX_IMAGES = 8;
@@ -115,12 +119,41 @@ export default function ProductForm({
 
   const addVariant = () => {
     const last = form.variants[form.variants.length - 1];
+    const colorKey = last?.colorKey ?? form.colors[0].key;
     set("variants", [
       ...form.variants,
-      { key: `new-${nextKey}`, size: "", color: last?.color ?? "", sku: "", stock: "0", initialStock: 0 },
+      { key: `new-${nextKey}`, size: "", colorKey, sku: "", stock: "0", initialStock: 0 },
     ]);
     setNextKey(nextKey + 1);
   };
+
+  const addColor = () => {
+    const colorKey = `new-${nextKey}`;
+    const sizes = [...new Set(form.variants.map((v) => v.size))];
+    setForm({
+      ...form,
+      colors: [...form.colors, { key: colorKey, name: "" }],
+      variants: [
+        ...form.variants,
+        ...sizes.map((size, i) => ({
+          key: `new-${nextKey + i}`,
+          size,
+          colorKey,
+          sku: "",
+          stock: "0",
+          initialStock: 0,
+        })),
+      ],
+    });
+    setNextKey(nextKey + sizes.length);
+  };
+
+  const removeColor = (key: string) =>
+    setForm((f) => ({
+      ...f,
+      colors: f.colors.filter((c) => c.key !== key),
+      variants: f.variants.filter((v) => v.colorKey !== key),
+    }));
 
   const uploadImages = async (files: File[]) => {
     if (form.images.filter((url) => url.trim()).length + files.length > MAX_IMAGES) {
@@ -143,15 +176,25 @@ export default function ProductForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const unused = form.colors.find((color) => !form.variants.some((v) => v.colorKey === color.key));
+    if (unused) {
+      setError(`No variant uses the color ${unused.name}. Add a variant for it or remove the color.`);
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
+      const { colors, ...values } = form;
       const result = await saveProductAction(productId, {
-        ...form,
+        ...values,
         price: toNumber(form.price),
         compareAtPrice: toNumberOrNull(form.compareAtPrice),
         images: form.images.map((url) => url.trim()).filter(Boolean),
-        variants: form.variants.map(({ key: _key, stock, ...v }) => ({ ...v, stock: toNumber(stock) })),
+        variants: form.variants.map(({ key: _key, colorKey, stock, ...v }) => ({
+          ...v,
+          color: colors.find((c) => c.key === colorKey)?.name ?? "",
+          stock: toNumber(stock),
+        })),
       });
       if (result.ok) {
         router.push("/admin/products");
@@ -359,18 +402,25 @@ export default function ProductForm({
         )}
       </div>
 
-      <fieldset className="border-t border-gray-200 pt-6">
+      <ColorFields
+        colors={form.colors}
+        onRename={(key, name) => set("colors", form.colors.map((c) => (c.key === key ? { ...c, name } : c)))}
+        onAdd={addColor}
+        onRemove={removeColor}
+      />
+
+      <fieldset className="min-w-0 border-t border-gray-200 pt-6">
         <legend className="sr-only">Variants</legend>
         <p className="text-sm font-normal text-gray-900 mb-1">Variants *</p>
         <p className="text-xs text-gray-600 mb-4">
           {isPreOrder ? "Pre-order products do not use stock. " : ""}Leave SKU empty to create it automatically.
         </p>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[640px]">
             <thead>
               <tr className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 <th className="pb-2 pr-2">Size</th>
-                <th className="pb-2 pr-2">Color</th>
+                <th className="pb-2 pr-2 w-44">Color</th>
                 <th className="pb-2 pr-2">SKU</th>
                 <th className="pb-2 pr-2 w-28">Stock</th>
                 <th className="pb-2">
@@ -392,14 +442,18 @@ export default function ProductForm({
                     />
                   </td>
                   <td className="pb-2 pr-2">
-                    <input
+                    <select
                       aria-label={`Color of variant ${i + 1}`}
-                      required
-                      maxLength={40}
-                      value={v.color}
-                      onChange={(e) => setVariant(v.key, { color: e.target.value })}
+                      value={v.colorKey}
+                      onChange={(e) => setVariant(v.key, { colorKey: e.target.value })}
                       className={inputClass}
-                    />
+                    >
+                      {form.colors.map((color, index) => (
+                        <option key={color.key} value={color.key}>
+                          {color.name || `Color ${index + 1}`}
+                        </option>
+                      ))}
+                    </select>
                   </td>
                   <td className="pb-2 pr-2">
                     <input

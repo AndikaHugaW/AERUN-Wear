@@ -26,7 +26,7 @@ AERUN Wear adalah website e-commerce untuk pakaian lari. Website ini dibangun de
 |---|---|
 | **Overview** | Penjualan, produk aktif, pesanan selesai dan dibatalkan, produk terlaris, dan pesanan terbaru. |
 | **Order** | Cari dan saring pesanan, lalu ubah statusnya. Pembatalan mengembalikan stok dan kuota voucher. |
-| **Product** | Cari, saring, tambah, dan ubah produk, varian, stok, dan gambar (unggah file atau path di `public/`). Status produk: aktif, draft, atau arsip; hanya yang aktif tampil di toko. |
+| **Product** | Cari, saring, tambah, dan ubah produk, pilihan warna, varian, stok, dan gambar (unggah file atau path di `public/`). Status produk: aktif, draft, atau arsip; hanya yang aktif tampil di toko. |
 | **Blog** | Tulis, jadwalkan, terbitkan, dan hapus artikel. |
 | **Analytics** | Tren penjualan dan pesanan, serta penjualan per kategori. |
 | **Discount** | Buat, ubah, dan hapus voucher. |
