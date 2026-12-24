@@ -17,24 +17,8 @@ const FOCUS =
 const WORD_START_MS = 200;
 const WORD_STEP_MS = 70;
 const SLIDE_MS = 5000;
-/** `cornerRadius` harus sama dengan radius `.hero-card` di globals.css. */
-const GLASS_DESKTOP = {
-  cornerRadius: 32,
-  zRadius: 18,
-  refraction: 1.2,
-  blurAmount: 0.25,
-  chromAberration: 0.06,
-  edgeHighlight: 0.45,
-  specular: 0.3,
-  fresnel: 1,
-  // Di atas -0.6 teks putih tidak terbaca (di bawah 4.5:1) saat celana putih di slide 2 ada di belakang kartu.
-  brightness: -0.6,
-  saturation: 0.2,
-  shadowOpacity: 0.3,
-  shadowSpread: 14,
-  shadowOffsetY: 4,
-};
-const GLASS_MOBILE = { ...GLASS_DESKTOP, cornerRadius: 24, zRadius: 12, refraction: 0.9 };
+/** Nilai lain memakai bawaan library: bening, tanpa blur. `cornerRadius` harus sama dengan radius `.hero-card` di globals.css. */
+const GLASS = JSON.stringify({ blurAmount: 0, refraction: 0.8, cornerRadius: 40 });
 const HERO_HEIGHT = "h-[100svh] min-h-[560px]";
 
 const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
@@ -69,12 +53,13 @@ function ProductSlide({ product, active, first }: { product: HeroProduct; active
           )}
         </div>
       </div>
-      <div className="px-1.5 pb-1.5 pt-3">
+      <div className="px-1.5 pb-0.5 pt-3 font-medium">
         <p className="flex flex-col text-[11px] lg:flex-row lg:justify-between lg:gap-3">
           <span className="uppercase tracking-[0.06em]">{product.preOrder ? "Pre-Order" : t("Tersedia Sekarang")}</span>
           <span className="whitespace-nowrap">{formatRupiah(product.price)}</span>
         </p>
-        <p className="mt-0.5 line-clamp-2 text-[15px] leading-snug">{product.name}</p>
+        {/* Padding memberi ruang untuk bayangan teks, yang kalau tidak terpotong oleh line-clamp. */}
+        <p className="-mx-3 -mt-0.5 line-clamp-2 px-3 pb-1 pt-1 text-[15px] leading-snug">{product.name}</p>
       </div>
     </Link>
   );
@@ -92,6 +77,7 @@ function ProductCard({ products, activeSlug, cardRef, onHover }: ProductCardProp
   return (
     <div
       ref={cardRef}
+      data-config={GLASS}
       onMouseEnter={() => onHover(true)}
       onMouseLeave={() => onHover(false)}
       className="hero-card absolute bottom-[250px] right-[30px] z-10 isolate w-[clamp(140px,22svh,190px)] md:bottom-[270px] lg:bottom-16 lg:right-10 lg:w-[280px]"
@@ -177,12 +163,6 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
     const card = cardRef.current;
     if (!root || !card || window.matchMedia("(prefers-reduced-transparency: reduce)").matches) return;
     let unmounted = false;
-    const desktop = window.matchMedia("(min-width: 1024px)");
-    const applyConfig = () => {
-      card.dataset.config = JSON.stringify(desktop.matches ? GLASS_DESKTOP : GLASS_MOBILE);
-    };
-    applyConfig();
-    desktop.addEventListener("change", applyConfig);
 
     const start = async () => {
       await document.fonts.ready;
@@ -201,7 +181,6 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
 
     return () => {
       unmounted = true;
-      desktop.removeEventListener("change", applyConfig);
       glassRef.current?.destroy();
       glassRef.current = null;
       delete card.dataset.glass;
