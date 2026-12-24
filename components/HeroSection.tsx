@@ -17,10 +17,21 @@ const FOCUS =
 const WORD_START_MS = 200;
 const WORD_STEP_MS = 70;
 const SLIDE_MS = 5000;
-const GLASS_RADIUS = 12;
-const GLASS_OPTIONS = { radius: GLASS_RADIUS, strength: 0.06, depth: 16, edgeHighlight: 0.4 };
+/** `radius` harus sama dengan radius desktop `.hero-card` di globals.css. */
+const GLASS_OPTIONS = {
+  radius: 28,
+  strength: 0.055,
+  blur: 5,
+  depth: 5,
+  curvature: 0.25,
+  chromaticAberration: 0.25,
+  edgeHighlight: 0.6,
+  glow: 0.15,
+  specularAngle: 45,
+};
 /** Kebalikan dari kelas yang mematikan filter di pembungkus foto hero. */
 const GLASS_MEDIA = "(min-width: 1024px) and (hover: hover)";
+const REDUCED_TRANSPARENCY = "(prefers-reduced-transparency: reduce)";
 const HERO_HEIGHT = "h-[100svh] min-h-[560px]";
 
 const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
@@ -31,18 +42,18 @@ function ProductSlide({ product, active, first }: { product: HeroProduct; active
   return (
     <Link
       href={`/products/${product.slug}`}
-      className={`group block rounded transition-[opacity,visibility] duration-500 [grid-area:1/1] motion-reduce:transition-none ${
+      className={`group block rounded-[var(--photo-radius)] transition-[opacity,visibility] duration-500 [grid-area:1/1] motion-reduce:transition-none ${
         active ? "opacity-100" : "invisible opacity-0"
       } ${FOCUS}`}
     >
-      <div className="relative aspect-square overflow-hidden rounded bg-gray-200">
+      <div className="relative aspect-square overflow-hidden rounded-[var(--photo-radius)] bg-gray-200">
         <div className="absolute inset-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.04]">
           {product.image ? (
             <Image
               src={product.image}
               alt={product.name}
               fill
-              sizes="(min-width: 1024px) 242px, 172px"
+              sizes="(min-width: 1024px) 252px, 170px"
               priority={first}
               fetchPriority={first ? "high" : "low"}
               className="object-cover"
@@ -55,7 +66,7 @@ function ProductSlide({ product, active, first }: { product: HeroProduct; active
           )}
         </div>
       </div>
-      <div className="px-1.5 pb-1.5 pt-3 [text-shadow:0_1px_3px_rgba(0,0,0,0.6),0_0_12px_rgba(0,0,0,0.6)]">
+      <div className="px-1.5 pb-1.5 pt-3">
         <p className="flex flex-col text-[11px] lg:flex-row lg:justify-between lg:gap-3">
           <span className="uppercase tracking-[0.06em]">{product.preOrder ? "Pre-Order" : t("Tersedia Sekarang")}</span>
           <span className="whitespace-nowrap">{formatRupiah(product.price)}</span>
@@ -80,8 +91,7 @@ function ProductCard({ products, activeSlug, cardRef, onHover }: ProductCardProp
       ref={cardRef}
       onMouseEnter={() => onHover(true)}
       onMouseLeave={() => onHover(false)}
-      style={{ borderRadius: GLASS_RADIUS }}
-      className="mr-2.5 w-[clamp(140px,22svh,190px)] self-end border border-white/30 bg-black/10 p-2 shadow-[0_8px_32px_rgba(0,0,0,0.25),inset_0_1px_1px_rgba(255,255,255,0.55),inset_0_0_14px_rgba(255,255,255,0.18)] lg:mr-0 lg:w-[260px] lg:shrink-0"
+      className="hero-card mr-2.5 w-[clamp(140px,22svh,190px)] self-end lg:mr-0 lg:w-[280px] lg:shrink-0"
     >
       <div className="hero-rise grid" style={delay(400)}>
         {products.map((product, index) => (
@@ -163,7 +173,7 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
     let engine: LiquidGlassEngine | undefined;
     const observer = new ResizeObserver(() => {
       // Peta lensa berat dihitung dan menahan tampilan pertama, jadi dilewati di layar yang filternya mati.
-      if (!window.matchMedia(GLASS_MEDIA).matches) return;
+      if (!window.matchMedia(GLASS_MEDIA).matches || window.matchMedia(REDUCED_TRANSPARENCY).matches) return;
       const outer = section.getBoundingClientRect();
       const inner = card.getBoundingClientRect();
       const size = { width: inner.width, height: inner.height };
@@ -216,7 +226,7 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
     <section ref={sectionRef} aria-label={t("Sorotan")} className={`relative ${HERO_HEIGHT} overflow-hidden bg-black text-white`}>
       {/* Di mobile dan layar sentuh filter dimatikan karena Safari iOS bisa gagal menggambarnya ulang (kotak hitam). */}
       <div ref={glassRef} className="relative">
-        <div ref={photoRef} className="max-lg:![filter:none] [@media(hover:none)]:![filter:none]">
+        <div ref={photoRef} className="max-lg:![filter:none] [@media(hover:none)]:![filter:none] [@media(prefers-reduced-transparency:reduce)]:![filter:none]">
           <div className={`relative ${HERO_HEIGHT}`}>
             <HeroMedia
               slides={HERO.slides}
