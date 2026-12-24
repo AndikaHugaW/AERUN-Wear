@@ -40,7 +40,7 @@ function ProductSlide({ product, active, first }: { product: HeroProduct; active
               src={product.image}
               alt={product.name}
               fill
-              sizes="(min-width: 1024px) 248px, 170px"
+              sizes="(min-width: 1024px) 248px, (min-width: 768px) 170px, 116px"
               priority={first}
               fetchPriority={first ? "high" : "low"}
               className="object-cover"
@@ -53,12 +53,14 @@ function ProductSlide({ product, active, first }: { product: HeroProduct; active
           )}
         </div>
       </div>
-      <div className="px-1.5 pb-1.5 pt-3 font-medium">
+      <div className="px-1.5 pb-1.5 pt-3 font-medium max-md:py-2">
         <p className="flex flex-col text-[11px] lg:flex-row lg:justify-between lg:gap-3">
-          <span className="uppercase tracking-[0.06em]">{product.preOrder ? "Pre-Order" : t("Tersedia Sekarang")}</span>
-          <span className="whitespace-nowrap">{formatRupiah(product.price)}</span>
+          <span className="uppercase tracking-[0.06em] max-md:whitespace-nowrap max-md:text-[9.5px] max-md:leading-3 max-md:tracking-normal">
+            {product.preOrder ? "Pre-Order" : t("Tersedia Sekarang")}
+          </span>
+          <span className="whitespace-nowrap max-md:text-xs">{formatRupiah(product.price)}</span>
         </p>
-        <p className="mt-0.5 line-clamp-2 text-[15px] leading-snug">{product.name}</p>
+        <p className="mt-0.5 line-clamp-2 text-[15px] leading-snug max-md:line-clamp-3 max-md:text-xs max-md:leading-tight">{product.name}</p>
       </div>
     </Link>
   );
@@ -79,7 +81,7 @@ function ProductCard({ products, activeSlug, cardRef, onHover }: ProductCardProp
       data-config={GLASS}
       onMouseEnter={() => onHover(true)}
       onMouseLeave={() => onHover(false)}
-      className="hero-card absolute bottom-[250px] right-[30px] z-10 isolate w-[clamp(140px,22svh,190px)] md:bottom-[270px] lg:bottom-16 lg:right-10 lg:w-[280px]"
+      className="hero-card absolute bottom-[250px] right-[30px] z-10 isolate w-[clamp(140px,22svh,190px)] max-md:w-[136px] md:bottom-[270px] lg:bottom-16 lg:right-10 lg:w-[280px]"
     >
       <div className="hero-rise grid" style={delay(400)}>
         {products.map((product, index) => (
