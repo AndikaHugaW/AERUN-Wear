@@ -63,7 +63,7 @@ function Wordmark() {
         <text y="212" fontSize="280" textLength="1242">
           AERUN
         </text>
-        <text x="1240" y="36" fontSize="48" textLength="98">
+        <text x="1240" y="20" fontSize="48" textLength="98">
           TM
         </text>
       </g>
