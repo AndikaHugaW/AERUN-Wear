@@ -6,6 +6,7 @@ import { useMemo, useState, useTransition } from "react";
 import { useT } from "@/components/LocaleProvider";
 import { authHref } from "@/lib/auth/constants";
 import { addToCart } from "@/lib/cart/store";
+import { getColorStyle } from "@/lib/store/colors";
 
 interface VariantOption {
   id: string;
@@ -19,10 +20,34 @@ const BUTTON = `h-11 w-full rounded-sm text-[13px] font-medium uppercase trackin
 // Jarak 140%: label panjang yang miring masih mengintip di tepi tombol pada 110%.
 const ROLL = "absolute inset-0 flex items-center justify-center transition-transform duration-[425ms] ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none";
 
-const optionClass = (selected: boolean) =>
-  `h-11 rounded-sm border text-xs transition-colors duration-150 ease-out lg:h-10 ${FOCUS} ${
-    selected ? "border-black" : "border-neutral-200 hover:border-black"
-  }`;
+const OPTION = "h-11 rounded-sm border text-xs transition-colors duration-150 ease-out lg:h-10";
+
+function ColorButton({ name, selected, onClick }: { name: string; selected: boolean; onClick: () => void }) {
+  const { background, color, twoTone } = getColorStyle(name);
+  return (
+    <div className="text-center">
+      <button
+        type="button"
+        onClick={onClick}
+        aria-pressed={selected}
+        aria-label={name}
+        style={{ background, color }}
+        // Garis fokus digeser 5px supaya tidak tertutup ring tombol terpilih.
+        className={`border-neutral-300 px-4 hover:border-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[5px] focus-visible:outline-black ${OPTION} ${
+          selected ? "ring-2 ring-black ring-offset-2" : ""
+        }`}
+      >
+        {/* Teks tetap di dalam supaya lebar tombol sama. */}
+        <span className={twoTone ? "invisible" : ""}>{name}</span>
+      </button>
+      {twoTone && (
+        <p aria-hidden="true" className="mt-2 text-xs text-ink">
+          {name}
+        </p>
+      )}
+    </div>
+  );
+}
 
 function LoadingDots() {
   return (
@@ -110,15 +135,12 @@ export default function ProductPurchase({
         </p>
         <div className="flex flex-wrap gap-2">
           {colors.map((option) => (
-            <button
+            <ColorButton
               key={option}
-              type="button"
+              name={option}
+              selected={option === color}
               onClick={() => choose(option, null)}
-              aria-pressed={option === color}
-              className={`px-4 ${optionClass(option === color)}`}
-            >
-              {option}
-            </button>
+            />
           ))}
         </div>
       </div>
@@ -140,7 +162,11 @@ export default function ProductPurchase({
                 type="button"
                 onClick={() => choose(color, variant.size)}
                 aria-pressed={variant.size === size}
-                className={optionClass(variant.size === size)}
+                className={`${OPTION} ${FOCUS} ${
+                  variant.size === size
+                    ? "border-ink bg-ink text-white"
+                    : "border-neutral-300 bg-white text-ink hover:border-ink"
+                }`}
               >
                 {variant.size}
               </button>
@@ -150,7 +176,7 @@ export default function ProductPurchase({
                 type="button"
                 disabled
                 aria-label={`${variant.size}, ${t("Habis")}`}
-                className="h-11 cursor-not-allowed rounded-sm bg-[#EDEDED] text-xs text-gray-500 lg:h-10"
+                className="h-11 cursor-not-allowed rounded-sm bg-gray-100 text-xs text-[#676E7B] line-through lg:h-10"
               >
                 {variant.size}
               </button>
