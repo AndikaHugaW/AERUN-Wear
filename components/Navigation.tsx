@@ -11,7 +11,7 @@ import { clearCart, setVoucherCode, useCartCount } from "@/lib/cart/store";
 import { HEADER_BLEND, STORE_NAME } from "@/lib/config";
 import { signOut } from "@/lib/store/account";
 import type { Taxonomy } from "@/lib/store/catalog";
-import { isProductPage } from "@/lib/utils";
+import { isCategoryFor, isProductPage } from "@/lib/utils";
 
 type GenderTab = "men" | "women";
 
@@ -716,7 +716,7 @@ export default function Navigation({
                                 >
                                   {t("Semua Produk")}
                                 </Link>
-                                {categories.map((category) => (
+                                {categories.filter((c) => isCategoryFor(c.slug, gender)).map((category) => (
                                   <Link
                                     key={category.slug}
                                     href={`/products?gender=${gender}&category=${category.slug}`}

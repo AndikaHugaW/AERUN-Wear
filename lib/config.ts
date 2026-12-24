@@ -45,6 +45,9 @@ export const MAX_IMAGE_MB = 5;
  */
 export const CATEGORY_COVERS: Record<string, string> = {};
 
+/** Slug kategori khusus wanita; tidak tampil di menu, filter, dan daftar produk Pria. */
+export const WOMEN_ONLY_CATEGORIES = ["crop-top"];
+
 /** Foto kartu di section Style beranda per slug style. Path di public/, rasio 4:5; slug tanpa foto tampil sebagai blok netral. */
 export const STYLE_COVERS: Record<string, string> = {
   "new-arrivals": "/images/nav/koleksi-terbaru.jpg",

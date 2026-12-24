@@ -12,6 +12,7 @@ import {
   SORT_OPTIONS,
   type Taxonomy,
 } from "@/lib/store/catalog";
+import { isCategoryFor } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 export const generateMetadata = () => ({ title: `${getT()("Produk")} | AERUN Wear` });
@@ -88,8 +89,9 @@ function TaxonomyNav({
 export default async function ProductsPage({ searchParams }: { searchParams: SearchParams }) {
   const t = getT();
   const parsed = parseProductFilters(searchParams);
-  const [categories, styles, options] = await Promise.all([listCategories(), listStyles(), getFilterOptions()]);
-  // Slug yang tidak dikenal diabaikan, sama seperti filter lain.
+  const [allCategories, styles, options] = await Promise.all([listCategories(), listStyles(), getFilterOptions()]);
+  const categories = allCategories.filter((c) => isCategoryFor(c.slug, parsed.gender));
+  // Slug yang tidak dikenal atau bukan untuk gender ini diabaikan, sama seperti filter lain.
   const category = categories.find((c) => c.slug === parsed.category);
   const style = styles.find((s) => s.slug === parsed.style);
   const filters = { ...parsed, category: category?.slug, style: style?.slug };
@@ -109,7 +111,10 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
               return (
                 <Link
                   key={tab.label}
-                  href={hrefWith(searchParams, { gender: tab.value })}
+                  href={hrefWith(searchParams, {
+                    gender: tab.value,
+                    category: category && isCategoryFor(category.slug, tab.value) ? category.slug : null,
+                  })}
                   aria-current={active ? "page" : undefined}
                   className={`text-sm transition-colors relative ${
                     active ? "font-bold text-gray-900" : "font-light text-gray-600 hover:text-gray-900"

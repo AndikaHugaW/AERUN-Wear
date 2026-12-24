@@ -1,5 +1,6 @@
 import "server-only";
-import { and, asc, count, desc, eq, exists, gte, ilike, inArray, lte, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, exists, gte, ilike, inArray, lte, ne, notInArray, or, sql, type SQL } from "drizzle-orm";
+import { WOMEN_ONLY_CATEGORIES } from "@/lib/config";
 import { getDb } from "@/lib/db";
 import { correlated } from "@/lib/db/correlated";
 import {
@@ -189,6 +190,7 @@ export async function listProducts(filters: ProductFilters): Promise<ProductCard
     );
   }
   if (filters.gender) where.push(inArray(products.gender, [filters.gender, "unisex"]));
+  if (filters.gender === "men") where.push(notInArray(categories.slug, WOMEN_ONLY_CATEGORIES));
   if (filters.availability) where.push(eq(products.availability, filters.availability));
   if (filters.minPrice !== undefined) where.push(gte(products.price, filters.minPrice));
   if (filters.maxPrice !== undefined) where.push(lte(products.price, filters.maxPrice));
