@@ -5,9 +5,9 @@ const FADE = 0.4;
 
 /**
  * Menggambar `image` memenuhi canvas (mengikuti object-cover dan object-position-nya), lalu melarutkannya per kotak dari kiri ke kanan
- * sampai canvas transparan. Tidak melakukan apa-apa jika pengunjung meminta gerak minimal.
+ * sampai canvas transparan, kemudian memanggil `onDone`. Tidak melakukan apa-apa jika pengunjung meminta gerak minimal.
  */
-export function pixelDissolve(canvas: HTMLCanvasElement, image: HTMLImageElement) {
+export function pixelDissolve(canvas: HTMLCanvasElement, image: HTMLImageElement, onDone: () => void) {
   const context = canvas.getContext("2d");
   if (!context || !image.naturalWidth || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -49,6 +49,7 @@ export function pixelDissolve(canvas: HTMLCanvasElement, image: HTMLImageElement
     context.drawImage(image, (canvas.width - width) * focusX, (canvas.height - height) * focusY, width, height);
 
     if (progress < 1) requestAnimationFrame(draw);
+    else onDone();
   };
   draw(startTime);
 }

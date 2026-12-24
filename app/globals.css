@@ -253,60 +253,59 @@ input[type="range"].slider-black::-moz-range-track {
   animation: fadeInUp 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Kartu kaca hero: kaca buram di mobile dan layar sentuh, lensa SVG dari HeroSection di desktop. */
-.hero-card {
-  --photo-radius: 12px;
-  --glass-tint: linear-gradient(rgb(0 0 0 / 0.25) 45%, rgb(0 0 0 / 0.5) 68%);
-  position: relative;
-  padding: 10px;
-  border-radius: 22px;
-  background: var(--glass-tint);
-  box-shadow:
-    0 14px 36px rgb(0 0 0 / 0.22),
-    inset 0 0 10px rgb(255 255 255 / 0.1);
+/* Hanya satu foto hero yang tampil: slide aktif, versi landscape atau potret. Media sama dengan WIDE_MEDIA di HeroMedia. */
+.hero-photo {
+  display: none;
+  object-fit: cover;
 }
 
-/* Tepi 1px yang menangkap cahaya: terang di kiri atas, redup di tengah, sedikit terang di kanan bawah. */
-.hero-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  padding: 1px;
-  border-radius: inherit;
-  background: linear-gradient(
-    135deg,
-    rgb(255 255 255 / 0.85),
-    rgb(255 255 255 / 0.24) 35%,
-    rgb(255 255 255 / 0.18) 65%,
-    rgb(255 255 255 / 0.5)
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  pointer-events: none;
+.hero-photo[data-active="true"][data-wide="false"] {
+  display: block;
 }
 
-@media (min-width: 1024px) and (hover: hover) {
-  .hero-card {
-    --photo-radius: 14px;
-    --glass-tint: linear-gradient(rgb(0 0 0 / 0.1) 45%, rgb(0 0 0 / 0.44) 78%);
-    padding: 14px;
-    border-radius: 28px;
+@media (min-width: 768px), (min-aspect-ratio: 3/4) {
+  .hero-photo[data-active="true"][data-wide="false"] {
+    display: none;
+  }
+
+  .hero-photo[data-active="true"][data-wide="true"] {
+    display: block;
   }
 }
 
-/* autoprefixer membuang -webkit-backdrop-filter, padahal Safari di bawah versi 18 masih membutuhkannya. */
-@media (max-width: 1023.98px), (hover: none) {
+/* Kartu kaca hero: kaca buram CSS sampai kaca WebGL dari HeroSection siap (data-glass), yang menggambar latar dan bayangannya sendiri. */
+.hero-card {
+  --photo-radius: 14px;
+  padding: 10px;
+  border-radius: 24px;
+  background: rgb(0 0 0 / 0.35);
+  /* Bukan border: border menggeser canvas kaca 1px. */
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+  /* Tanpa komentar di bawah, autoprefixer membuang -webkit- yang masih dibutuhkan Safari sebelum versi 18. */
+  /* autoprefixer: ignore next */
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.hero-card[data-glass] {
+  background: none;
+  box-shadow: none;
+  /* autoprefixer: ignore next */
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@media (min-width: 1024px) {
   .hero-card {
-    /* autoprefixer: ignore next */
-    -webkit-backdrop-filter: blur(14px) saturate(160%);
-    backdrop-filter: blur(14px) saturate(160%);
+    --photo-radius: 16px;
+    padding: 16px;
+    border-radius: 32px;
   }
 }
 
 @media (prefers-reduced-transparency: reduce) {
   .hero-card {
-    --glass-tint: rgb(24 24 24 / 0.94);
+    background: rgb(24 24 24);
     /* autoprefixer: ignore next */
     -webkit-backdrop-filter: none;
     backdrop-filter: none;

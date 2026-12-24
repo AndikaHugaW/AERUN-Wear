@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { LiquidGlassEngine } from "liquid-glass-web-react";
+import type { LiquidGlass } from "@ybouane/liquidglass";
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
-import HeroMedia from "@/components/HeroMedia";
+import HeroMedia, { getHeroPhoto, HeroPreload, lockPhotoSize } from "@/components/HeroMedia";
 import { useT } from "@/components/LocaleProvider";
 import { formatRupiah, HERO } from "@/lib/config";
 import { pixelDissolve } from "@/lib/pixelDissolve";
@@ -17,21 +17,24 @@ const FOCUS =
 const WORD_START_MS = 200;
 const WORD_STEP_MS = 70;
 const SLIDE_MS = 5000;
-/** `radius` harus sama dengan radius desktop `.hero-card` di globals.css. */
-const GLASS_OPTIONS = {
-  radius: 28,
-  strength: 0.055,
-  blur: 5,
-  depth: 5,
-  curvature: 0.25,
-  chromaticAberration: 0.25,
-  edgeHighlight: 0.6,
-  glow: 0.15,
-  specularAngle: 45,
+/** `cornerRadius` harus sama dengan radius `.hero-card` di globals.css. */
+const GLASS_DESKTOP = {
+  cornerRadius: 32,
+  zRadius: 18,
+  refraction: 1.2,
+  blurAmount: 0.25,
+  chromAberration: 0.06,
+  edgeHighlight: 0.45,
+  specular: 0.3,
+  fresnel: 1,
+  // Di atas -0.6 teks putih tidak terbaca (di bawah 4.5:1) saat celana putih di slide 2 ada di belakang kartu.
+  brightness: -0.6,
+  saturation: 0.2,
+  shadowOpacity: 0.3,
+  shadowSpread: 14,
+  shadowOffsetY: 4,
 };
-/** Kebalikan dari kelas yang mematikan filter di pembungkus foto hero. */
-const GLASS_MEDIA = "(min-width: 1024px) and (hover: hover)";
-const REDUCED_TRANSPARENCY = "(prefers-reduced-transparency: reduce)";
+const GLASS_MOBILE = { ...GLASS_DESKTOP, cornerRadius: 24, zRadius: 12, refraction: 0.9 };
 const HERO_HEIGHT = "h-[100svh] min-h-[560px]";
 
 const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
@@ -53,7 +56,7 @@ function ProductSlide({ product, active, first }: { product: HeroProduct; active
               src={product.image}
               alt={product.name}
               fill
-              sizes="(min-width: 1024px) 252px, 170px"
+              sizes="(min-width: 1024px) 248px, 170px"
               priority={first}
               fetchPriority={first ? "high" : "low"}
               className="object-cover"
@@ -84,14 +87,14 @@ type ProductCardProps = {
   onHover: (hovered: boolean) => void;
 };
 
-/** Kartu kaca berisi produk dari slide yang sedang tampil. */
+/** Kartu kaca berisi produk dari slide yang sedang tampil. Di mobile jaraknya dari bawah cukup untuk judul dua baris. */
 function ProductCard({ products, activeSlug, cardRef, onHover }: ProductCardProps) {
   return (
     <div
       ref={cardRef}
       onMouseEnter={() => onHover(true)}
       onMouseLeave={() => onHover(false)}
-      className="hero-card mr-2.5 w-[clamp(140px,22svh,190px)] self-end lg:mr-0 lg:w-[280px] lg:shrink-0"
+      className="hero-card absolute bottom-[250px] right-[30px] z-10 isolate w-[clamp(140px,22svh,190px)] md:bottom-[270px] lg:bottom-16 lg:right-10 lg:w-[280px]"
     >
       <div className="hero-rise grid" style={delay(400)}>
         {products.map((product, index) => (
@@ -142,12 +145,9 @@ function Ticker({ items }: { items: string[] }) {
 /** `products[i]` adalah isi kartu kaca untuk `HERO.slides[i]`. */
 export default function HeroSection({ products }: { products: HeroProduct[][] }) {
   const t = useT();
-  const sectionRef = useRef<HTMLElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
-  const glassRef = useRef<HTMLDivElement>(null);
-  const photoRef = useRef<HTMLDivElement>(null);
-  const glassDefsRef = useRef<HTMLDivElement>(null);
-  const mediaRef = useRef<HTMLDivElement>(null);
+  const glassRef = useRef<LiquidGlass | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [step, setStep] = useState({ slide: 0, product: 0 });
   const [hovered, setHovered] = useState(false);
@@ -162,39 +162,60 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
     return () => window.removeEventListener("load", onLoad);
   }, []);
 
-  // Lensa kaca membiaskan foto hero, jadi posisinya harus selalu tepat di belakang kartu.
+  // Foto slide berikutnya baru dimuat setelah halaman selesai dimuat, supaya tidak berebut jaringan dengan foto pertama.
   useEffect(() => {
-    const section = sectionRef.current;
-    const card = cardRef.current;
-    const container = glassRef.current;
-    const filtered = photoRef.current;
-    const defsHost = glassDefsRef.current;
-    if (!section || !card || !container || !filtered || !defsHost) return;
-    let engine: LiquidGlassEngine | undefined;
-    const observer = new ResizeObserver(() => {
-      // Peta lensa berat dihitung dan menahan tampilan pertama, jadi dilewati di layar yang filternya mati.
-      if (!window.matchMedia(GLASS_MEDIA).matches || window.matchMedia(REDUCED_TRANSPARENCY).matches) return;
-      const outer = section.getBoundingClientRect();
-      const inner = card.getBoundingClientRect();
-      const size = { width: inner.width, height: inner.height };
-      engine ??= new LiquidGlassEngine({ container, filtered, defsHost }, { ...GLASS_OPTIONS, ...size });
-      engine.setOptions(size);
-      engine.setPosition(
-        (inner.left - outer.left + inner.width / 2) / outer.width,
-        (inner.top - outer.top + inner.height / 2) / outer.height,
-      );
+    if (!pageLoaded) return;
+    HERO.slides.forEach((_, index) => {
+      const photo = getHeroPhoto(rootRef.current!, index);
+      if (photo) photo.loading = "eager";
     });
-    [section, card, card.parentElement!].forEach((element) => observer.observe(element));
+  }, [pageLoaded]);
+
+  // Kartu memakai kaca buram CSS (.hero-card) sampai kaca WebGL siap, dan tetap begitu kalau WebGL gagal.
+  useEffect(() => {
+    const root = rootRef.current;
+    const card = cardRef.current;
+    if (!root || !card || window.matchMedia("(prefers-reduced-transparency: reduce)").matches) return;
+    let unmounted = false;
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const applyConfig = () => {
+      card.dataset.config = JSON.stringify(desktop.matches ? GLASS_DESKTOP : GLASS_MOBILE);
+    };
+    applyConfig();
+    desktop.addEventListener("change", applyConfig);
+
+    const start = async () => {
+      await document.fonts.ready;
+      const photo = getHeroPhoto(root, 0);
+      // decode() ditolak kalau srcset diganti lockPhotoSize di tengah jalan; fotonya sendiri tetap siap.
+      await photo?.decode().catch(() => {});
+      if (photo) lockPhotoSize(photo);
+      const { LiquidGlass } = await import("@ybouane/liquidglass");
+      if (unmounted) return;
+      const glass = await LiquidGlass.init({ root, glassElements: [card] });
+      if (unmounted) return glass.destroy();
+      glassRef.current = glass;
+      card.dataset.glass = "on";
+    };
+    start().catch((error) => console.warn("Kaca hero memakai cadangan CSS:", error));
+
     return () => {
-      observer.disconnect();
-      engine?.destroy();
+      unmounted = true;
+      desktop.removeEventListener("change", applyConfig);
+      glassRef.current?.destroy();
+      glassRef.current = null;
+      delete card.dataset.glass;
     };
   }, []);
 
+  // Library tidak bisa melihat pergantian foto, jadi harus diberi tahu.
+  const refreshGlass = () => glassRef.current?.markChanged();
+  useEffect(refreshGlass, [step.slide]);
+
   // Tiap slide tampil 5 detik, dibagi rata untuk produknya. Berhenti saat kartu disentuh kursor atau ada fokus keyboard.
   useEffect(() => {
-    const media = mediaRef.current;
-    if (paused || !pageLoaded || !media) return;
+    const root = rootRef.current;
+    if (paused || !pageLoaded || !root) return;
     let cancelled = false;
     const productCount = Math.max(products[step.slide].length, 1);
     const timer = setTimeout(async () => {
@@ -203,11 +224,17 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
         return;
       }
       const slide = (step.slide + 1) % HERO.slides.length;
-      const images = media.querySelectorAll("img");
+      const current = getHeroPhoto(root, step.slide);
+      const next = getHeroPhoto(root, slide);
       // Slide baru menunggu fotonya siap, supaya teks dan foto selalu cocok di koneksi lambat.
-      await images[slide].decode().catch(() => {});
+      if (next) {
+        next.loading = "eager";
+        await next.decode().catch(() => {});
+      }
       if (cancelled) return;
-      if (canvasRef.current && !HERO.video) pixelDissolve(canvasRef.current, images[step.slide]);
+      if (canvasRef.current && current && !HERO.video) {
+        pixelDissolve(canvasRef.current, current, () => glassRef.current?.markChanged());
+      }
       setStep({ slide, product: 0 });
     }, SLIDE_MS / productCount);
     return () => {
@@ -223,37 +250,16 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
   const afterTitle = WORD_START_MS + words.length * WORD_STEP_MS;
 
   return (
-    <section ref={sectionRef} aria-label={t("Sorotan")} className={`relative ${HERO_HEIGHT} overflow-hidden bg-black text-white`}>
-      {/* Di mobile dan layar sentuh filter dimatikan karena Safari iOS bisa gagal menggambarnya ulang (kotak hitam). */}
-      <div ref={glassRef} className="relative">
-        <div ref={photoRef} className="max-lg:![filter:none] [@media(hover:none)]:![filter:none] [@media(prefers-reduced-transparency:reduce)]:![filter:none]">
-          <div className={`relative ${HERO_HEIGHT}`}>
-            <HeroMedia
-              slides={HERO.slides}
-              active={step.slide}
-              video={HERO.video}
-              loadRest={pageLoaded}
-              mediaRef={mediaRef}
-            />
-          </div>
-        </div>
-        <div ref={glassDefsRef} aria-hidden="true" className="pointer-events-none absolute inset-0" />
-      </div>
-      {/* Canvas transisi di luar lensa kaca: di dalamnya, filter dihitung ulang tiap frame dan transisi jadi patah-patah. */}
-      <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/75 to-transparent transition-opacity duration-1000 motion-reduce:transition-none ${
-          slide.topShade ? "" : "opacity-0"
-        }`}
-      />
-
-      {/* Desktop: teks kiri dan kartu kanan rata bawah, 24px di atas ticker. */}
-      <div
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        className="absolute inset-x-0 bottom-10 z-10 flex flex-col gap-6 px-5 pb-6 lg:flex-row-reverse lg:items-end lg:justify-between lg:px-10"
-      >
+    <section
+      aria-label={t("Sorotan")}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      className={`relative ${HERO_HEIGHT} overflow-hidden bg-black text-white`}
+    >
+      <HeroPreload slide={HERO.slides[0]} />
+      {/* Root kaca: hanya boleh berisi latar dan kartu. Tanpa z-index, supaya canvas transisi bisa berada di antara keduanya. */}
+      <div ref={rootRef} className={`relative ${HERO_HEIGHT} bg-gradient-to-br from-gray-900 to-black`}>
+        <HeroMedia slides={HERO.slides} active={step.slide} video={HERO.video} onPhotoLoad={refreshGlass} />
         {cardProducts.length > 0 && (
           <ProductCard
             products={cardProducts}
@@ -262,7 +268,17 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
             onHover={setHovered}
           />
         )}
+      </div>
+      <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/75 to-transparent transition-opacity duration-1000 motion-reduce:transition-none ${
+          slide.topShade ? "" : "opacity-0"
+        }`}
+      />
 
+      {/* Lapisan teks menutupi kartu, jadi hanya tombolnya yang menerima klik. */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-10 z-10 px-5 pb-6 lg:px-10">
         {/* key: teks slide baru muncul dengan animasi hero-rise dari awal. */}
         <div key={step.slide} className="max-w-3xl [text-shadow:0_1px_14px_rgba(0,0,0,0.55)]">
           <p className="hero-rise text-[13px] font-bold uppercase tracking-[0.08em]" style={delay(afterTitle)}>
@@ -283,7 +299,7 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
           </h1>
           <Link
             href={slide.cta.href}
-            className={`hero-rise mt-5 inline-flex h-11 items-center justify-center border border-white bg-white px-5 [text-shadow:none] text-xs font-bold uppercase tracking-[0.08em] text-black transition-colors duration-200 hover:bg-transparent hover:text-white lg:h-10 ${FOCUS}`}
+            className={`hero-rise pointer-events-auto mt-5 inline-flex h-11 items-center justify-center border border-white bg-white px-5 [text-shadow:none] text-xs font-bold uppercase tracking-[0.08em] text-black transition-colors duration-200 hover:bg-transparent hover:text-white lg:h-10 ${FOCUS}`}
             style={delay(afterTitle + 120)}
           >
             {t(slide.cta.label)}

@@ -1,21 +1,23 @@
 "use client";
 
 import { getImageProps } from "next/image";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { useT } from "@/components/LocaleProvider";
 
 type HeroSlide = { image: string; imageMobile: string | null; focus: string };
 
-type HeroImageProps = HeroSlide & { first: boolean; active: boolean };
+type HeroImageProps = HeroSlide & { index: number; active: boolean; onLoad: () => void };
 
 type HeroMediaProps = {
   slides: HeroSlide[];
   active: number;
   video: string | null;
-  /** Foto slide berikutnya baru dimuat setelah halaman selesai dimuat, supaya tidak berebut jaringan dengan foto pertama. */
-  loadRest: boolean;
-  mediaRef: RefObject<HTMLDivElement>;
+  /** Dipanggil tiap kali sebuah foto selesai dimuat. */
+  onPhotoLoad: () => void;
 };
+
+/** Layar yang memakai foto landscape; sama dengan kondisi `.hero-photo` di globals.css. */
+const WIDE_MEDIA = "(min-width: 768px), (min-aspect-ratio: 3/4)";
 
 type NetworkInfo = { saveData?: boolean; effectiveType?: string };
 
@@ -26,40 +28,83 @@ function canPlayVideo() {
   return !connection?.saveData && !["slow-2g", "2g"].includes(connection?.effectiveType ?? "");
 }
 
-/** Gambar landscape di layar lebar, potret (3:4) di layar kecil. Potongan potret memakai titik `focus` yang sama. */
-function HeroImage({ image, imageMobile, focus, first, active }: HeroImageProps) {
+/** Foto landscape untuk layar lebar dan potret (3:4) untuk layar kecil. Potongan potret memakai titik `focus` yang sama. */
+function getPhotoProps({ image, imageMobile, focus }: HeroSlide) {
   // Foto 16:9 memenuhi tinggi layar, jadi di layar potret lebarnya melebihi 100vw.
   const common = {
     alt: "",
     fill: true,
     sizes: "max(100vw, 178vh)",
     quality: 90,
-    priority: first,
     style: { objectPosition: focus },
   };
-  const desktop = getImageProps({ ...common, src: image }).props;
-  const { srcSet: mobileSrcSet, ...mobile } = getImageProps({
-    ...common,
-    src: imageMobile ?? image,
-    sizes: imageMobile ? "max(100vw, 75vh)" : common.sizes,
-  }).props;
+  return {
+    wide: getImageProps({ ...common, src: image }).props,
+    tall: getImageProps({
+      ...common,
+      src: imageMobile ?? image,
+      sizes: imageMobile ? "max(100vw, 75vh)" : common.sizes,
+    }).props,
+  };
+}
+
+/** Foto sebuah slide yang dipakai di ukuran layar saat ini. */
+export function getHeroPhoto(root: HTMLElement, slide: number) {
+  const wide = window.matchMedia(WIDE_MEDIA).matches;
+  return root.querySelector<HTMLImageElement>(`img[data-slide="${slide}"][data-wide="${wide}"]`);
+}
+
+/**
+ * Mengunci foto ke ukuran yang sudah dipilih browser. Dengan srcset biasa, naturalWidth berbeda dari ukuran asli berkas,
+ * dan library kaca memakainya untuk memotong foto, jadi isi kaca bergeser dari latarnya.
+ */
+export function lockPhotoSize(photo: HTMLImageElement) {
+  if (photo.currentSrc && !photo.srcset.endsWith(" 1x")) photo.srcset = `${photo.currentSrc} 1x`;
+}
+
+/** Foto pertama memakai loading="lazy" supaya hanya satu ukuran yang diunduh; preload membuatnya tetap dimuat paling awal. */
+export function HeroPreload({ slide }: { slide: HeroSlide }) {
+  const { wide, tall } = getPhotoProps(slide);
   return (
-    <picture>
-      <source media="(min-width: 768px), (min-aspect-ratio: 3/4)" srcSet={desktop.srcSet} sizes={desktop.sizes} />
-      {/* eslint-disable-next-line jsx-a11y/alt-text, @next/next/no-img-element -- props dari getImageProps, alt="" ada di dalamnya */}
-      <img
-        {...mobile}
-        srcSet={mobileSrcSet}
-        loading="eager"
-        fetchPriority={first ? "high" : "low"}
-        className={`object-cover ${active ? "" : "opacity-0"}`}
+    <>
+      <link rel="preload" as="image" imageSrcSet={wide.srcSet} imageSizes={wide.sizes} media={WIDE_MEDIA} fetchPriority="high" />
+      <link
+        rel="preload"
+        as="image"
+        imageSrcSet={tall.srcSet}
+        imageSizes={tall.sizes}
+        media="(max-width: 767.98px) and (max-aspect-ratio: 3/4)"
+        fetchPriority="high"
       />
-    </picture>
+    </>
   );
 }
 
-/** Latar hero: foto tiap slide dan video bila ada. */
-export default function HeroMedia({ slides, active, video, loadRest, mediaRef }: HeroMediaProps) {
+/** Hanya foto slide aktif yang tampil: kaca kartu menggambar semua <img> yang tampil tanpa melihat opacity. */
+function HeroImage({ index, active, onLoad, ...slide }: HeroImageProps) {
+  const { wide, tall } = getPhotoProps(slide);
+  const shared = {
+    "data-slide": index,
+    "data-active": active,
+    className: "hero-photo",
+    onLoad: (event: SyntheticEvent<HTMLImageElement>) => {
+      lockPhotoSize(event.currentTarget);
+      onLoad();
+    },
+    fetchPriority: index === 0 ? ("high" as const) : ("low" as const),
+  };
+  return (
+    <>
+      {/* eslint-disable jsx-a11y/alt-text, @next/next/no-img-element -- props dari getImageProps, alt="" ada di dalamnya */}
+      <img {...wide} {...shared} data-wide="true" />
+      <img {...tall} {...shared} data-wide="false" />
+      {/* eslint-enable jsx-a11y/alt-text, @next/next/no-img-element */}
+    </>
+  );
+}
+
+/** Latar hero: foto tiap slide dan video bila ada. Tanpa pembungkus, karena kaca kartu hanya melacak <img> yang langsung di dalam root. */
+export default function HeroMedia({ slides, active, video, onPhotoLoad }: HeroMediaProps) {
   const t = useT();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [showVideo, setShowVideo] = useState(false);
@@ -77,16 +122,9 @@ export default function HeroMedia({ slides, active, video, loadRest, mediaRef }:
   };
 
   return (
-    <div ref={mediaRef} className="absolute inset-0 bg-gradient-to-br from-gray-900 to-black">
-      {(loadRest ? slides : slides.slice(0, 1)).map(({ image, imageMobile, focus }, index) => (
-        <HeroImage
-          key={image}
-          image={image}
-          imageMobile={imageMobile}
-          focus={focus}
-          first={index === 0}
-          active={index === active}
-        />
+    <>
+      {slides.map((slide, index) => (
+        <HeroImage key={slide.image} {...slide} index={index} active={index === active} onLoad={onPhotoLoad} />
       ))}
       {video && showVideo && (
         <>
@@ -113,6 +151,6 @@ export default function HeroMedia({ slides, active, video, loadRest, mediaRef }:
           </button>
         </>
       )}
-    </div>
+    </>
   );
 }
