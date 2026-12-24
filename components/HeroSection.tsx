@@ -18,7 +18,8 @@ const WORD_START_MS = 200;
 const WORD_STEP_MS = 70;
 const SLIDE_MS = 5000;
 /** Nilai lain memakai bawaan library: bening, tanpa blur. `cornerRadius` harus sama dengan radius `.hero-card` di globals.css. */
-const GLASS = JSON.stringify({ blurAmount: 0, refraction: 0.8, cornerRadius: 40 });
+const glassConfig = (mobile: boolean) =>
+  JSON.stringify({ blurAmount: 0, refraction: 0.8, cornerRadius: mobile ? 20 : 40 });
 const HERO_HEIGHT = "h-[100svh] min-h-[560px]";
 
 const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
@@ -78,7 +79,6 @@ function ProductCard({ products, activeSlug, cardRef, onHover }: ProductCardProp
   return (
     <div
       ref={cardRef}
-      data-config={GLASS}
       onMouseEnter={() => onHover(true)}
       onMouseLeave={() => onHover(false)}
       className="hero-card absolute bottom-[240px] right-[30px] z-10 isolate w-[clamp(140px,22svh,190px)] max-md:w-[184px] md:bottom-[270px] lg:bottom-16 lg:right-10 lg:w-[280px]"
@@ -165,6 +165,13 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
     if (!root || !card || window.matchMedia("(prefers-reduced-transparency: reduce)").matches) return;
     let unmounted = false;
 
+    const mobile = window.matchMedia("(max-width: 767.98px)");
+    const applyConfig = () => {
+      card.dataset.config = glassConfig(mobile.matches);
+    };
+    applyConfig();
+    mobile.addEventListener("change", applyConfig);
+
     const start = async () => {
       await document.fonts.ready;
       const photo = getHeroPhoto(root, 0);
@@ -182,6 +189,7 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
 
     return () => {
       unmounted = true;
+      mobile.removeEventListener("change", applyConfig);
       glassRef.current?.destroy();
       glassRef.current = null;
       delete card.dataset.glass;

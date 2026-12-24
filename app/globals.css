@@ -295,6 +295,13 @@ input[type="range"].slider-black::-moz-range-track {
   backdrop-filter: none;
 }
 
+@media (max-width: 767.98px) {
+  .hero-card {
+    --photo-radius: 10px;
+    border-radius: 20px;
+  }
+}
+
 @media (min-width: 1024px) {
   .hero-card {
     --photo-radius: 24px;
