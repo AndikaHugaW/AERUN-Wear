@@ -18,7 +18,7 @@ const WORD_START_MS = 200;
 const WORD_STEP_MS = 70;
 const SLIDE_MS = 5000;
 const GLASS_RADIUS = 12;
-const GLASS_OPTIONS = { radius: GLASS_RADIUS, strength: 0.06, depth: 16, blur: 6, edgeHighlight: 0.4 };
+const GLASS_OPTIONS = { radius: GLASS_RADIUS, strength: 0.06, depth: 16, edgeHighlight: 0.4 };
 /** Kebalikan dari kelas yang mematikan filter di pembungkus foto hero. */
 const GLASS_MEDIA = "(min-width: 1024px) and (hover: hover)";
 const HERO_HEIGHT = "h-[100svh] min-h-[560px]";
@@ -55,7 +55,7 @@ function ProductSlide({ product, active, first }: { product: HeroProduct; active
           )}
         </div>
       </div>
-      <div className="px-1.5 pb-1.5 pt-3">
+      <div className="px-1.5 pb-1.5 pt-3 [text-shadow:0_1px_3px_rgba(0,0,0,0.6),0_0_12px_rgba(0,0,0,0.6)]">
         <p className="flex flex-col text-[11px] lg:flex-row lg:justify-between lg:gap-3">
           <span className="uppercase tracking-[0.06em]">{product.preOrder ? "Pre-Order" : t("Tersedia Sekarang")}</span>
           <span className="whitespace-nowrap">{formatRupiah(product.price)}</span>
@@ -81,7 +81,7 @@ function ProductCard({ products, activeSlug, cardRef, onHover }: ProductCardProp
       onMouseEnter={() => onHover(true)}
       onMouseLeave={() => onHover(false)}
       style={{ borderRadius: GLASS_RADIUS }}
-      className="mr-2.5 w-[clamp(140px,22svh,190px)] self-end border border-white/30 bg-black/40 p-2 backdrop-blur-md lg:backdrop-blur-[6px] shadow-[0_8px_32px_rgba(0,0,0,0.25),inset_0_1px_1px_rgba(255,255,255,0.55),inset_0_0_14px_rgba(255,255,255,0.18)] lg:mr-0 lg:w-[260px] lg:shrink-0"
+      className="mr-2.5 w-[clamp(140px,22svh,190px)] self-end border border-white/30 bg-black/10 p-2 shadow-[0_8px_32px_rgba(0,0,0,0.25),inset_0_1px_1px_rgba(255,255,255,0.55),inset_0_0_14px_rgba(255,255,255,0.18)] lg:mr-0 lg:w-[260px] lg:shrink-0"
     >
       <div className="hero-rise grid" style={delay(400)}>
         {products.map((product, index) => (
