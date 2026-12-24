@@ -14,6 +14,7 @@ const config: Config = {
       colors: {
         background: "var(--background)",
         foreground: "var(--foreground)",
+        surface: "#F1F1F1",
       },
       fontFamily: {
         pavelt: ["var(--font-pavelt)", "Arial", "Helvetica", "sans-serif"],

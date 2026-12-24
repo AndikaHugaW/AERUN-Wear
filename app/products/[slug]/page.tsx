@@ -1,18 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Fragment, Suspense, type CSSProperties } from "react";
+import Accordion from "@/components/store/Accordion";
 import ProductGallery from "@/components/store/ProductGallery";
 import ProductPurchase from "@/components/store/ProductPurchase";
+import RelatedProducts, { RelatedProductsSkeleton } from "@/components/store/RelatedProducts";
+import Reveal from "@/components/store/Reveal";
 import WishlistButton from "@/components/store/WishlistButton";
 import { getCurrentCustomer } from "@/lib/auth/customer-session";
-import {
-  AVAILABILITY_LABELS,
-  DEFAULT_PRE_ORDER_TERMS,
-  formatRupiah,
-  GENDER_LABELS,
-  SEED_DESCRIPTION,
-} from "@/lib/config";
+import { AVAILABILITY_LABELS, DEFAULT_PRE_ORDER_TERMS, formatRupiah, SEED_DESCRIPTION } from "@/lib/config";
 import { getT } from "@/lib/i18n/server";
 import { getProductBySlug, isInWishlist, PLACEHOLDER_IMAGE } from "@/lib/store/catalog";
+import { splitDescription } from "@/lib/store/description";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +19,9 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   const detail = await getProductBySlug(params.slug);
   return { title: `${detail ? detail.product.name : getT()("Produk tidak ditemukan")} | AERUN Wear` };
 }
+
+/** Kolom galeri dan kartu pembelian; dipakai lagi oleh deskripsi supaya keduanya sejajar. */
+const COLUMNS = "lg:grid lg:grid-cols-[62%_31%] lg:justify-between lg:px-10";
 
 export default async function ProductDetailPage({ params }: { params: { slug: string } }) {
   const detail = await getProductBySlug(params.slug);
@@ -38,77 +40,76 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
     images.length > 0
       ? images.map((image) => ({ url: image.url, alt: product.name }))
       : [{ url: PLACEHOLDER_IMAGE, alt: product.name }];
-  const description = product.description === SEED_DESCRIPTION ? "" : product.description;
-  const terms = (product.preOrderTerms ?? DEFAULT_PRE_ORDER_TERMS).split("\n").filter(Boolean);
+
+  const description = splitDescription(product.description === SEED_DESCRIPTION ? "" : product.description);
+  const terms = isPreOrder ? (product.preOrderTerms ?? DEFAULT_PRE_ORDER_TERMS).split("\n").filter(Boolean) : [];
+  const shipping = [product.preOrderEstimate, ...terms].filter((line): line is string => isPreOrder && !!line);
+  // Estimasi, syarat pertama (pembayaran), dan syarat terakhir (pembatalan); lengkapnya ada di accordion.
+  const highlights = shipping.length > 3 ? [shipping[0], shipping[1], shipping[shipping.length - 1]] : shipping;
+  const sections = [
+    { title: t("Fitur Utama"), lines: description.features },
+    { title: t("Detail Produk"), lines: description.details },
+    { title: t("Pengiriman & Pengembalian"), lines: shipping.map((line) => t(line)) },
+  ].filter((section) => section.lines.length > 0);
+
+  const breadcrumb = [
+    { href: "/", label: "Home" },
+    { href: "/products", label: t("Produk") },
+    { href: `/products?category=${category.slug}`, label: t(category.name) },
+  ];
 
   return (
-    <main className="min-h-screen bg-white">
-      <div className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24 py-8 md:py-12">
-        {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="mb-6 text-sm text-gray-600">
-          <Link href="/" className="hover:text-gray-900">
-            Home
-          </Link>
-          <span className="mx-2">/</span>
-          <Link href="/products" className="hover:text-gray-900">
-            {t("Produk")}
-          </Link>
-          <span className="mx-2">/</span>
-          <Link href={`/products?category=${category.slug}`} className="hover:text-gray-900">
-            {t(category.name)}
-          </Link>
-          <span className="mx-2">/</span>
-          <span className="text-gray-900">{product.name}</span>
+    <main className="min-h-screen bg-white pb-20 lg:pb-32">
+      {/* Margin negatif: latar abu-abu mulai dari balik header, dibutuhkan saat HEADER_BLEND menyala. */}
+      <div className="-mt-16 bg-surface pb-10 pt-16 lg:pb-20">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex flex-wrap items-center gap-x-2 px-4 py-5 text-xs font-medium uppercase tracking-[0.08em] text-gray-600 lg:px-10"
+        >
+          {breadcrumb.map((item) => (
+            <Fragment key={item.href}>
+              <Link href={item.href} className="py-1 transition-colors hover:text-gray-900">
+                {item.label}
+              </Link>
+              <svg className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="m9 5 7 7-7 7" />
+              </svg>
+            </Fragment>
+          ))}
+          <span aria-current="page" className="py-1 text-gray-900">
+            {product.name}
+          </span>
         </nav>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+        <div className={`items-start ${COLUMNS}`}>
           <ProductGallery images={galleryImages} />
 
-          <div className="space-y-6">
-            <div>
-              <div className="flex flex-wrap items-center gap-2 mb-3">
-                <span
-                  className={`text-xs font-semibold px-2.5 py-1 rounded ${
-                    isPreOrder ? "bg-black text-white" : "bg-gray-100 text-gray-900"
-                  }`}
-                >
-                  {t(AVAILABILITY_LABELS[product.availability])}
-                </span>
-                <span className="text-xs text-gray-600">
-                  {t(category.name)} · {t(GENDER_LABELS[product.gender])}
-                </span>
-              </div>
-              <h1 className="text-3xl md:text-4xl font-medium text-gray-900 mb-4">{product.name}</h1>
-              <div className="flex items-center gap-3">
-                <span className="text-3xl font-bold text-gray-900">{formatRupiah(product.price)}</span>
-                {discount > 0 && product.compareAtPrice && (
-                  <>
-                    <span className="text-xl text-gray-500 line-through">
-                      {formatRupiah(product.compareAtPrice)}
-                    </span>
-                    <span className="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">
-                      -{discount}%
-                    </span>
-                  </>
-                )}
+          <div className="product-card product-enter mx-4 mt-4 rounded bg-white p-3 [--enter-duration:300ms] [--enter-from:translateY(-8px)] lg:mx-0 lg:mt-0 lg:p-4">
+            <div className="flex items-start justify-between">
+              <span className="rounded-sm bg-black px-2 py-1 text-[10px] font-medium uppercase leading-none tracking-[0.08em] text-white">
+                {t(AVAILABILITY_LABELS[product.availability])}
+              </span>
+              <div className="-mr-3 -mt-3">
+                <WishlistButton
+                  productId={product.id}
+                  slug={product.slug}
+                  saved={saved}
+                  signedIn={customer !== null}
+                  iconOnly
+                />
               </div>
             </div>
 
-            {isPreOrder && (
-              <section aria-labelledby="pre-order-heading" className="border border-gray-900 rounded-lg p-4">
-                <h2 id="pre-order-heading" className="text-sm font-medium text-gray-900 mb-1">
-                  {t("Produk Pre-Order")}
-                </h2>
-                {product.preOrderEstimate && (
-                  <p className="text-sm text-gray-900 mb-3">{t(product.preOrderEstimate)}</p>
-                )}
-                <ul className="list-disc pl-5 space-y-1 text-sm text-gray-600">
-                  {terms.map((term) => (
-                    <li key={term}>{t(term)}</li>
-                  ))}
-                </ul>
-              </section>
-            )}
+            <p className="text-base font-bold text-gray-900">AERUN</p>
+            <h1 className="text-base text-gray-900">{product.name}</h1>
+            <p className="mb-5 mt-2 text-base text-gray-900">
+              {formatRupiah(product.price)}
+              {discount > 0 && product.compareAtPrice && (
+                <span className="ml-2 text-[13px] text-gray-600">
+                  <s>{formatRupiah(product.compareAtPrice)}</s> -{discount}%
+                </span>
+              )}
+            </p>
 
             <ProductPurchase
               slug={product.slug}
@@ -122,17 +123,49 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
               }))}
             />
 
-            <WishlistButton productId={product.id} slug={product.slug} saved={saved} signedIn={customer !== null} />
-
-            {description && (
-              <section className="border-t border-gray-200 pt-6">
-                <h2 className="text-lg font-medium text-gray-900 mb-3">{t("Deskripsi")}</h2>
-                <p className="text-gray-600 leading-relaxed whitespace-pre-line">{description}</p>
-              </section>
+            {highlights.length > 0 && (
+              <ul className="mt-5 space-y-2 text-[13px] leading-snug text-gray-600">
+                {highlights.map((line, index) => (
+                  <li
+                    key={line}
+                    style={{ "--i": index } as CSSProperties}
+                    className="product-enter flex gap-2 [--enter-duration:200ms] [--enter-ease:ease-in] [--enter-from:translateY(-4px)] [--enter-stagger:150ms]"
+                  >
+                    <svg className="mt-0.5 h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="m5 12.5 4.5 4.5L19 7.5" />
+                    </svg>
+                    {t(line)}
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
         </div>
       </div>
+
+      {(description.intro || sections.length > 0) && (
+        <section aria-labelledby="description-heading" className={`px-4 pt-20 lg:pt-32 ${COLUMNS}`}>
+          <h2 id="description-heading" className="sr-only">
+            {t("Deskripsi")}
+          </h2>
+          {description.intro && (
+            <Reveal>
+              <p className="whitespace-pre-line text-base leading-normal text-gray-900 lg:text-2xl lg:leading-normal">
+                {description.intro}
+              </p>
+            </Reveal>
+          )}
+          {sections.length > 0 && (
+            <Reveal className="mt-10 [--reveal-delay:150ms] [--reveal-duration:300ms] [--reveal-y:8px] lg:col-start-2 lg:-mt-5">
+              <Accordion sections={sections} />
+            </Reveal>
+          )}
+        </section>
+      )}
+
+      <Suspense fallback={<RelatedProductsSkeleton />}>
+        <RelatedProducts productId={product.id} categoryId={product.categoryId} />
+      </Suspense>
     </main>
   );
 }

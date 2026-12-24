@@ -340,6 +340,75 @@ input[type="range"].slider-black::-moz-range-track {
   }
 }
 
+/* Halaman detail produk: header dan kartu pembelian mengikuti satu status, data-header-hidden di <html> (diatur Navigation). */
+:root {
+  --sticky-top: 104px;
+}
+
+:root[data-header-hidden] {
+  --sticky-top: 40px;
+}
+
+.product-header {
+  transition: transform 300ms cubic-bezier(0, 0, 0.2, 1), background-color 250ms;
+}
+
+[data-header-hidden] .product-header {
+  transform: translateY(-100%);
+}
+
+@media (min-width: 1024px) {
+  /* Tinggi dihitung dari posisi saat header tampil, supaya kartu tidak berubah ukuran ketika header bergeser. */
+  .product-card {
+    position: sticky;
+    top: var(--sticky-top);
+    max-height: calc(100vh - 128px);
+    overflow-y: auto;
+    transition: top 300ms cubic-bezier(0, 0, 0.2, 1);
+  }
+}
+
+/* Elemen yang muncul saat halaman produk dimuat; --i adalah urutannya. */
+.product-enter {
+  animation: productEnter var(--enter-duration, 500ms) var(--enter-ease, cubic-bezier(0.33, 1, 0.68, 1))
+    calc(var(--i, 0) * var(--enter-stagger, 0ms)) both;
+}
+
+@keyframes productEnter {
+  from {
+    opacity: var(--enter-opacity, 0);
+    transform: var(--enter-from, none);
+  }
+}
+
+/* Lihat components/store/Reveal.tsx */
+.reveal[data-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(var(--reveal-y, 12px));
+}
+
+.reveal[data-reveal="shown"] {
+  transition: opacity var(--reveal-duration, 500ms) cubic-bezier(0.33, 1, 0.68, 1) var(--reveal-delay, 0ms),
+    transform var(--reveal-duration, 500ms) cubic-bezier(0.33, 1, 0.68, 1) var(--reveal-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-header,
+  .product-card,
+  .reveal[data-reveal] {
+    transition: none;
+  }
+
+  .product-enter {
+    animation: none;
+  }
+
+  .reveal[data-reveal="pending"] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* Stagger animation delays */
 .stagger-1 { animation-delay: 0.1s; }
 .stagger-2 { animation-delay: 0.2s; }

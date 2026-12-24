@@ -27,6 +27,15 @@ export const SOCIAL_LINKS = [
   { label: "WhatsApp", href: "https://wa.me/6280000000000" },
 ];
 
+/**
+ * Header transparan di halaman detail produk; warna logo dan menu berbalik mengikuti gambar di belakangnya.
+ * Nyalakan setelah latar foto produk terang merata: di atas abu-abu sedang teksnya sulit dibaca.
+ */
+export const HEADER_BLEND: boolean = false;
+
+/** Teks bar berjalan di atas header halaman detail produk (terjemahan Inggris di lib/i18n/en.ts). Kosong = bar tidak tampil. */
+export const ANNOUNCEMENT = "";
+
 export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const MAX_IMAGE_MB = 5;
 

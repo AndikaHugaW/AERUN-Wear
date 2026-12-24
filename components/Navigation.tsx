@@ -7,9 +7,10 @@ import { useEffect, useRef, useState } from "react";
 import { useLocale, useT } from "@/components/LocaleProvider";
 import { authHref, type AuthMode } from "@/lib/auth/constants";
 import { clearCart, setVoucherCode, useCartCount } from "@/lib/cart/store";
-import { STORE_NAME } from "@/lib/config";
+import { HEADER_BLEND, STORE_NAME } from "@/lib/config";
 import { signOut } from "@/lib/store/account";
 import type { Taxonomy } from "@/lib/store/catalog";
+import { isProductPage } from "@/lib/utils";
 
 type GenderTab = "men" | "women";
 
@@ -49,6 +50,9 @@ function isDarkBehind(header: HTMLElement) {
   }
   return false;
 }
+
+/** Perubahan scroll di bawah ini diabaikan supaya header halaman produk tidak berkedip. */
+const SCROLL_THRESHOLD_PX = 5;
 
 const TEXT_LINK = "hover:opacity-70 transition-opacity duration-200";
 
@@ -102,7 +106,7 @@ function MenuIcon({ open }: { open: boolean }) {
 
 /** Ikon bulat; `light` dipakai saat header transparan di atas hero. */
 const iconClass = (light: boolean) =>
-  `relative p-2 max-lg:p-3 rounded-lg transition-colors ${light ? "hover:bg-white/10" : "hover:bg-gray-100"}`;
+  `relative p-2 max-lg:p-3 rounded-lg transition-colors ${light ? "hover:bg-white/10" : "hover:bg-gray-900/5"}`;
 
 /** `plain`: ikon dengan jumlah dalam kurung, untuk header beranda. */
 function CartLink({ light = false, plain = false }: { light?: boolean; plain?: boolean }) {
@@ -261,7 +265,7 @@ function SearchForm({ onDone, autoFocus = false }: { onDone?: () => void; autoFo
         router.push(q ? `/products?q=${encodeURIComponent(q)}` : "/products");
         onDone?.();
       }}
-      className="flex items-center bg-gray-100 rounded-full p-1 pl-4 max-lg:rounded-none max-lg:border max-lg:border-gray-900 max-lg:bg-transparent max-lg:p-0 max-lg:pl-4 max-lg:has-[input:focus]:ring-2 max-lg:has-[input:focus]:ring-black"
+      className="flex items-center bg-gray-900/5 rounded-full p-1 pl-4 max-lg:rounded-none max-lg:border max-lg:border-gray-900 max-lg:bg-transparent max-lg:p-0 max-lg:pl-4 max-lg:has-[input:focus]:ring-2 max-lg:has-[input:focus]:ring-black"
     >
       <input
         type="search"
@@ -443,6 +447,10 @@ export default function Navigation({
   const pathname = usePathname() ?? "/";
   const searchParams = useSearchParams();
   const onHome = pathname === "/";
+  const onProduct = isProductPage(pathname);
+  const blend = HEADER_BLEND && onProduct;
+  // Kontrol kanan berupa ikon dan teks kecil, tanpa kolom pencarian dan tombol berlatar.
+  const plain = onHome || blend;
   const t = useT();
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -493,6 +501,40 @@ export default function Navigation({
     };
   }, [onHome]);
 
+  const panelOpen = menuOpen || mobileOpen || searchOpen;
+
+  // Halaman produk: header sembunyi saat scroll turun dan muncul saat scroll naik. Statusnya satu atribut di <html>
+  // yang dibaca CSS header dan kartu pembelian (--sticky-top), tanpa render ulang React.
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header || !onProduct || panelOpen) return;
+    const root = document.documentElement;
+    const scrollTop = () => Math.max(0, Math.min(window.scrollY, root.scrollHeight - window.innerHeight));
+    let lastY = scrollTop();
+    let frame = 0;
+    const show = () => root.removeAttribute("data-header-hidden");
+    const update = () => {
+      frame = 0;
+      const y = scrollTop();
+      const delta = y - lastY;
+      if (y > header.offsetHeight && Math.abs(delta) < SCROLL_THRESHOLD_PX) return;
+      lastY = y;
+      const hidden = y > header.offsetHeight && delta > 0 && !header.querySelector(":focus-visible");
+      root.toggleAttribute("data-header-hidden", hidden);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", schedule, { passive: true });
+    header.addEventListener("focusin", show);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      header.removeEventListener("focusin", show);
+      show();
+    };
+  }, [onProduct, panelOpen]);
+
   const openMenu = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
     setMenuOpen(true);
@@ -511,9 +553,15 @@ export default function Navigation({
 
   // Beranda: header tanpa latar, teks putih di atas section gelap dan hitam di atas section terang.
   // Latar putih di halaman lain, dan di beranda saat panel (menu, pencarian) terbuka supaya menyatu dengan panelnya.
-  const panelOpen = menuOpen || mobileOpen || searchOpen;
-  const light = onHome && overDark && !panelOpen;
+  // Header blend: teks putih yang dibalik oleh mix-blend-difference; dimatikan saat panel terbuka supaya panelnya solid.
+  const light = (blend || (onHome && overDark)) && !panelOpen;
   const navItems = onHome ? NAV_ITEMS.filter((item) => item.href !== "/") : NAV_ITEMS;
+
+  const headerColor = panelOpen
+    ? "bg-white text-gray-900"
+    : light
+      ? `text-white ${blend ? "mix-blend-difference" : ""}`
+      : `text-gray-900 ${onHome ? "" : onProduct ? "bg-surface" : "bg-white"}`;
 
   return (
     <header
@@ -525,9 +573,9 @@ export default function Navigation({
         // Fokus keyboard tidak boleh pindah ke halaman yang tertutup menu.
         if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setMobileOpen(false);
       }}
-      className={`${onHome ? "fixed inset-x-0" : "sticky"} top-0 z-50 transition-colors duration-[250ms] motion-reduce:transition-none ${
-        panelOpen || !onHome ? "bg-white text-gray-900" : light ? "text-white" : "text-gray-900"
-      }`}
+      className={`${onHome ? "fixed inset-x-0" : "sticky"} top-0 z-50 ${
+        onProduct ? "product-header" : "transition-colors duration-[250ms] motion-reduce:transition-none"
+      } ${headerColor}`}
     >
       <a
         href="#konten"
@@ -535,7 +583,11 @@ export default function Navigation({
       >
         {t("Lewati ke konten")}
       </a>
-      <div className={`w-full ${onHome ? "px-5 lg:px-10" : "px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24"}`}>
+      <div
+        className={`w-full ${
+          onHome ? "px-5 lg:px-10" : onProduct ? "px-6 sm:px-8 lg:px-10" : "px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24"
+        }`}
+      >
         <div
           className={
             onHome
@@ -680,7 +732,7 @@ export default function Navigation({
           </nav>
 
           <div className={`flex items-center gap-3 max-lg:gap-1 max-lg:-mr-1 ${onHome ? "justify-self-end" : "ml-auto"}`}>
-            {onHome ? (
+            {plain ? (
               <div className="hidden lg:flex items-center gap-3 xl:gap-6 text-xs font-medium uppercase tracking-[0.12em]">
                 <LanguageSwitch />
                 <AccountButtons customerName={customerName} plain />
@@ -702,11 +754,11 @@ export default function Navigation({
                 <SearchForm />
               </div>
             )}
-            <div className={onHome ? "flex items-center gap-1 lg:hidden" : "contents"}>
+            <div className={plain ? "flex items-center gap-1 lg:hidden" : "contents"}>
               <WishlistLink count={wishlistCount} light={light} />
               <CartLink light={light} />
             </div>
-            {!onHome && (
+            {!plain && (
               <div className="hidden lg:flex items-center gap-3">
                 <LanguageSwitch />
                 <AccountButtons customerName={customerName} light={light} />
@@ -716,7 +768,7 @@ export default function Navigation({
               ref={menuButtonRef}
               type="button"
               onClick={() => setMobileOpen((open) => !open)}
-              className={`${onHome ? "lg:hidden" : "xl:hidden"} ${iconClass(light)}`}
+              className={`${plain ? "lg:hidden" : "xl:hidden"} ${iconClass(light)}`}
               aria-expanded={mobileOpen}
               aria-controls="mobile-menu search-panel-lg"
               aria-label="Menu"
@@ -727,7 +779,7 @@ export default function Navigation({
         </div>
       </div>
 
-      {onHome && searchOpen && (
+      {plain && searchOpen && (
         <div id="search-panel" className="hidden lg:block border-t border-gray-200 bg-white">
           <div className="flex justify-end px-10 py-4">
             <div className="w-full max-w-md">
@@ -738,7 +790,7 @@ export default function Navigation({
       )}
 
       {/* Di 1024–1279px navbar desktop tidak memuat kolom pencarian, jadi tombol menu membuka panel ini. */}
-      {!onHome && mobileOpen && (
+      {!plain && mobileOpen && (
         <div id="search-panel-lg" className="hidden border-t border-gray-200 bg-white px-8 py-6 text-gray-900 lg:block xl:hidden">
           <SearchForm onDone={() => setMobileOpen(false)} />
         </div>

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, count, desc, eq, exists, gte, ilike, inArray, lte, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, exists, gte, ilike, inArray, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { correlated } from "@/lib/db/correlated";
 import {
@@ -118,12 +118,18 @@ export function parseProductFilters(params: Record<string, string | string[] | u
   };
 }
 
-/** Gambar pertama per produk (subquery berkorelasi). */
-const firstImageUrl = correlated(sql<string | null>`(
+/** Gambar ke-(offset + 1) per produk (subquery berkorelasi). */
+const imageUrlAt = (offset: number) =>
+  correlated(sql<string | null>`(
   select ${productImages.url} from ${productImages}
   where ${productImages.productId} = ${products.id}
   order by ${productImages.sortOrder}, ${productImages.createdAt}
-  limit 1
+  limit 1 offset ${offset}
+)`);
+
+const colorNames = correlated(sql<string | null>`(
+  select string_agg(distinct ${productVariants.color}, ', ') from ${productVariants}
+  where ${productVariants.productId} = ${products.id}
 )`);
 
 /** Produk ready dianggap habis jika total stok semua variannya 0. */
@@ -164,7 +170,7 @@ const cardColumns = () => ({
   price: products.price,
   compareAtPrice: products.compareAtPrice,
   availability: products.availability,
-  imageUrl: firstImageUrl,
+  imageUrl: imageUrlAt(0),
   totalStock,
 });
 
@@ -231,6 +237,29 @@ export async function getFeaturedProducts(limit = 6): Promise<ProductCardData[]>
     .orderBy(desc(products.createdAt))
     .limit(limit);
   return rows.map(toCard);
+}
+
+export interface RelatedProduct extends ProductCardData {
+  /** Nama warna dipisah koma. */
+  colors: string | null;
+  hoverImageUrl: string | null;
+}
+
+/** Produk sekategori, maksimal 10. Jika kurang dari 4, sisanya diisi dari kategori lain. */
+export async function listRelatedProducts(productId: string, categoryId: string): Promise<RelatedProduct[]> {
+  const rows = await getDb()
+    .select({ ...cardColumns(), categoryId: products.categoryId, colors: colorNames, hoverImageUrl: imageUrlAt(1) })
+    .from(products)
+    .innerJoin(categories, eq(categories.id, products.categoryId))
+    .where(and(eq(products.isActive, true), ne(products.id, productId)))
+    .orderBy(desc(eq(products.categoryId, categoryId)), desc(products.createdAt), asc(products.name))
+    .limit(10);
+  const sameCategory = rows.filter((row) => row.categoryId === categoryId);
+  return (sameCategory.length < 4 ? rows : sameCategory).map((row) => ({
+    ...toCard(row),
+    colors: row.colors,
+    hoverImageUrl: row.hoverImageUrl,
+  }));
 }
 
 export async function getWishlistProducts(customerId: string): Promise<ProductCardData[]> {

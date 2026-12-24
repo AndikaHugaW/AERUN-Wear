@@ -11,11 +11,13 @@ export default function WishlistButton({
   slug,
   saved: initialSaved,
   signedIn,
+  iconOnly = false,
 }: {
   productId: string;
   slug: string;
   saved: boolean;
   signedIn: boolean;
+  iconOnly?: boolean;
 }) {
   const router = useRouter();
   const t = useT();
@@ -23,6 +25,7 @@ export default function WishlistButton({
   const [failed, setFailed] = useState(false);
   const [pending, startTransition] = useTransition();
   const signInUrl = authHref(`/products/${slug}`);
+  const label = t(saved ? "Hapus dari Wishlist" : "Simpan ke Wishlist");
 
   const toggle = () => {
     if (!signedIn) {
@@ -46,7 +49,10 @@ export default function WishlistButton({
         type="button"
         onClick={toggle}
         disabled={pending}
-        className="inline-flex items-center gap-2 text-sm font-medium text-gray-900 hover:text-gray-600 transition-colors disabled:opacity-50"
+        aria-label={iconOnly ? label : undefined}
+        className={`inline-flex items-center gap-2 text-sm font-medium text-gray-900 hover:text-gray-600 transition-colors disabled:opacity-50 ${
+          iconOnly ? "p-3" : ""
+        }`}
       >
         <svg
           className="w-5 h-5"
@@ -58,11 +64,11 @@ export default function WishlistButton({
           <path
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth={2}
+            strokeWidth={iconOnly ? 1.5 : 2}
             d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
           />
         </svg>
-        {t(saved ? "Hapus dari Wishlist" : "Simpan ke Wishlist")}
+        {!iconOnly && label}
       </button>
       {failed && (
         <p role="alert" className="mt-2 text-sm text-red-600">
