@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useLocale, useT } from "@/components/LocaleProvider";
 import { authHref, type AuthMode } from "@/lib/auth/constants";
 import { clearCart, setVoucherCode, useCartCount } from "@/lib/cart/store";
@@ -15,7 +16,6 @@ import { isProductPage } from "@/lib/utils";
 type GenderTab = "men" | "women";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Home" },
   { href: "/products", label: "Produk", hasDropdown: true },
   { href: "/service", label: "Bantuan" },
   { href: "/blog", label: "Blog" },
@@ -108,7 +108,7 @@ function MenuIcon({ open }: { open: boolean }) {
 const iconClass = (light: boolean) =>
   `relative p-2 max-lg:p-3 rounded-lg transition-colors ${light ? "hover:bg-white/10" : "hover:bg-gray-900/5"}`;
 
-/** `plain`: ikon dengan jumlah dalam kurung, untuk header beranda. */
+/** `plain`: ikon dengan jumlah dalam kurung, untuk header desktop. */
 function CartLink({ light = false, plain = false }: { light?: boolean; plain?: boolean }) {
   const count = useCartCount();
   const t = useT();
@@ -138,40 +138,101 @@ function WishlistLink({ count, light = false, plain = false }: { count: number; 
   );
 }
 
-/** Pilihan bahasa. Seluruh teks toko langsung berganti saat diklik. */
+const LANGUAGES = [
+  { code: "id", label: "Bahasa Indonesia" },
+  { code: "en", label: "English" },
+] as const;
+
+/** Dropdown bahasa; di menu mobile terbuka ke atas karena letaknya di dasar layar. */
 function LanguageSwitch() {
   const { locale, setLocale, t } = useLocale();
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const closeOutside = (e: PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, [open]);
+
+  const close = () => {
+    setOpen(false);
+    buttonRef.current?.focus();
+  };
+
   return (
-    <div role="group" aria-label={t("Bahasa")} className="flex items-center text-xs font-medium tracking-[0.12em]">
-      {(["id", "en"] as const).map((code) => (
-        <button
-          key={code}
-          type="button"
-          lang={code}
-          aria-label={code === "id" ? "Bahasa Indonesia" : "English"}
-          aria-pressed={locale === code}
-          onClick={() => setLocale(code)}
-          className={`p-2 max-lg:min-h-11 max-lg:min-w-11 uppercase ${
-            locale === code ? "font-bold underline decoration-2 underline-offset-4" : `opacity-70 ${TEXT_LINK}`
-          }`}
+    <div
+      ref={rootRef}
+      className="relative"
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || !open) return;
+        // Escape hanya menutup dropdown, bukan menu mobile di belakangnya.
+        e.preventDefault();
+        e.stopPropagation();
+        close();
+      }}
+      onBlur={(e) => {
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
+    >
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        aria-label={`${t("Bahasa")}: ${locale.toUpperCase()}`}
+        className={`flex items-center gap-1 py-2 text-xs font-medium uppercase tracking-[0.12em] max-lg:min-h-11 max-lg:min-w-11 max-lg:justify-end ${TEXT_LINK}`}
+      >
+        {locale}
+        <svg
+          className={`h-3 w-3 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.5}
+          viewBox="0 0 24 24"
+          aria-hidden="true"
         >
-          {code}
-        </button>
-      ))}
+          <path strokeLinecap="round" strokeLinejoin="round" d="m5 9 7 7 7-7" />
+        </svg>
+      </button>
+      {open && (
+        <ul className="absolute right-0 z-10 border border-gray-200 bg-white py-2 text-gray-900 shadow-xl max-lg:bottom-full max-lg:mb-2 lg:top-full lg:mt-2">
+          {LANGUAGES.map(({ code, label }) => (
+            <li key={code}>
+              <button
+                type="button"
+                lang={code}
+                aria-current={locale === code ? "true" : undefined}
+                onClick={() => {
+                  setLocale(code);
+                  close();
+                }}
+                className={`w-full whitespace-nowrap px-4 py-2 text-left text-sm normal-case tracking-normal transition-colors hover:bg-gray-900/5 max-lg:min-h-11 ${
+                  locale === code ? "font-bold" : "font-light"
+                }`}
+              >
+                {label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
 
-/** `plain`: tautan teks kecil untuk header beranda. */
+/** `plain`: tautan teks kecil untuk header desktop; tanpa itu, tombol untuk menu mobile. */
 function AccountButtons({
   customerName,
   plain = false,
-  light = false,
   onOpenAuth,
 }: {
   customerName: string | null;
   plain?: boolean;
-  light?: boolean;
   onOpenAuth?: () => void;
 }) {
   const router = useRouter();
@@ -226,11 +287,7 @@ function AccountButtons({
         className="group relative inline-block text-sm font-medium"
       >
         <span className="absolute inset-0 border border-current"></span>
-        <span
-          className={`block border border-current px-4 py-2 max-lg:py-3 transition-transform group-hover:-translate-x-1 group-hover:-translate-y-1 ${
-            light ? "bg-black" : "bg-white"
-          }`}
-        >
+        <span className="block border border-current bg-white px-4 py-2 max-lg:py-3 transition-transform group-hover:-translate-x-1 group-hover:-translate-y-1">
           {t("Masuk")}
         </span>
       </button>
@@ -240,11 +297,7 @@ function AccountButtons({
         className="group relative inline-block text-sm font-medium"
       >
         <span className="absolute inset-0 border border-current"></span>
-        <span
-          className={`block border px-4 py-2 max-lg:py-3 transition-transform group-hover:-translate-x-1 group-hover:-translate-y-1 ${
-            light ? "border-white bg-white text-black" : "border-black bg-black text-white"
-          }`}
-        >
+        <span className="block border border-black bg-black px-4 py-2 text-white max-lg:py-3 transition-transform group-hover:-translate-x-1 group-hover:-translate-y-1">
           {t("Daftar")}
         </span>
       </button>
@@ -252,6 +305,7 @@ function AccountButtons({
   );
 }
 
+/** Kotak bergaris di menu mobile; di desktop tanpa garis dan memenuhi lebar header. */
 function SearchForm({ onDone, autoFocus = false }: { onDone?: () => void; autoFocus?: boolean }) {
   const router = useRouter();
   const t = useT();
@@ -265,7 +319,7 @@ function SearchForm({ onDone, autoFocus = false }: { onDone?: () => void; autoFo
         router.push(q ? `/products?q=${encodeURIComponent(q)}` : "/products");
         onDone?.();
       }}
-      className="flex items-center bg-gray-900/5 rounded-full p-1 pl-4 max-lg:rounded-none max-lg:border max-lg:border-gray-900 max-lg:bg-transparent max-lg:p-0 max-lg:pl-4 max-lg:has-[input:focus]:ring-2 max-lg:has-[input:focus]:ring-black"
+      className="flex flex-1 items-center gap-4 max-lg:border max-lg:border-gray-900 max-lg:pl-4 max-lg:has-[input:focus]:ring-2 max-lg:has-[input:focus]:ring-black"
     >
       <input
         type="search"
@@ -274,10 +328,10 @@ function SearchForm({ onDone, autoFocus = false }: { onDone?: () => void; autoFo
         placeholder={t("Cari produk")}
         aria-label={t("Cari produk")}
         autoFocus={autoFocus}
-        className="bg-transparent border-none outline-none text-sm w-full text-gray-600 placeholder-gray-400 max-lg:self-stretch max-lg:text-base max-lg:placeholder-gray-600"
+        className="w-full self-stretch bg-transparent text-base text-gray-900 placeholder-gray-600 outline-none lg:h-20 lg:text-xl lg:font-light lg:[&::-webkit-search-cancel-button]:hidden"
       />
-      <button type="submit" className="bg-black hover:bg-gray-800 text-white p-2 max-lg:p-3.5 max-lg:bg-transparent max-lg:text-gray-900 rounded-full transition-colors" aria-label={t("Cari")}>
-        <SearchIcon className="w-4 h-4" />
+      <button type="submit" className={`p-3.5 lg:p-2 ${TEXT_LINK}`} aria-label={t("Cari")}>
+        <SearchIcon className="h-4 w-4 lg:h-5 lg:w-5" />
       </button>
     </form>
   );
@@ -286,14 +340,12 @@ function SearchForm({ onDone, autoFocus = false }: { onDone?: () => void; autoFo
 function MobileMenu({
   open,
   onClose,
-  onHome,
   customerName,
   wishlistCount,
   categories,
 }: {
   open: boolean;
   onClose: () => void;
-  onHome: boolean;
   customerName: string | null;
   wishlistCount: number;
   categories: Taxonomy[];
@@ -321,7 +373,6 @@ function MobileMenu({
     { href: "/products", label: "Semua Produk", active: onProducts && !category && !activeCard },
     ...categories.map((c) => ({ href: `/products?category=${c.slug}`, label: c.name, active: c === category })),
   ];
-  const padding = onHome ? "px-5" : "px-6 sm:px-8";
   const rise = (index: number) => ({ className: "menu-rise", style: { animationDelay: `${index * 20}ms` } });
 
   return (
@@ -340,14 +391,14 @@ function MobileMenu({
       }}
       className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none flex-col bg-white p-0 text-gray-900 backdrop:bg-transparent open:flex"
     >
-      <div className={`flex shrink-0 items-center justify-between ${padding} ${onHome ? "h-20" : "h-16"}`}>
+      <div className="flex h-20 shrink-0 items-center justify-between px-5">
         <Link href="/" className="flex min-h-11 items-center">
           <Image
             src="/logo/logo aerun.svg"
             alt={STORE_NAME}
             width={690}
             height={192}
-            className={`w-auto brightness-0 ${onHome ? "h-9" : "h-8"}`}
+            className="h-9 w-auto brightness-0"
           />
         </Link>
         <div className="-mr-1 flex items-center gap-1">
@@ -359,7 +410,7 @@ function MobileMenu({
         </div>
       </div>
 
-      <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-gray-200 pb-4 pt-6 ${padding}`}>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-gray-200 px-5 pb-4 pt-6">
         <div {...rise(0)}>
           <SearchForm onDone={onClose} />
         </div>
@@ -425,9 +476,7 @@ function MobileMenu({
         </nav>
       </div>
 
-      <div
-        className={`flex shrink-0 items-center justify-between gap-4 border-t border-gray-200 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 ${padding}`}
-      >
+      <div className="flex shrink-0 items-center justify-between gap-4 border-t border-gray-200 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
         <AccountButtons customerName={customerName} onOpenAuth={onClose} />
         <LanguageSwitch />
       </div>
@@ -449,8 +498,6 @@ export default function Navigation({
   const onHome = pathname === "/";
   const onProduct = isProductPage(pathname);
   const blend = HEADER_BLEND && onProduct;
-  // Kontrol kanan berupa ikon dan teks kecil, tanpa kolom pencarian dan tombol berlatar.
-  const plain = onHome || blend;
   const t = useT();
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -458,6 +505,7 @@ export default function Navigation({
   const [overDark, setOverDark] = useState(onHome);
   const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const searchButtonRef = useRef<HTMLButtonElement>(null);
   const [gender, setGender] = useState<GenderTab>("men");
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -471,7 +519,10 @@ export default function Navigation({
 
   useEffect(() => {
     const desktop = window.matchMedia(DESKTOP);
-    const close = () => setMobileOpen(false);
+    const close = () => {
+      setMobileOpen(false);
+      setSearchOpen(false);
+    };
     desktop.addEventListener("change", close);
     return () => desktop.removeEventListener("change", close);
   }, []);
@@ -519,7 +570,7 @@ export default function Navigation({
       const delta = y - lastY;
       if (y > header.offsetHeight && Math.abs(delta) < SCROLL_THRESHOLD_PX) return;
       lastY = y;
-      const hidden = y > header.offsetHeight && delta > 0 && !header.querySelector(":focus-visible");
+      const hidden = y > header.offsetHeight && delta > 0 && !header.querySelector(":focus-visible, [aria-expanded=true]");
       root.toggleAttribute("data-header-hidden", hidden);
     };
     const schedule = () => {
@@ -549,13 +600,16 @@ export default function Navigation({
     menuButtonRef.current?.focus();
   };
 
-  const isActive = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(href));
+  const closeSearch = () => {
+    // Tombol cari tidak bisa menerima fokus selama baris header masih tersembunyi.
+    flushSync(() => setSearchOpen(false));
+    searchButtonRef.current?.focus();
+  };
 
   // Beranda: header tanpa latar, teks putih di atas section gelap dan hitam di atas section terang.
   // Latar putih di halaman lain, dan di beranda saat panel (menu, pencarian) terbuka supaya menyatu dengan panelnya.
   // Header blend: teks putih yang dibalik oleh mix-blend-difference; dimatikan saat panel terbuka supaya panelnya solid.
   const light = (blend || (onHome && overDark)) && !panelOpen;
-  const navItems = onHome ? NAV_ITEMS.filter((item) => item.href !== "/") : NAV_ITEMS;
 
   const headerColor = panelOpen
     ? "bg-white text-gray-900"
@@ -567,7 +621,9 @@ export default function Navigation({
     <header
       ref={headerRef}
       onKeyDown={(e) => {
-        if (e.key === "Escape" && mobileOpen) closeMobile();
+        if (e.key !== "Escape") return;
+        if (mobileOpen) closeMobile();
+        if (searchOpen) closeSearch();
       }}
       onBlur={(e) => {
         // Fokus keyboard tidak boleh pindah ke halaman yang tertutup menu.
@@ -583,19 +639,13 @@ export default function Navigation({
       >
         {t("Lewati ke konten")}
       </a>
-      <div
-        className={`w-full ${
-          onHome ? "px-5 lg:px-10" : onProduct ? "px-6 sm:px-8 lg:px-10" : "px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24"
-        }`}
-      >
+      <div className="relative w-full px-5 lg:px-10">
         <div
-          className={
-            onHome
-              ? "flex items-center justify-between h-20 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-x-6"
-              : "flex items-center h-16"
-          }
+          className={`flex items-center justify-between h-20 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-x-6 ${
+            searchOpen ? "lg:invisible" : ""
+          }`}
         >
-          <Link href="/" className={`flex items-center flex-shrink-0 justify-self-start ${onHome ? "" : "mr-12"}`}>
+          <Link href="/" className="flex items-center flex-shrink-0 justify-self-start">
             {/* Logo aslinya putih; brightness-0 menjadikannya hitam di atas header putih. */}
             <Image
               src="/logo/logo aerun.svg"
@@ -603,20 +653,18 @@ export default function Navigation({
               width={690}
               height={192}
               priority
-              className={`w-auto transition-[filter] duration-[250ms] motion-reduce:transition-none ${onHome ? "h-9 lg:h-10" : "h-8"} ${light ? "" : "brightness-0"}`}
+              className={`h-9 w-auto transition-[filter] duration-[250ms] motion-reduce:transition-none lg:h-10 ${light ? "" : "brightness-0"}`}
             />
           </Link>
 
-          <nav aria-label={t("Menu utama")} className={onHome ? "hidden lg:block" : "hidden md:block"}>
+          <nav aria-label={t("Menu utama")} className="hidden lg:block">
             <div className="flex items-baseline space-x-5 xl:space-x-8 whitespace-nowrap">
-              {navItems.map((item) => {
-                const active = isActive(item.href);
+              {NAV_ITEMS.map((item) => {
+                const active = pathname.startsWith(item.href);
                 const link = (
                   <Link
                     href={item.href}
-                    className={`group relative transition-colors ${
-                      onHome ? "text-xs uppercase tracking-[0.12em] font-medium" : `text-sm ${active ? "font-bold" : "font-light"}`
-                    }`}
+                    className="group relative text-xs font-medium uppercase tracking-[0.12em] transition-colors"
                   >
                     {t(item.label)}
                     <span
@@ -639,7 +687,7 @@ export default function Navigation({
                   >
                     {link}
                     {menuOpen && (
-                      <div className={`fixed left-0 ${onHome ? "top-20" : "top-16"} w-screen bg-white shadow-xl border-t border-gray-200 z-50`}>
+                      <div className="fixed left-0 top-20 w-screen bg-white shadow-xl border-t border-gray-200 z-50">
                         <div className="w-full px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
                           <div className="flex">
                             <div className="w-80 border-r border-gray-200 py-10 px-8">
@@ -731,75 +779,62 @@ export default function Navigation({
             </div>
           </nav>
 
-          <div className={`flex items-center gap-3 max-lg:gap-1 max-lg:-mr-1 ${onHome ? "justify-self-end" : "ml-auto"}`}>
-            {plain ? (
-              <div className="hidden lg:flex items-center gap-3 xl:gap-6 text-xs font-medium uppercase tracking-[0.12em]">
-                <LanguageSwitch />
-                <AccountButtons customerName={customerName} plain />
-                <button
-                  type="button"
-                  onClick={() => setSearchOpen((open) => !open)}
-                  aria-expanded={searchOpen}
-                  aria-controls="search-panel"
-                  aria-label={t("Cari")}
-                  className={TEXT_LINK}
-                >
-                  <SearchIcon />
-                </button>
-                <WishlistLink count={wishlistCount} plain />
-                <CartLink plain />
-              </div>
-            ) : (
-              <div className="hidden xl:block w-48 min-[1440px]:w-64">
-                <SearchForm />
-              </div>
-            )}
-            <div className={plain ? "flex items-center gap-1 lg:hidden" : "contents"}>
+          <div className="flex items-center gap-3 max-lg:gap-1 max-lg:-mr-1 justify-self-end">
+            <div className="hidden lg:flex items-center gap-3 xl:gap-6 text-xs font-medium uppercase tracking-[0.12em]">
+              <LanguageSwitch />
+              <AccountButtons customerName={customerName} plain />
+              <button
+                ref={searchButtonRef}
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                aria-expanded={searchOpen}
+                aria-controls="search-panel"
+                aria-label={t("Cari")}
+                className={TEXT_LINK}
+              >
+                <SearchIcon />
+              </button>
+              <WishlistLink count={wishlistCount} plain />
+              <CartLink plain />
+            </div>
+            <div className="flex items-center gap-1 lg:hidden">
               <WishlistLink count={wishlistCount} light={light} />
               <CartLink light={light} />
             </div>
-            {!plain && (
-              <div className="hidden lg:flex items-center gap-3">
-                <LanguageSwitch />
-                <AccountButtons customerName={customerName} light={light} />
-              </div>
-            )}
             <button
               ref={menuButtonRef}
               type="button"
               onClick={() => setMobileOpen((open) => !open)}
-              className={`${plain ? "lg:hidden" : "xl:hidden"} ${iconClass(light)}`}
+              className={`lg:hidden ${iconClass(light)}`}
               aria-expanded={mobileOpen}
-              aria-controls="mobile-menu search-panel-lg"
+              aria-controls="mobile-menu"
               aria-label="Menu"
             >
               <MenuIcon open={mobileOpen} />
             </button>
           </div>
         </div>
+
+        {searchOpen && (
+          <div
+            id="search-panel"
+            className="absolute inset-0 hidden items-center gap-4 bg-white px-10 animate-[fadeIn_200ms_ease-out] motion-reduce:animate-none lg:flex"
+          >
+            <SearchForm autoFocus onDone={() => setSearchOpen(false)} />
+            <button type="button" onClick={closeSearch} aria-label={t("Tutup")} className={`-mr-2 p-2 ${TEXT_LINK}`}>
+              <MenuIcon open />
+            </button>
+          </div>
+        )}
       </div>
 
-      {plain && searchOpen && (
-        <div id="search-panel" className="hidden lg:block border-t border-gray-200 bg-white">
-          <div className="flex justify-end px-10 py-4">
-            <div className="w-full max-w-md">
-              <SearchForm autoFocus onDone={() => setSearchOpen(false)} />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Di 1024–1279px navbar desktop tidak memuat kolom pencarian, jadi tombol menu membuka panel ini. */}
-      {!plain && mobileOpen && (
-        <div id="search-panel-lg" className="hidden border-t border-gray-200 bg-white px-8 py-6 text-gray-900 lg:block xl:hidden">
-          <SearchForm onDone={() => setMobileOpen(false)} />
-        </div>
+      {searchOpen && (
+        <div onClick={closeSearch} className="fixed inset-x-0 bottom-0 top-20 hidden bg-black/30 lg:block" aria-hidden="true" />
       )}
 
       <MobileMenu
         open={mobileOpen}
         onClose={closeMobile}
-        onHome={onHome}
         customerName={customerName}
         wishlistCount={wishlistCount}
         categories={categories}

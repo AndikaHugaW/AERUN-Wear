@@ -259,7 +259,7 @@ export default function CheckoutForm({ name, email }: { name: string; email: str
 
               {/* Summary */}
               <div className="lg:col-span-1">
-                <div className="border border-gray-200 rounded-lg p-6 sticky top-4">
+                <div className="border border-gray-200 rounded-lg p-6 sticky top-24">
                   <h2 className="text-lg font-medium text-gray-900 mb-4">{t("Ringkasan Pesanan")}</h2>
                   <ul className="space-y-4 mb-6">
                     {summary.lines.map((line) => (

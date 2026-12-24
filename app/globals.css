@@ -336,7 +336,7 @@ input[type="range"].slider-black::-moz-range-track {
 
 /* Halaman detail produk: header dan kartu pembelian mengikuti satu status, data-header-hidden di <html> (diatur Navigation). */
 :root {
-  --sticky-top: 104px;
+  --sticky-top: 120px;
 }
 
 :root[data-header-hidden] {
@@ -356,7 +356,7 @@ input[type="range"].slider-black::-moz-range-track {
   .product-card {
     position: sticky;
     top: var(--sticky-top);
-    max-height: calc(100vh - 128px);
+    max-height: calc(100vh - 144px);
     overflow-y: auto;
     transition: top 300ms cubic-bezier(0, 0, 0.2, 1);
   }

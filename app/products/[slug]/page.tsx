@@ -61,7 +61,7 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
   return (
     <main className="min-h-screen bg-white pb-20 lg:pb-32">
       {/* Margin negatif: latar abu-abu mulai dari balik header, dibutuhkan saat HEADER_BLEND menyala. */}
-      <div className="-mt-16 bg-surface pb-10 pt-16 lg:pb-20">
+      <div className="-mt-20 bg-surface pb-10 pt-20 lg:pb-20">
         <nav
           aria-label="Breadcrumb"
           className="flex flex-wrap items-center gap-x-2 px-4 py-5 text-xs font-medium uppercase tracking-[0.08em] text-gray-600 lg:px-10"
