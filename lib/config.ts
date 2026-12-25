@@ -38,6 +38,9 @@ export const ANNOUNCEMENT = "";
 
 export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const MAX_IMAGE_MB = 5;
+/** Foto produk dikecilkan ke WebP: sisi terpanjang (px) dan kualitas (0-1). */
+export const IMAGE_MAX_SIDE = 2000;
+export const IMAGE_QUALITY = 0.82;
 
 /**
  * Foto sampul kategori per slug (nama dan daftar kategori ada di tabel categories).

@@ -9,6 +9,8 @@ import {
   AVAILABILITY_LABELS,
   DEFAULT_PRE_ORDER_TERMS,
   GENDER_LABELS,
+  IMAGE_MAX_SIDE,
+  IMAGE_QUALITY,
   IMAGE_TYPES,
   MAX_IMAGE_MB,
   PRODUCT_STATUS_LABELS,
@@ -73,13 +75,29 @@ const EMPTY: ProductFormValues = {
 const MAX_IMAGES = 8;
 const isPreviewable = (url: string) => /^(https:\/\/\S+|\/(?!\/)\S+)$/.test(url.trim());
 
+/** Mengecilkan foto di browser. File asli dipakai kalau browser tidak bisa membuat WebP atau hasilnya tidak lebih kecil. */
+async function compressImage(file: File): Promise<Blob> {
+  const photo = await createImageBitmap(file).catch(() => null);
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d");
+  if (!photo || !context) return file;
+  const scale = Math.min(1, IMAGE_MAX_SIDE / Math.max(photo.width, photo.height));
+  canvas.width = Math.round(photo.width * scale);
+  canvas.height = Math.round(photo.height * scale);
+  context.imageSmoothingQuality = "high";
+  context.drawImage(photo, 0, 0, canvas.width, canvas.height);
+  const webp = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", IMAGE_QUALITY));
+  return webp?.type === "image/webp" && webp.size < file.size ? webp : file;
+}
+
 async function uploadImage(file: File): Promise<string> {
-  const target = await createImageUploadAction({ type: file.type, size: file.size });
+  const image = await compressImage(file);
+  const target = await createImageUploadAction({ type: image.type, size: image.size });
   if (!target.ok) throw new Error(target.error);
   const response = await fetch(target.uploadUrl, {
     method: "PUT",
-    headers: { "Content-Type": file.type },
-    body: file,
+    headers: { "Content-Type": image.type },
+    body: image,
   }).catch(() => null);
   if (!response?.ok) throw new Error("The upload to image storage failed. Please try again.");
   return target.url;
