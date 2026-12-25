@@ -12,6 +12,8 @@ const nextConfig = {
     ]
   },
   images: {
+    // 31 hari. Foto di public/ yang diganti harus memakai nama file baru, supaya versi lamanya tidak terus tampil.
+    minimumCacheTTL: 2678400,
     remotePatterns: storageUrl
       ? [{ protocol: 'https', hostname: new URL(storageUrl).hostname, pathname: '/product-images/**' }]
       : [],
