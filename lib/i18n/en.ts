@@ -37,8 +37,6 @@ export const EN: Record<string, string> = {
   "Pakaian lari: jersey, celana, dan kaos kaki ready stock, serta jaket pre-order.":
     "Running apparel: jerseys, pants, and socks in stock, plus pre-order jackets.",
   Sorotan: "Highlights",
-  "PRE-ORDER DIBUKA": "PRE-ORDER NOW OPEN",
-  "READY STOCK": "IN STOCK",
   "Belanja Sekarang": "Shop Now",
   "PRE-ORDER JAKET DIBUKA": "JACKET PRE-ORDER NOW OPEN",
   "JERSEY, CELANA & KAOS KAKI READY STOCK": "JERSEYS, PANTS & SOCKS IN STOCK",

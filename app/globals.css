@@ -312,16 +312,24 @@ input[type="range"].slider-black::-moz-range-track {
   }
 }
 
-/* Baris pertama judul hero: kaca bening dari filter SVG di HeroSection. */
-.hero-glass-text {
-  display: block;
-  text-shadow: none;
-  filter: url(#hero-glass-text);
+/* Baris pertama judul hero: teks putih sampai canvas kaca dari HeroSection siap (data-glass), dan kembali putih saat disentuh kursor. */
+.hero-glass-text canvas {
+  opacity: 0;
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.45));
 }
 
-@media (prefers-reduced-transparency: reduce) {
-  .hero-glass-text {
-    filter: none;
+.hero-glass-text[data-glass] canvas {
+  opacity: 1;
+}
+
+.hero-glass-text[data-glass] span {
+  color: transparent;
+  text-shadow: none;
+}
+
+@media (hover: hover) {
+  .hero-glass-text[data-glass]:hover span {
+    color: #fff;
   }
 }
 

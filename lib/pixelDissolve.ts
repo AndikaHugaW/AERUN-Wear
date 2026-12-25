@@ -1,3 +1,5 @@
+import { objectCover } from "@/lib/objectCover";
+
 const DURATION_MS = 1200;
 const CELL_PX = 40;
 /** Bagian durasi yang dipakai satu kotak untuk memudar; makin besar makin halus. */
@@ -15,10 +17,7 @@ export function pixelDissolve(canvas: HTMLCanvasElement, image: HTMLImageElement
   canvas.height = canvas.clientHeight * window.devicePixelRatio;
   // Jangan "high": foto yang lebih kecil dari layar lalu diperbesar dengan filter berat yang membuat GPU macet.
   context.imageSmoothingQuality = "medium";
-  const scale = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
-  const width = image.naturalWidth * scale;
-  const height = image.naturalHeight * scale;
-  const [focusX, focusY] = getComputedStyle(image).objectPosition.split(" ").map((value) => parseFloat(value) / 100);
+  const cover = objectCover(image, canvas.width, canvas.height);
 
   // Mask kecil: satu piksel = satu kotak, diperbesar tanpa dihaluskan.
   const cell = CELL_PX * window.devicePixelRatio;
@@ -46,7 +45,7 @@ export function pixelDissolve(canvas: HTMLCanvasElement, image: HTMLImageElement
     context.drawImage(mask, 0, 0, mask.width * cell, mask.height * cell);
     context.globalCompositeOperation = "source-in";
     context.imageSmoothingEnabled = true;
-    context.drawImage(image, (canvas.width - width) * focusX, (canvas.height - height) * focusY, width, height);
+    context.drawImage(image, cover.x, cover.y, cover.w, cover.h);
 
     if (progress < 1) requestAnimationFrame(draw);
     else onDone();

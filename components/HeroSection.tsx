@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 
 import HeroMedia, { getHeroPhoto, HeroPreload, lockPhotoSize } from "@/components/HeroMedia";
 import { useT } from "@/components/LocaleProvider";
 import { formatRupiah, HERO } from "@/lib/config";
+import { drawGlassText } from "@/lib/glassText";
 import { pixelDissolve } from "@/lib/pixelDissolve";
 
 export type HeroProduct = { slug: string; name: string; price: number; image: string | null; preOrder: boolean };
@@ -72,7 +73,7 @@ type ProductCardProps = {
   onHover: (hovered: boolean) => void;
 };
 
-/** Kartu kaca berisi produk dari slide yang sedang tampil. Di mobile jaraknya dari bawah cukup untuk judul dua baris. */
+/** Kartu kaca berisi produk dari slide yang sedang tampil. Di mobile jaraknya dari bawah cukup untuk judul tiga baris. */
 function ProductCard({ products, activeSlug, cardRef, onHover }: ProductCardProps) {
   return (
     <div
@@ -92,42 +93,6 @@ function ProductCard({ products, activeSlug, cardRef, onHover }: ProductCardProp
         ))}
       </div>
     </div>
-  );
-}
-
-/** Kaca bening untuk teks: isi tipis, tepi terang, dan bayangan tepi supaya terbaca di foto terang. Semua tajam, tanpa blur. */
-function GlassTextFilter() {
-  return (
-    <svg aria-hidden="true" className="absolute h-0 w-0">
-      <filter id="hero-glass-text" colorInterpolationFilters="sRGB">
-        <feOffset in="SourceAlpha" dx="1.5" dy="1.5" result="shiftedDown" />
-        <feOffset in="SourceAlpha" dx="-1" dy="-1" result="shiftedUp" />
-        <feOffset in="SourceAlpha" dx="3" dy="3" result="shiftedDeep" />
-        <feComposite in="SourceAlpha" in2="shiftedDeep" operator="out" result="innerShade" />
-        <feComposite in="shiftedDown" in2="SourceAlpha" operator="out" result="outerShade" />
-        <feMerge result="shades">
-          <feMergeNode in="innerShade" />
-          <feMergeNode in="outerShade" />
-        </feMerge>
-        <feComponentTransfer in="shades" result="softShades">
-          <feFuncA type="linear" slope="0.4" />
-        </feComponentTransfer>
-        <feComposite in="SourceGraphic" in2="shiftedDown" operator="out" result="topEdge" />
-        <feComposite in="SourceGraphic" in2="shiftedUp" operator="out" result="bottomEdge" />
-        <feComponentTransfer in="SourceGraphic" result="body">
-          <feFuncA type="linear" slope="0.18" />
-        </feComponentTransfer>
-        <feComponentTransfer in="bottomEdge" result="softBottomEdge">
-          <feFuncA type="linear" slope="0.7" />
-        </feComponentTransfer>
-        <feMerge>
-          <feMergeNode in="body" />
-          <feMergeNode in="softShades" />
-          <feMergeNode in="softBottomEdge" />
-          <feMergeNode in="topEdge" />
-        </feMerge>
-      </filter>
-    </svg>
   );
 }
 
@@ -170,6 +135,7 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
   const cardRef = useRef<HTMLDivElement>(null);
   const glassRef = useRef<LiquidGlass | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const titleRef = useRef<HTMLSpanElement>(null);
   const [step, setStep] = useState({ slide: 0, product: 0 });
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -233,6 +199,27 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
   // Library tidak bisa melihat pergantian foto, jadi harus diberi tahu.
   const refreshGlass = () => glassRef.current?.markChanged();
   useEffect(refreshGlass, [step.slide]);
+
+  // Judul kaca digambar ulang saat foto atau ukuran layar berganti. Tanpa canvas, judul tetap putih.
+  useEffect(() => {
+    const root = rootRef.current;
+    const title = titleRef.current;
+    if (!root || !title || HERO.video || window.matchMedia("(prefers-reduced-transparency: reduce)").matches) return;
+    let cancelled = false;
+    const draw = async () => {
+      const photo = getHeroPhoto(root, step.slide);
+      await Promise.allSettled([document.fonts.ready, photo?.decode(), ...title.getAnimations().map((a) => a.finished)]);
+      if (cancelled || !photo) return;
+      const [canvas, label] = [title.querySelector("canvas")!, title.querySelector("span")!];
+      if (drawGlassText(canvas, label, photo)) title.dataset.glass = "on";
+    };
+    const observer = new ResizeObserver(() => void draw());
+    observer.observe(root);
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
+  }, [step.slide]);
 
   // Tiap slide tampil 5 detik, dibagi rata untuk produknya. Berhenti saat kartu disentuh kursor atau ada fokus keyboard.
   useEffect(() => {
@@ -299,45 +286,31 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
 
       {/* Lapisan teks menutupi kartu, jadi hanya tombolnya yang menerima klik. */}
       <div className="pointer-events-none absolute inset-x-0 bottom-10 z-10 px-5 pb-6 lg:px-10">
-        <GlassTextFilter />
-        <div className="[text-shadow:0_1px_14px_rgba(0,0,0,0.55)]">
-          {/* key: teks slide baru muncul dengan animasi hero-rise dari awal; judulnya sama di semua slide, jadi tetap diam. */}
-          <p
-            key={`eyebrow-${step.slide}`}
-            className="hero-rise text-[13px] font-bold uppercase tracking-[0.08em]"
-            style={delay(400)}
+        <h1 className="text-[min(7.5vw,2rem)] font-bold leading-[1.15] [text-shadow:0_1px_14px_rgba(0,0,0,0.55)] md:text-[4.6vw] lg:text-[min((100vw-400px)/20.5,5rem)]">
+          <span
+            ref={titleRef}
+            className="hero-glass-text hero-rise pointer-events-auto relative block w-fit whitespace-nowrap"
+            style={delay(200)}
           >
-            {t(slide.eyebrow)}
-          </p>
-          <h1 className="mt-2 font-bold">
-            <span
-              className="hero-rise group pointer-events-auto relative block w-fit whitespace-nowrap text-[min(10vw,4.5rem)] leading-none tracking-[-0.02em] lg:text-[min(7vw,6rem)] lg:leading-[1.1]"
-              style={delay(200)}
-            >
-              <span className="hero-glass-text">{glassLine}</span>
-              <span
-                aria-hidden="true"
-                className="absolute inset-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-              >
-                {glassLine}
-              </span>
-            </span>
-            <span
-              className="hero-rise mt-3 block text-[clamp(0.8rem,4vw,1.75rem)] leading-tight"
-              style={delay(300)}
-            >
-              {secondLine}
-            </span>
-          </h1>
-          <Link
-            key={`cta-${step.slide}`}
-            href={slide.cta.href}
-            className={`hero-rise pointer-events-auto mt-5 inline-flex h-11 items-center justify-center border border-white bg-white px-5 [text-shadow:none] text-xs font-bold uppercase tracking-[0.08em] text-black transition-colors duration-200 hover:bg-transparent hover:text-white lg:h-10 ${FOCUS}`}
-            style={delay(520)}
-          >
+            <canvas aria-hidden="true" className="absolute inset-0 h-full w-full" />
+            <span className="relative block transition-colors duration-200">{glassLine}</span>
+          </span>
+          <span className="hero-rise block" style={delay(300)}>
+            {secondLine}
+          </span>
+        </h1>
+        {/* Efek 3D sama dengan tombol di EditorialFeature: bingkai diam, muka tombol bergeser. key: muncul lagi di tiap slide. */}
+        <Link
+          key={step.slide}
+          href={slide.cta.href}
+          className={`hero-rise group pointer-events-auto relative mt-5 inline-block text-sm font-semibold uppercase tracking-wider lg:mt-6 lg:text-base ${FOCUS}`}
+          style={delay(400)}
+        >
+          <span className="absolute inset-0 border border-current"></span>
+          <span className="flex min-h-[52px] items-center justify-center border border-white bg-white px-8 text-black transition-transform group-hover:-translate-x-1 group-hover:-translate-y-1 group-active:translate-x-0.5 group-active:translate-y-0.5 group-active:bg-gray-200 motion-reduce:transition-none lg:min-h-[60px] lg:px-10">
             {t(slide.cta.label)}
-          </Link>
-        </div>
+          </span>
+        </Link>
       </div>
 
       <Ticker items={HERO.ticker.map((item) => t(item))} />
