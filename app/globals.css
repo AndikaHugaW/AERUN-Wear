@@ -312,6 +312,19 @@ input[type="range"].slider-black::-moz-range-track {
   }
 }
 
+/* Baris pertama judul hero: kaca bening dari filter SVG di HeroSection. */
+.hero-glass-text {
+  display: block;
+  text-shadow: none;
+  filter: url(#hero-glass-text);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .hero-glass-text {
+    filter: none;
+  }
+}
+
 @keyframes heroTicker {
   to {
     transform: translateX(-50%);

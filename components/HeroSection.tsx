@@ -14,8 +14,6 @@ export type HeroProduct = { slug: string; name: string; price: number; image: st
 const FOCUS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
 
-const WORD_START_MS = 200;
-const WORD_STEP_MS = 70;
 const SLIDE_MS = 5000;
 /** Nilai lain memakai bawaan library: bening, tanpa blur. `cornerRadius` harus sama dengan radius `.hero-card` di globals.css. */
 const glassConfig = (mobile: boolean) =>
@@ -94,6 +92,42 @@ function ProductCard({ products, activeSlug, cardRef, onHover }: ProductCardProp
         ))}
       </div>
     </div>
+  );
+}
+
+/** Kaca bening untuk teks: isi tipis, tepi terang, dan bayangan tepi supaya terbaca di foto terang. Semua tajam, tanpa blur. */
+function GlassTextFilter() {
+  return (
+    <svg aria-hidden="true" className="absolute h-0 w-0">
+      <filter id="hero-glass-text" colorInterpolationFilters="sRGB">
+        <feOffset in="SourceAlpha" dx="1.5" dy="1.5" result="shiftedDown" />
+        <feOffset in="SourceAlpha" dx="-1" dy="-1" result="shiftedUp" />
+        <feOffset in="SourceAlpha" dx="3" dy="3" result="shiftedDeep" />
+        <feComposite in="SourceAlpha" in2="shiftedDeep" operator="out" result="innerShade" />
+        <feComposite in="shiftedDown" in2="SourceAlpha" operator="out" result="outerShade" />
+        <feMerge result="shades">
+          <feMergeNode in="innerShade" />
+          <feMergeNode in="outerShade" />
+        </feMerge>
+        <feComponentTransfer in="shades" result="softShades">
+          <feFuncA type="linear" slope="0.4" />
+        </feComponentTransfer>
+        <feComposite in="SourceGraphic" in2="shiftedDown" operator="out" result="topEdge" />
+        <feComposite in="SourceGraphic" in2="shiftedUp" operator="out" result="bottomEdge" />
+        <feComponentTransfer in="SourceGraphic" result="body">
+          <feFuncA type="linear" slope="0.18" />
+        </feComponentTransfer>
+        <feComponentTransfer in="bottomEdge" result="softBottomEdge">
+          <feFuncA type="linear" slope="0.7" />
+        </feComponentTransfer>
+        <feMerge>
+          <feMergeNode in="body" />
+          <feMergeNode in="softShades" />
+          <feMergeNode in="softBottomEdge" />
+          <feMergeNode in="topEdge" />
+        </feMerge>
+      </filter>
+    </svg>
   );
 }
 
@@ -233,9 +267,7 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
 
   const slide = HERO.slides[step.slide];
   const cardProducts = products.flat();
-  const title = t(slide.title);
-  const words = title.split(" ");
-  const afterTitle = WORD_START_MS + words.length * WORD_STEP_MS;
+  const [glassLine, secondLine] = HERO.title;
 
   return (
     <section
@@ -267,28 +299,41 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
 
       {/* Lapisan teks menutupi kartu, jadi hanya tombolnya yang menerima klik. */}
       <div className="pointer-events-none absolute inset-x-0 bottom-10 z-10 px-5 pb-6 lg:px-10">
-        {/* key: teks slide baru muncul dengan animasi hero-rise dari awal. */}
-        <div key={step.slide} className="max-w-3xl [text-shadow:0_1px_14px_rgba(0,0,0,0.55)]">
-          <p className="hero-rise text-[13px] font-bold uppercase tracking-[0.08em]" style={delay(afterTitle)}>
+        <GlassTextFilter />
+        <div className="[text-shadow:0_1px_14px_rgba(0,0,0,0.55)]">
+          {/* key: teks slide baru muncul dengan animasi hero-rise dari awal; judulnya sama di semua slide, jadi tetap diam. */}
+          <p
+            key={`eyebrow-${step.slide}`}
+            className="hero-rise text-[13px] font-bold uppercase tracking-[0.08em]"
+            style={delay(400)}
+          >
             {t(slide.eyebrow)}
           </p>
-          <h1
-            aria-label={title}
-            className="mt-2 text-[clamp(1.75rem,1rem+2vw,2.75rem)] font-medium leading-tight"
-          >
-            {words.map((word, index) => (
-              <span key={index} aria-hidden="true">
-                <span className="hero-rise inline-block" style={delay(WORD_START_MS + index * WORD_STEP_MS)}>
-                  {word}
-                </span>
-                {index < words.length - 1 && " "}
+          <h1 className="mt-2 font-bold">
+            <span
+              className="hero-rise group pointer-events-auto relative block w-fit whitespace-nowrap text-[min(10vw,4.5rem)] leading-none tracking-[-0.02em] lg:text-[min(7vw,6rem)] lg:leading-[1.1]"
+              style={delay(200)}
+            >
+              <span className="hero-glass-text">{glassLine}</span>
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+              >
+                {glassLine}
               </span>
-            ))}
+            </span>
+            <span
+              className="hero-rise mt-3 block text-[clamp(0.8rem,4vw,1.75rem)] leading-tight"
+              style={delay(300)}
+            >
+              {secondLine}
+            </span>
           </h1>
           <Link
+            key={`cta-${step.slide}`}
             href={slide.cta.href}
             className={`hero-rise pointer-events-auto mt-5 inline-flex h-11 items-center justify-center border border-white bg-white px-5 [text-shadow:none] text-xs font-bold uppercase tracking-[0.08em] text-black transition-colors duration-200 hover:bg-transparent hover:text-white lg:h-10 ${FOCUS}`}
-            style={delay(afterTitle + 120)}
+            style={delay(520)}
           >
             {t(slide.cta.label)}
           </Link>

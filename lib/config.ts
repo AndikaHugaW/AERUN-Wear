@@ -72,6 +72,7 @@ export const EDITORIAL_FEATURE = {
 
 /**
  * Isi hero beranda. Media: path di public/.
+ * title: judul dua baris untuk semua slide; baris pertama bergaya kaca.
  * slides: tampil bergantian sesuai urutan.
  * - image: foto landscape 16:9; foto slide pertama juga dipakai sebagai poster video.
  * - imageMobile: potongan 3:4 dari image untuk layar kecil, dipotong di titik focus; null = pakai image.
@@ -81,6 +82,7 @@ export const EDITORIAL_FEATURE = {
  * video: MP4 tanpa audio (≤8MB), mis. "/videos/hero.mp4", menutupi semua foto; null = hanya gambar.
  */
 export const HERO = {
+  title: ["Beyond the Pace.", "Inspired by fashion, driven by performance."],
   slides: [
     {
       image: "/images/hero/background hero 1.jpg",
@@ -88,7 +90,6 @@ export const HERO = {
       focus: "50% 50%",
       topShade: false,
       eyebrow: "PRE-ORDER DIBUKA",
-      title: "Koleksi Jaket AERUN",
       cta: { label: "Belanja Sekarang", href: "/products?availability=pre_order" },
       productSlugs: ["1", "3"],
     },
@@ -98,7 +99,6 @@ export const HERO = {
       focus: "28% 50%",
       topShade: false,
       eyebrow: "READY STOCK",
-      title: "Atasan Cropped AeroBlanc",
       cta: { label: "Belanja Sekarang", href: "/products/5" },
       productSlugs: ["5"],
     },
@@ -108,7 +108,6 @@ export const HERO = {
       focus: "50% 50%",
       topShade: true,
       eyebrow: "PRE-ORDER DIBUKA",
-      title: "Jaket Phantom Aero",
       cta: { label: "Belanja Sekarang", href: "/products/10" },
       productSlugs: ["10"],
     },
