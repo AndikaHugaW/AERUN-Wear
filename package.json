@@ -13,7 +13,8 @@
     "db:studio": "drizzle-kit studio",
     "db:seed": "npm run db:preflight && tsx scripts/seed.ts",
     "db:preflight": "tsx scripts/db-preflight.ts",
-    "admin:create": "tsx scripts/admin-create.ts"
+    "admin:create": "tsx scripts/admin-create.ts",
+    "images:compress": "npm run db:preflight && tsx scripts/compress-images.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1194.0",
