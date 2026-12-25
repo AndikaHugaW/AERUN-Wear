@@ -7,7 +7,6 @@ import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 
 import HeroMedia, { getHeroPhoto, HeroPreload, lockPhotoSize } from "@/components/HeroMedia";
 import { useT } from "@/components/LocaleProvider";
 import { formatRupiah, HERO } from "@/lib/config";
-import { drawGlassText } from "@/lib/glassText";
 import { pixelDissolve } from "@/lib/pixelDissolve";
 
 export type HeroProduct = { slug: string; name: string; price: number; image: string | null; preOrder: boolean };
@@ -135,7 +134,6 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
   const cardRef = useRef<HTMLDivElement>(null);
   const glassRef = useRef<LiquidGlass | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const titleRef = useRef<HTMLSpanElement>(null);
   const [step, setStep] = useState({ slide: 0, product: 0 });
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -200,27 +198,6 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
   const refreshGlass = () => glassRef.current?.markChanged();
   useEffect(refreshGlass, [step.slide]);
 
-  // Judul kaca digambar ulang saat foto atau ukuran layar berganti. Tanpa canvas, judul tetap putih.
-  useEffect(() => {
-    const root = rootRef.current;
-    const title = titleRef.current;
-    if (!root || !title || HERO.video || window.matchMedia("(prefers-reduced-transparency: reduce)").matches) return;
-    let cancelled = false;
-    const draw = async () => {
-      const photo = getHeroPhoto(root, step.slide);
-      await Promise.allSettled([document.fonts.ready, photo?.decode(), ...title.getAnimations().map((a) => a.finished)]);
-      if (cancelled || !photo) return;
-      const [canvas, label] = [title.querySelector("canvas")!, title.querySelector("span")!];
-      if (drawGlassText(canvas, label, photo)) title.dataset.glass = "on";
-    };
-    const observer = new ResizeObserver(() => void draw());
-    observer.observe(root);
-    return () => {
-      cancelled = true;
-      observer.disconnect();
-    };
-  }, [step.slide]);
-
   // Tiap slide tampil 5 detik, dibagi rata untuk produknya. Berhenti saat kartu disentuh kursor atau ada fokus keyboard.
   useEffect(() => {
     const root = rootRef.current;
@@ -254,7 +231,7 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
 
   const slide = HERO.slides[step.slide];
   const cardProducts = products.flat();
-  const [glassLine, secondLine] = HERO.title;
+  const [firstLine, ...otherLines] = HERO.title;
 
   return (
     <section
@@ -286,18 +263,18 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
 
       {/* Lapisan teks menutupi kartu, jadi hanya tombolnya yang menerima klik. */}
       <div className="pointer-events-none absolute inset-x-0 bottom-10 z-10 px-5 pb-6 lg:px-10">
-        <h1 className="text-[min(7.5vw,2rem)] font-bold leading-[1.15] [text-shadow:0_1px_14px_rgba(0,0,0,0.55)] md:text-[4.6vw] lg:text-[min((100vw-400px)/20.5,5rem)]">
+        <h1 className="text-[min(7.5vw,2rem)] font-black leading-[1.1] md:text-[calc((100vw-280px)/11.6)] lg:text-[min((100vw-400px)/11.6,5rem)]">
           <span
-            ref={titleRef}
-            className="hero-glass-text hero-rise pointer-events-auto relative block w-fit whitespace-nowrap"
+            className="hero-rise pointer-events-auto -mb-[0.15em] block w-fit bg-gradient-to-r from-white/25 to-white/50 bg-clip-text pb-[0.15em] text-transparent drop-shadow-[0_0_10px_rgb(0_0_0/0.7)] transition-colors duration-200 hover:text-white"
             style={delay(200)}
           >
-            <canvas aria-hidden="true" className="absolute inset-0 h-full w-full" />
-            <span className="relative block transition-colors duration-200">{glassLine}</span>
+            {firstLine}
           </span>
-          <span className="hero-rise block" style={delay(300)}>
-            {secondLine}
-          </span>
+          {otherLines.map((line) => (
+            <span key={line} className="hero-rise block [text-shadow:0_1px_14px_rgba(0,0,0,0.55)]" style={delay(300)}>
+              {line}
+            </span>
+          ))}
         </h1>
         {/* Efek 3D sama dengan tombol di EditorialFeature: bingkai diam, muka tombol bergeser. key: muncul lagi di tiap slide. */}
         <Link

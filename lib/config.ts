@@ -82,7 +82,7 @@ export const EDITORIAL_FEATURE = {
  * video: MP4 tanpa audio (≤8MB), mis. "/videos/hero.mp4", menutupi semua foto; null = hanya gambar.
  */
 export const HERO = {
-  title: ["Beyond the Pace.", "Inspired by fashion, driven by performance."],
+  title: ["Beyond the Pace.", "Inspired by fashion,", "driven by performance."],
   slides: [
     {
       image: "/images/hero/background hero 1.jpg",
