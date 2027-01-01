@@ -4,10 +4,11 @@
  *   npm run images:compress              Hanya menampilkan daftar foto. Tidak mengunduh atau mengubah apa pun.
  *   npm run images:compress -- --apply   Mengunggah versi WebP dengan nama baru, lalu mengganti URL di database.
  *
- * Foto asli tidak dihapus. Aman diulang: foto yang URL-nya sudah diganti tidak diproses lagi.
+ * Foto asli tidak dihapus dari bucket, dan salinannya disimpan di ../aerun-foto-asli. Aman diulang: foto yang URL-nya sudah diganti tidak diproses lagi.
  * Tutup form produk di admin selama skrip berjalan, karena menyimpannya mengembalikan URL lama.
  */
 import { randomUUID } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { eq, like } from "drizzle-orm";
 import { getMetadata, processBuffer } from "next/dist/server/lib/squoosh/main";
@@ -19,6 +20,7 @@ import { loadLocalEnv } from "./load-env";
 loadLocalEnv();
 
 const BUCKET = "product-images";
+const BACKUP_DIR = "../aerun-foto-asli";
 
 async function toWebp(original: Buffer): Promise<Buffer> {
   const { width, height } = await getMetadata(original);
@@ -52,11 +54,13 @@ async function main() {
   }
 
   const client = new S3Client({ endpoint, forcePathStyle: true, requestChecksumCalculation: "WHEN_REQUIRED" });
+  await mkdir(BACKUP_DIR, { recursive: true });
   for (const url of urls) {
     const name = url.slice(prefix.length);
     const response = await fetch(url);
     if (!response.ok) throw new Error(`${name} gagal diunduh (HTTP ${response.status}).`);
     const original = Buffer.from(await response.arrayBuffer());
+    await writeFile(`${BACKUP_DIR}/${name}`, original);
     const webp = await toWebp(original);
     if (webp.length >= original.length) {
       console.log(`- ${name}: dilewati, hasilnya tidak lebih kecil`);
