@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { and, asc, count, desc, eq, exists, gte, ilike, inArray, lte, ne, notInArray, or, sql, type SQL } from "drizzle-orm";
 import { WOMEN_ONLY_CATEGORIES } from "@/lib/config";
 import { getDb } from "@/lib/db";
@@ -337,7 +338,8 @@ export interface ProductDetail {
   images: ProductImage[];
 }
 
-export async function getProductBySlug(slug: string): Promise<ProductDetail | null> {
+/** `cache` hanya berlaku dalam satu request: generateMetadata dan halaman produk berbagi satu hasil. */
+export const getProductBySlug = cache(async (slug: string): Promise<ProductDetail | null> => {
   const db = getDb();
   const [row] = await db
     .select({ product: products, category: { slug: categories.slug, name: categories.name } })
@@ -367,4 +369,4 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
 
   variants.sort(compareVariants);
   return { product, category, variants, images };
-}
+});

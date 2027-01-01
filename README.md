@@ -33,7 +33,7 @@ AERUN Wear adalah website e-commerce untuk pakaian lari. Website ini dibangun de
 | **Settings** | Pengaturan yang sedang dipakai (hanya baca). |
 | **Admin Accounts** | Daftar akun admin (hanya baca). |
 
-Perubahan di admin langsung tampil di toko tanpa deploy ulang. Daftar produk dan pesanan di admin diperbarui otomatis setiap 60 detik selama tab terlihat.
+Perubahan di admin langsung tampil di toko tanpa deploy ulang. Daftar produk dan pesanan di admin diperbarui otomatis saat tab kembali dibuka.
 
 Alur status pesanan: `awaiting_payment` → `processing` → `shipped` → `completed`, atau `cancelled`.
 

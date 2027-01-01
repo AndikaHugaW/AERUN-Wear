@@ -12,6 +12,7 @@ const nextConfig = {
     ]
   },
   images: {
+    deviceSizes: [640, 828, 1200, 1920],
     // 31 hari. Foto di public/ yang diganti harus memakai nama file baru, supaya versi lamanya tidak terus tampil.
     minimumCacheTTL: 2678400,
     remotePatterns: storageUrl
