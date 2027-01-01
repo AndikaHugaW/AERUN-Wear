@@ -18,6 +18,7 @@ const config: Config = {
         ink: "#111111",
       },
       fontFamily: {
+        display: ["var(--font-display)", "Arial", "Helvetica", "sans-serif"],
         pavelt: ["var(--font-pavelt)", "Arial", "Helvetica", "sans-serif"],
         sans: ["var(--font-satoshi)", "Arial", "Helvetica", "sans-serif"],
       },

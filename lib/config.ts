@@ -75,7 +75,7 @@ export const EDITORIAL_FEATURE = {
 
 /**
  * Isi hero beranda. Media: path di public/.
- * title: judul dua baris untuk semua slide; baris pertama bergaya kaca.
+ * title: judul untuk semua slide, satu item per baris.
  * slides: tampil bergantian sesuai urutan.
  * - image: foto landscape 16:9; foto slide pertama juga dipakai sebagai poster video.
  * - imageMobile: potongan 3:4 dari image untuk layar kecil, dipotong di titik focus; null = pakai image.

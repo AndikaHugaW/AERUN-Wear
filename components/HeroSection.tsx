@@ -1,5 +1,6 @@
 "use client";
 
+import { Archivo } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import type { LiquidGlass } from "@ybouane/liquidglass";
@@ -10,6 +11,8 @@ import { formatRupiah, HERO } from "@/lib/config";
 import { pixelDissolve } from "@/lib/pixelDissolve";
 
 export type HeroProduct = { slug: string; name: string; price: number; image: string | null; preOrder: boolean };
+
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-display" });
 
 const FOCUS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
@@ -231,7 +234,6 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
 
   const slide = HERO.slides[step.slide];
   const cardProducts = products.flat();
-  const [firstLine, ...otherLines] = HERO.title;
 
   return (
     <section
@@ -261,17 +263,19 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
         }`}
       />
 
+      {/* Alas gelap judul, dari kiri bawah. Di bawah kartu dan di luar wajah serta jaket model. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 left-0 h-[45%] w-full bg-[linear-gradient(to_top,rgb(0_0_0/0.75),rgb(0_0_0/0.55)_75%,transparent)] lg:h-1/2 lg:[mask-image:linear-gradient(to_right,#000_50%,transparent)]"
+      />
+
       {/* Lapisan teks menutupi kartu, jadi hanya tombolnya yang menerima klik. */}
       <div className="pointer-events-none absolute inset-x-0 bottom-10 z-10 px-5 pb-6 lg:px-10">
-        <h1 className="text-[min(7.5vw,2rem)] font-semibold italic leading-[1.1] md:text-[calc((100vw-280px)/11.6)] lg:text-[min((100vw-400px)/11.6,5rem)]">
-          <span
-            className="hero-rise pointer-events-auto -mb-[0.15em] block w-fit bg-gradient-to-r from-white/25 to-white/50 bg-clip-text pb-[0.15em] text-transparent drop-shadow-[0_0_10px_rgb(0_0_0/0.7)] transition-colors duration-200 hover:text-white"
-            style={delay(200)}
-          >
-            {firstLine}
-          </span>
-          {otherLines.map((line) => (
-            <span key={line} className="hero-rise block [text-shadow:0_1px_14px_rgba(0,0,0,0.55)]" style={delay(300)}>
+        <h1
+          className={`${archivo.variable} whitespace-nowrap font-display text-[min((100vw-40px)/17.6,2rem)] md:text-[clamp(2rem,3.2vw,3.75rem)] font-extrabold uppercase leading-none tracking-[-0.02em] [font-stretch:125%]`}
+        >
+          {HERO.title.map((line, index) => (
+            <span key={line} className="hero-rise block" style={delay(index === 0 ? 200 : 300)}>
               {line}
             </span>
           ))}

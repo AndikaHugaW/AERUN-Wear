@@ -56,6 +56,26 @@ const SCROLL_THRESHOLD_PX = 5;
 
 const TEXT_LINK = "hover:opacity-70 transition-opacity duration-200";
 
+/** Logo navbar tanpa garis dan TM. Ikon dan tulisan terpisah karena jaraknya berbeda di mobile dan desktop. */
+function LogoLink({ light }: { light: boolean }) {
+  // Logo aslinya putih; brightness-0 menjadikannya hitam di atas header putih.
+  const filter = `w-auto transition-[filter] duration-[250ms] motion-reduce:transition-none ${light ? "" : "brightness-0"}`;
+  return (
+    <Link href="/" aria-label={STORE_NAME} className="flex min-h-11 shrink-0 items-center gap-2 lg:gap-2.5">
+      <Image src="/logo/logo navbar ikon.svg" alt="" width={180} height={155} priority className={`h-7 lg:h-8 ${filter}`} />
+      {/* Naik 0,5px: bobot visual ikon ada di atas titik tengahnya. */}
+      <Image
+        src="/logo/logo navbar tulisan.svg"
+        alt=""
+        width={366}
+        height={61}
+        priority
+        className={`h-[13px] -translate-y-[0.5px] lg:h-[15px] ${filter}`}
+      />
+    </Link>
+  );
+}
+
 function CountBadge({ count }: { count: number }) {
   if (count === 0) return null;
   return (
@@ -392,15 +412,7 @@ function MobileMenu({
       className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none flex-col bg-white p-0 text-gray-900 backdrop:bg-transparent open:flex"
     >
       <div className="flex h-20 shrink-0 items-center justify-between px-5">
-        <Link href="/" className="flex min-h-11 items-center">
-          <Image
-            src="/logo/logo aerun.svg"
-            alt={STORE_NAME}
-            width={762}
-            height={192}
-            className="h-9 w-auto brightness-0"
-          />
-        </Link>
+        <LogoLink light={false} />
         <div className="-mr-1 flex items-center gap-1">
           <WishlistLink count={wishlistCount} />
           <CartLink />
@@ -767,17 +779,7 @@ export default function Navigation({
             </div>
           </nav>
 
-          <Link href="/" className="flex items-center flex-shrink-0">
-            {/* Logo aslinya putih; brightness-0 menjadikannya hitam di atas header putih. */}
-            <Image
-              src="/logo/logo aerun.svg"
-              alt={STORE_NAME}
-              width={762}
-              height={192}
-              priority
-              className={`h-9 w-auto transition-[filter] duration-[250ms] motion-reduce:transition-none lg:h-10 ${light ? "" : "brightness-0"}`}
-            />
-          </Link>
+          <LogoLink light={light} />
 
           <div className="flex items-center gap-3 max-lg:gap-1 max-lg:-mr-1 justify-self-end">
             <div className="hidden lg:flex items-center gap-3 xl:gap-6 text-xs font-medium uppercase tracking-[0.12em]">
