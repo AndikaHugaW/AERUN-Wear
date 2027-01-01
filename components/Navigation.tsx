@@ -645,18 +645,6 @@ export default function Navigation({
             searchOpen ? "lg:invisible" : ""
           }`}
         >
-          <Link href="/" className="flex items-center flex-shrink-0 justify-self-start">
-            {/* Logo aslinya putih; brightness-0 menjadikannya hitam di atas header putih. */}
-            <Image
-              src="/logo/logo aerun.svg"
-              alt={STORE_NAME}
-              width={690}
-              height={192}
-              priority
-              className={`h-9 w-auto transition-[filter] duration-[250ms] motion-reduce:transition-none lg:h-10 ${light ? "" : "brightness-0"}`}
-            />
-          </Link>
-
           <nav aria-label={t("Menu utama")} className="hidden lg:block">
             <div className="flex items-baseline space-x-5 xl:space-x-8 whitespace-nowrap">
               {NAV_ITEMS.map((item) => {
@@ -778,6 +766,18 @@ export default function Navigation({
               })}
             </div>
           </nav>
+
+          <Link href="/" className="flex items-center flex-shrink-0">
+            {/* Logo aslinya putih; brightness-0 menjadikannya hitam di atas header putih. */}
+            <Image
+              src="/logo/logo aerun.svg"
+              alt={STORE_NAME}
+              width={690}
+              height={192}
+              priority
+              className={`h-9 w-auto transition-[filter] duration-[250ms] motion-reduce:transition-none lg:h-10 ${light ? "" : "brightness-0"}`}
+            />
+          </Link>
 
           <div className="flex items-center gap-3 max-lg:gap-1 max-lg:-mr-1 justify-self-end">
             <div className="hidden lg:flex items-center gap-3 xl:gap-6 text-xs font-medium uppercase tracking-[0.12em]">
