@@ -13,3 +13,9 @@
 ## Batas
 - Jangan menghapus atau mengubah `.env*`, `.enola/`, `drizzle/` (migrasi), atau gambar yang masih dipakai.
 - Jangan menghapus file apa pun tanpa memberi daftar dan mendapat persetujuan lebih dulu.
+
+## Database Neon dan kuota
+- Situs live memakai branch Neon `dev` (host `ep-spring-smoke-biiorc76`), bukan `production`. Jangan menghapus atau me-reset branch itu.
+- Situs lokal memakai database live yang sama, jadi perubahan data di lokal langsung berlaku di toko.
+- Kuota transfer Neon gratis 5 GB per bulan. Foto produk harus WebP.
+- Jangan menjalankan `vercel env pull`: variabel Development di Vercel bisa masih mengarah ke branch `vercel-dev` yang sudah dihapus, dan `.env.local` akan tertimpa.
