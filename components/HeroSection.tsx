@@ -263,7 +263,7 @@ export default function HeroSection({ products }: { products: HeroProduct[][] })
 
       {/* Lapisan teks menutupi kartu, jadi hanya tombolnya yang menerima klik. */}
       <div className="pointer-events-none absolute inset-x-0 bottom-10 z-10 px-5 pb-6 lg:px-10">
-        <h1 className="text-[min(7.5vw,2rem)] font-black leading-[1.1] md:text-[calc((100vw-280px)/11.6)] lg:text-[min((100vw-400px)/11.6,5rem)]">
+        <h1 className="text-[min(7.5vw,2rem)] font-semibold italic leading-[1.1] md:text-[calc((100vw-280px)/11.6)] lg:text-[min((100vw-400px)/11.6,5rem)]">
           <span
             className="hero-rise pointer-events-auto -mb-[0.15em] block w-fit bg-gradient-to-r from-white/25 to-white/50 bg-clip-text pb-[0.15em] text-transparent drop-shadow-[0_0_10px_rgb(0_0_0/0.7)] transition-colors duration-200 hover:text-white"
             style={delay(200)}
