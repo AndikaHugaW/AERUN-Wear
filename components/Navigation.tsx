@@ -396,7 +396,7 @@ function MobileMenu({
           <Image
             src="/logo/logo aerun.svg"
             alt={STORE_NAME}
-            width={690}
+            width={762}
             height={192}
             className="h-9 w-auto brightness-0"
           />
@@ -772,7 +772,7 @@ export default function Navigation({
             <Image
               src="/logo/logo aerun.svg"
               alt={STORE_NAME}
-              width={690}
+              width={762}
               height={192}
               priority
               className={`h-9 w-auto transition-[filter] duration-[250ms] motion-reduce:transition-none lg:h-10 ${light ? "" : "brightness-0"}`}
